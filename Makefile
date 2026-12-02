@@ -39,6 +39,7 @@ test-dashboard:
 	npm --prefix dashboard test
 
 build-dashboard:
+	@test -d dashboard/node_modules || $(MAKE) setup-dashboard
 	npm --prefix dashboard run build
 
 test:
@@ -55,10 +56,10 @@ fmt-check:
 	@test -z "$$(gofmt -l .)" || { echo "unformatted files:"; gofmt -l .; exit 1; }
 	@cd deploy/operator && test -z "$$(gofmt -l .)" || { echo "unformatted operator files:"; gofmt -l .; exit 1; }
 
-build:
+build: build-dashboard
 	go build ./...
 
-dev:
+dev: build-dashboard
 	go run ./cmd/server
 
 test-operator:
