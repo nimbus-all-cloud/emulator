@@ -1,0 +1,6 @@
+{
+  "method": "GET",
+  "path": "/gcp/storage/v1/b?project=nimbus",
+  "content_type": "application/json",
+  "body": ""
+}

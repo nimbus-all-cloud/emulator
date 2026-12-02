@@ -1,0 +1,9 @@
+misconfigurations:
+  - id: KSV-0056
+    paths:
+      - deploy/operator/manifests/operator.yaml
+    expired_at: 2027-09-01
+    statement: >-
+      The namespace-scoped Nimbus operator Role must create, update, and delete
+      Services owned by NimbusInstance resources. It is never a ClusterRole and
+      receives no Endpoints, EndpointSlice, Ingress, or NetworkPolicy access.

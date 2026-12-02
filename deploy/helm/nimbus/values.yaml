@@ -1,0 +1,192 @@
+# Default values for the nimbus chart.
+# See deploy/README.md and apps/site/docs/scaling.md for topology details.
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/nimbus-all-cloud/emulator
+  pullPolicy: IfNotPresent
+  # Defaults to the chart appVersion when empty.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Create a dedicated ServiceAccount for the pod.
+  create: true
+  annotations: {}
+  # Generated from the fullname when empty.
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+# Matches the non-root user (uid 10001) baked into the nimbus image.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 1704
+
+# Runtime verbosity. DEBUG includes safe successful request summaries, WARN
+# retains 4xx/auth denials, and ERROR retains errors/5xx summaries. Changing
+# the value rolls the Deployment.
+logging:
+  level: INFO
+
+# Strict opt-in anonymized product-usage telemetry. Prometheus/OTLP operations
+# telemetry is independent of this switch. No payload is sent when disabled.
+usageTelemetry:
+  enabled: false
+  endpoint: ""
+  interval: 24h
+  token:
+    existingSecret: ""
+    secretKey: token
+
+# Marketplace evidence retention and optional self-contained signed catalog.
+# For a private/offline catalog, mount the catalog directory with
+# extraVolumes/extraVolumeMounts and set file/publicKeyFile to paths inside it.
+marketplace:
+  historyRetention: 2160h
+  catalog:
+    file: ""
+    publicKey: ""
+    publicKeyFile: ""
+    mode: merge
+
+# The all-in-one image serves the dashboard by default. Set false only for an
+# emergency headless rollback; provider/admin APIs continue to work.
+dashboard:
+  enabled: true
+
+# Public landing/docs origin. When set, the dashboard redirects
+# /docs/* to this host through NIMBUS_SITE_URL.
+publicSiteURL: ""
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # cert-manager.io/cluster-issuer: letsencrypt
+  hosts:
+    - host: nimbus.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: nimbus-tls
+  #    hosts:
+  #      - nimbus.local
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+# Horizontal autoscaling. REQUIRES postgres.external.enabled=true: replicas
+# are stateless only when state lives in shared PostgreSQL (see
+# apps/site/docs/scaling.md). With embedded SQLite, keep replicaCount=1.
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# Embedded SQLite storage (used only when postgres.external.enabled=false).
+persistence:
+  enabled: true
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+  size: 1Gi
+
+# External PostgreSQL for multi-replica / HA deployments. When enabled the
+# PVC is not created and pods are stateless.
+postgres:
+  external:
+    enabled: false
+    # Full connection URL; stored in a chart-managed Secret when
+    # existingSecret is empty. Example:
+    #   postgres://nimbus:s3cret@postgres.db.svc:5432/nimbus?sslmode=require
+    url: ""
+    # Bring-your-own Secret containing the connection URL.
+    existingSecret: ""
+    existingSecretKey: database-url
+
+# Signed tier license. Existing installs stay open with enforcement=off;
+# commercial deployments should use warn during rollout, then enforce.
+license:
+  existingSecret: ""
+  secretKey: license.json
+  enforcement: "off"
+
+# Disconnected install profile. Requires license.existingSecret, forces
+# imagePullPolicy Never, NIMBUS_LICENSE_ENFORCEMENT=enforce, and declares the
+# process offline. Apply an enclave-specific NetworkPolicy separately when
+# internal PostgreSQL/IdP/SIEM/OTLP endpoints must remain reachable.
+airgap:
+  enabled: false
+
+# Namespace-scoped Kubernetes operator. It has an independent image lifecycle
+# and is not installed unless explicitly enabled.
+# The chart CRDs are installed from crds/ on the first Helm install.
+operator:
+  enabled: false
+  replicaCount: 1
+  resync: 10s
+  image:
+    repository: ghcr.io/nimbus-all-cloud/operator
+    pullPolicy: IfNotPresent
+    # Defaults to the chart appVersion when empty.
+    tag: ""
+  # Image used when a NimbusInstance omits spec.image.
+  defaultImage: ""
+  credentials:
+    # Existing Secret keys: endpoint and token. When empty, the chart creates
+    # a Secret using the in-release endpoint and adminToken below.
+    existingSecret: ""
+    endpoint: ""
+    adminToken: nimbus
+  serviceAccount:
+    create: true
+    name: ""
+  podAnnotations: {}
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+# Extra environment variables, e.g. [{name: NIMBUS_DEFAULT_REGION, value: eu-west-1}]
+env: []
+
+# Generic mounts are useful for a private Marketplace catalog, SAML metadata,
+# or externally managed trust material. Example:
+# extraVolumes: [{name: catalog, persistentVolumeClaim: {claimName: nimbus-catalog}}]
+# extraVolumeMounts: [{name: catalog, mountPath: /etc/nimbus-catalog, readOnly: true}]
+extraVolumes: []
+extraVolumeMounts: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

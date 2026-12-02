@@ -1,0 +1,172 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "System & Runtime Status",
+      "type": "row"
+    },
+    {
+      "title": "Database Reachability",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "id": 1,
+      "targets": [{ "expr": "nimbus_db_up", "format": "time_series" }],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "value": 0, "color": "red" }, { "value": 1, "color": "green" }] }
+        }
+      }
+    },
+    {
+      "title": "Requests In Flight",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "id": 2,
+      "targets": [{ "expr": "nimbus_http_requests_in_flight", "format": "time_series" }],
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "title": "Uptime",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "id": 3,
+      "targets": [{ "expr": "nimbus_uptime_seconds", "format": "time_series" }],
+      "fieldConfig": { "defaults": { "unit": "s" } }
+    },
+    {
+      "title": "Total Resources Emulated",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
+      "id": 4,
+      "targets": [{ "expr": "sum(nimbus_resources)", "format": "time_series" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "title": "Emulator Version",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
+      "id": 5,
+      "targets": [{ "expr": "nimbus_build_info", "format": "time_series", "legendFormat": "{{version}}" }]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 101,
+      "title": "User Usage & Traffic by Feature / Scope",
+      "type": "row"
+    },
+    {
+      "title": "Request Rate by Feature Scope (admin, provider, dashboard, docs)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "id": 6,
+      "targets": [{
+        "expr": "sum by (scope) (rate(nimbus_http_server_requests_total[1m]))",
+        "legendFormat": "{{scope}}"
+      }],
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }, "unit": "reqps" } }
+    },
+    {
+      "title": "Cloud Provider Call Volume (AWS vs Azure vs GCP)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "id": 7,
+      "targets": [{
+        "expr": "sum by (provider) (rate(nimbus_provider_requests_total[1m]))",
+        "legendFormat": "{{provider}}"
+      }],
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 60 }, "unit": "reqps" } }
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 14 },
+      "id": 102,
+      "title": "Service Breakdown & Resource Utilization",
+      "type": "row"
+    },
+    {
+      "title": "Top Emulated Services by Request Rate",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 15 },
+      "id": 8,
+      "targets": [{
+        "expr": "topk(10, sum by (provider, service) (rate(nimbus_provider_requests_total[5m])))",
+        "legendFormat": "{{provider}} / {{service}}"
+      }],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    },
+    {
+      "title": "Durable Resources by Cloud Service",
+      "type": "bargauge",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 15 },
+      "id": 9,
+      "targets": [{
+        "expr": "nimbus_resources > 0",
+        "legendFormat": "{{provider}}:{{service}}"
+      }],
+      "options": { "displayMode": "gradient", "orientation": "horizontal" }
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 23 },
+      "id": 103,
+      "title": "Latency & Error Analysis (RED Metrics)",
+      "type": "row"
+    },
+    {
+      "title": "P95 Request Latency by Scope",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "id": 10,
+      "targets": [{
+        "expr": "histogram_quantile(0.95, sum by (scope, le) (rate(nimbus_http_server_request_duration_seconds_bucket[5m])))",
+        "legendFormat": "{{scope}} (P95)"
+      }],
+      "fieldConfig": { "defaults": { "unit": "s" } }
+    },
+    {
+      "title": "HTTP Error Rates (4xx / 5xx)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "id": 11,
+      "targets": [
+        {
+          "expr": "sum(rate(nimbus_http_server_requests_total{status=~\"4..\"}[1m]))",
+          "legendFormat": "Client Errors (4xx)"
+        },
+        {
+          "expr": "sum(rate(nimbus_http_server_requests_total{status=~\"5..\"}[1m]))",
+          "legendFormat": "Server Errors (5xx)"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["nimbus", "observability", "features", "usage"],
+  "time": { "from": "now-30m", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Nimbus: User Usage & Feature Analytics",
+  "uid": "nimbus-usage-features",
+  "version": 1
+}

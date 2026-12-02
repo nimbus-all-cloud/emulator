@@ -1,0 +1,75 @@
+{
+  "format": "nimbus-conformance-pack-v1",
+  "name": "dynamodb-lifecycle",
+  "version": "1.0.0",
+  "description": "Ordered customer-pack example: create, inspect, list, and delete a DynamoDB table.",
+  "defaults": {
+    "TABLE_NAME": "nimbus-conformance-demo"
+  },
+  "steps": [
+    {
+      "name": "create table",
+      "method": "POST",
+      "path": "/aws/",
+      "headers": {
+        "Content-Type": "application/x-amz-json-1.0",
+        "X-Amz-Target": "DynamoDB_20120810.CreateTable"
+      },
+      "body": "{\"TableName\":\"${TABLE_NAME}\",\"KeySchema\":[{\"AttributeName\":\"id\",\"KeyType\":\"HASH\"}],\"AttributeDefinitions\":[{\"AttributeName\":\"id\",\"AttributeType\":\"S\"}],\"BillingMode\":\"PAY_PER_REQUEST\"}",
+      "expect": {
+        "status": [200],
+        "json": {
+          "/TableDescription/TableName": "${TABLE_NAME}"
+        },
+        "max_duration_ms": 5000
+      },
+      "extract": {
+        "TABLE_ARN": "/TableDescription/TableArn"
+      }
+    },
+    {
+      "name": "describe table",
+      "method": "POST",
+      "path": "/aws/",
+      "headers": {
+        "Content-Type": "application/x-amz-json-1.0",
+        "X-Amz-Target": "DynamoDB_20120810.DescribeTable"
+      },
+      "body": "{\"TableName\":\"${TABLE_NAME}\"}",
+      "expect": {
+        "status": [200],
+        "json": {
+          "/Table/TableName": "${TABLE_NAME}",
+          "/Table/TableArn": "${TABLE_ARN}"
+        }
+      }
+    },
+    {
+      "name": "list tables",
+      "method": "POST",
+      "path": "/aws/",
+      "headers": {
+        "Content-Type": "application/x-amz-json-1.0",
+        "X-Amz-Target": "DynamoDB_20120810.ListTables"
+      },
+      "body": "{}",
+      "expect": {
+        "status": [200],
+        "body_contains": ["${TABLE_NAME}"]
+      }
+    },
+    {
+      "name": "delete table",
+      "method": "POST",
+      "path": "/aws/",
+      "headers": {
+        "Content-Type": "application/x-amz-json-1.0",
+        "X-Amz-Target": "DynamoDB_20120810.DeleteTable"
+      },
+      "body": "{\"TableName\":\"${TABLE_NAME}\"}",
+      "expect": {
+        "status": [200]
+      }
+    }
+  ]
+}

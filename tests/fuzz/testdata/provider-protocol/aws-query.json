@@ -1,0 +1,6 @@
+{
+  "method": "POST",
+  "path": "/aws/",
+  "content_type": "application/x-www-form-urlencoded",
+  "body": "Action=ListQueues&Version=2012-11-05"
+}

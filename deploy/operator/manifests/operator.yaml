@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: nimbus-operator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: nimbus-operator
+rules:
+  - apiGroups: [platform.nimbus.dev]
+    resources: [nimbusinstances, nimbusworkspaces, nimbussnapshots, nimbuschaosrules]
+    verbs: [get, list, watch, patch, update]
+  - apiGroups: [platform.nimbus.dev]
+    resources: [nimbusinstances/status, nimbusworkspaces/status, nimbussnapshots/status, nimbuschaosrules/status]
+    verbs: [get, patch, update]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, create, patch, update, delete]
+  # Namespace-scoped Service CRUD is required to reconcile NimbusInstance
+  # Services; this permission is intentionally never granted by ClusterRole.
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [get, list, create, patch, update, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: nimbus-operator
+subjects:
+  - kind: ServiceAccount
+    name: nimbus-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: nimbus-operator
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nimbus-operator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nimbus-operator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nimbus-operator
+    spec:
+      serviceAccountName: nimbus-operator
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: operator
+          image: ghcr.io/nimbus-all-cloud/operator:1.2.0
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef: {fieldPath: metadata.namespace}
+            - name: NIMBUS_ENDPOINT
+              valueFrom:
+                secretKeyRef: {name: nimbus-operator-credentials, key: endpoint}
+            - name: NIMBUS_ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef: {name: nimbus-operator-credentials, key: token}
+            - name: NIMBUS_OPERATOR_DEFAULT_IMAGE
+              value: ghcr.io/nimbus-all-cloud/emulator:1.2.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 128Mi}

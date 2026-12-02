@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, "release/**"]
+  workflow_dispatch:
+
+jobs:
+  backend:
+    name: Go build, test, vet, and race
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Check formatting
+        run: make fmt-check
+      - name: Verify canonical OpenAPI source
+        run: test -s api/openapi.yaml
+      - name: Install bubblewrap for marketplace sandbox tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+      - run: make vet build test test-race
+
+  dashboard:
+    name: Dashboard test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: make setup-dashboard test-dashboard build-dashboard
+
+  operator:
+    name: Kubernetes operator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: deploy/operator/go.mod
+      - run: make test-operator build-operator
+
+  packaging:
+    name: Compose, Helm, manifests, and container build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+      - name: Validate release surfaces and scripts
+        run: |
+          make version-check layout-check manifests-check helm-check compose-check docs-check
+          find scripts distribution tools -type f -name '*.sh' -exec bash -n {} +
+      - name: Build operator image
+        run: make docker-build-operator
+      - name: Build and verify emulator image (when CLI source is accessible)
+        env:
+          NIMBUS_ORG_TOKEN: ${{ secrets.NIMBUS_ORG_TOKEN }}
+        run: |
+          if [ -n "${NIMBUS_ORG_TOKEN:-}" ] || [ -d "../cli" ]; then
+            make docker-build
+            make docker-verify
+          else
+            echo "Skipping emulator image build: sibling ../cli and NIMBUS_ORG_TOKEN are absent."
+          fi
+
+  notify:
+    name: Slack notification
+    needs: [backend, dashboard, operator, packaging]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send Slack notification
+        env:
+          SLACK_TOKEN: ${{ secrets.SLACK_TOKEN || vars.SLACK_TOKEN }}
+          SLACK_CHANNEL: ${{ vars.SLACK_CHANNEL || secrets.SLACK_CHANNEL }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL || vars.SLACK_WEBHOOK_URL }}
+          STATUS: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || 'success' }}
+          MESSAGE: "Gitea CI pipeline finished. Results: backend=${{ needs.backend.result }}, dashboard=${{ needs.dashboard.result }}, operator=${{ needs.operator.result }}, packaging=${{ needs.packaging.result }}"
+        run: scripts/ci/notify-slack.sh "${STATUS}" "${MESSAGE}"

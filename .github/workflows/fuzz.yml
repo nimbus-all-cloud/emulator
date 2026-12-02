@@ -1,0 +1,42 @@
+name: Provider protocol fuzzing
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "Go fuzz duration"
+        required: false
+        default: "5m"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: provider-fuzz-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  provider-protocol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Replay maintained corpus
+        run: go test ./tests/fuzz -run FuzzProviderProtocol -count=1
+      - name: Mutate provider protocols
+        env:
+          FUZZ_DURATION: ${{ inputs.duration || '5m' }}
+        run: go test ./tests/fuzz -run '^$' -fuzz '^FuzzProviderProtocol$' -fuzztime "$FUZZ_DURATION"
+      - name: Upload minimized regression corpus
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: provider-fuzz-regressions
+          path: tests/fuzz/testdata/fuzz/
+          if-no-files-found: ignore

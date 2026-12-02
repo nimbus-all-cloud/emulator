@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schemastore.org/nx-schema.json",
+  "defaultBase": "main",
+  "parallel": 3,
+  "namedInputs": {
+    "default": [
+      "{projectRoot}/**/*",
+      "sharedGlobals"
+    ],
+    "sharedGlobals": [],
+    "production": [
+      "default",
+      "!{projectRoot}/**/*.test.*",
+      "!{projectRoot}/**/*.spec.*",
+      "!{projectRoot}/**/tests/**",
+      "!{projectRoot}/**/test/**"
+    ]
+  },
+  "targetDefaults": {
+    "build": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
+    },
+    "test": {
+      "cache": true,
+      "inputs": ["default", "^production"]
+    },
+    "vet": {
+      "cache": true,
+      "inputs": ["default"]
+    },
+    "fmt:check": {
+      "cache": true,
+      "inputs": ["default"]
+    },
+    "version:check": {
+      "cache": true,
+      "inputs": ["default"]
+    },
+    "compose:check": {
+      "cache": true,
+      "inputs": ["default"]
+    },
+    "helm:check": {
+      "cache": true,
+      "inputs": ["default"]
+    },
+    "manifests:check": {
+      "cache": true,
+      "inputs": ["default"]
+    },
+    "layout:check": {
+      "cache": true,
+      "inputs": ["default"]
+    },
+    "docs:check": {
+      "cache": true,
+      "inputs": ["default"]
+    },
+    "docker:build": {
+      "cache": false,
+      "dependsOn": ["version:check"]
+    },
+    "docker:build:local": {
+      "cache": false
+    },
+    "publish": {
+      "cache": false,
+      "dependsOn": ["version:check"]
+    }
+  },
+  "release": {
+    "version": {
+      "generator": "./tools/nx/release-version.mjs",
+      "preVersionCommand": "npx nx run-many -t test build --skip-nx-cache"
+    },
+    "changelog": false,
+    "projects": ["emulator", "operator", "dashboard"]
+  },
+  "tasksRunnerOptions": {
+    "default": {
+      "options": {
+        "cacheDirectory": ".nx/cache",
+        "parallel": 3
+      }
+    }
+  },
+  "analytics": false
+}

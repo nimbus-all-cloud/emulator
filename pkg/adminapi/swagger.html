@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimbus API Reference</title>
+<style>
+  :root {
+    --bg: #191512;
+    --bg-panel: #211c17;
+    --bg-inset: #171310;
+    --border: #38302a;
+    --text: #e8e0d5;
+    --text-dim: #a89c8c;
+    --accent: #c9a876;
+    --get: #7ba380;
+    --post: #c2a05a;
+    --put: #c08a5a;
+    --delete: #b06a5e;
+    --patch: #9a8fb0;
+    --head: #8a9aa3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    padding: 28px 36px 20px; border-bottom: 1px solid var(--border);
+    background: var(--bg-panel); position: sticky; top: 0; z-index: 10;
+  }
+  header h1 { margin: 0 0 4px; font-size: 22px; font-weight: 650; letter-spacing: 0.2px; }
+  header h1 .brand { color: var(--accent); }
+  header p { margin: 0; color: var(--text-dim); font-size: 13px; max-width: 900px; }
+  header .meta { margin-top: 8px; font-size: 12px; color: var(--text-dim); }
+  header .meta code {
+    background: var(--bg-inset); border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 6px; font-size: 12px; color: var(--accent);
+  }
+  #filter {
+    margin-top: 12px; width: 320px; max-width: 100%;
+    background: var(--bg-inset); border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); padding: 7px 10px; font-size: 13px; outline: none;
+  }
+  #filter:focus { border-color: var(--accent); }
+  main { display: flex; align-items: flex-start; }
+  nav {
+    width: 230px; flex: 0 0 230px; padding: 18px 0; position: sticky; top: 118px;
+    max-height: calc(100vh - 118px); overflow-y: auto;
+  }
+  nav a {
+    display: block; padding: 6px 20px; color: var(--text-dim); text-decoration: none;
+    font-size: 13px; border-left: 2px solid transparent;
+  }
+  nav a:hover { color: var(--text); background: rgba(201,168,118,0.06); }
+  nav a.active { color: var(--accent); border-left-color: var(--accent); }
+  nav .count { float: right; font-size: 11px; opacity: 0.7; }
+  #content { flex: 1; padding: 18px 36px 60px; min-width: 0; }
+  .tag-section { margin-bottom: 34px; }
+  .tag-section h2 {
+    font-size: 16px; margin: 0 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .tag-section .tag-desc { color: var(--text-dim); font-size: 12.5px; margin: 6px 0 12px; }
+  .endpoint {
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .endpoint summary {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer;
+    list-style: none; user-select: none;
+  }
+  .endpoint summary::-webkit-details-marker { display: none; }
+  .endpoint summary:hover { background: rgba(201,168,118,0.05); }
+  .endpoint[open] summary { border-bottom: 1px solid var(--border); }
+  .badge {
+    flex: 0 0 62px; text-align: center; font-size: 11px; font-weight: 700;
+    padding: 3px 0; border-radius: 5px; letter-spacing: 0.6px; color: #14100c;
+  }
+  .badge.get { background: var(--get); }
+  .badge.post { background: var(--post); }
+  .badge.put { background: var(--put); }
+  .badge.delete { background: var(--delete); }
+  .badge.patch { background: var(--patch); }
+  .badge.head { background: var(--head); }
+  .path { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; }
+  .summary-text { margin-left: auto; color: var(--text-dim); font-size: 12.5px; text-align: right; }
+  .details-body { padding: 12px 16px 16px; font-size: 13px; }
+  .details-body .desc { color: var(--text-dim); margin: 0 0 12px; }
+  .details-body h4 {
+    margin: 14px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--accent); font-weight: 650;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 600; font-size: 11.5px; }
+  td code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+  td .in { color: var(--text-dim); font-size: 11px; }
+  .req { color: var(--delete); font-size: 11px; }
+  .resp-code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .resp-code.ok { color: var(--get); }
+  .resp-code.err { color: var(--delete); }
+  .schema-chip {
+    display: inline-block; background: var(--bg-inset); border: 1px solid var(--border);
+    border-radius: 4px; padding: 0 6px; font-family: ui-monospace, Menlo, monospace;
+    font-size: 11.5px; color: var(--accent); cursor: pointer;
+  }
+  .schema-expand { margin: 4px 0 8px; padding: 8px 10px; background: var(--bg-inset);
+    border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+  .schema-expand .prop { padding: 1px 0; }
+  .schema-expand .pname { color: var(--text); font-family: ui-monospace, Menlo, monospace; }
+  .schema-expand .ptype { color: var(--text-dim); font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
+  .schema-expand .pdesc { color: var(--text-dim); font-size: 11.5px; }
+  .hidden { display: none; }
+  footer { padding: 20px 36px; color: var(--text-dim); font-size: 12px; border-top: 1px solid var(--border); }
+  @media (max-width: 800px) { nav { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="brand">Nimbus</span> API Reference</h1>
+  <p id="api-desc">Loading /openapi.yaml …</p>
+  <div class="meta" id="api-meta"></div>
+  <input id="filter" type="search" placeholder="Filter endpoints (path, summary, tag)…" aria-label="Filter endpoints">
+</header>
+<main>
+  <nav id="toc"></nav>
+  <div id="content"></div>
+</main>
+<footer>Nimbus — one gateway, three clouds, zero accounts. This page is fully self-contained; no external assets are loaded.</footer>
+<script>
+"use strict";
+/* ---------------------------------------------------------------------------
+ * Minimal YAML parser for the OpenAPI subset used by openapi.yaml:
+ * block maps, block sequences, quoted/plain/flow scalars, quoted keys.
+ * No anchors, no block scalars, no multi-line quoted strings.
+ * ------------------------------------------------------------------------- */
+function parseYAML(src) {
+  const lines = [];
+  for (const raw of src.split("\n")) {
+    if (!raw.trim() || raw.trimStart().startsWith("#")) continue;
+    const indent = raw.length - raw.trimStart().length;
+    lines.push({ indent, text: raw.trim() });
+  }
+  let pos = 0;
+
+  function splitKey(text) {
+    // Key ends at a ':' followed by a space or end-of-line (respecting quotes).
+    let q = null;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === q) q = null; continue; }
+      if (c === '"' || c === "'") { q = c; continue; }
+      if (c === ":" && (i === text.length - 1 || text[i + 1] === " ")) {
+        return [unquote(text.slice(0, i).trim()), text.slice(i + 1).trim()];
+      }
+    }
+    return [null, null];
+  }
+  function unquote(s) {
+    if (s.length >= 2 && ((s[0] === '"' && s.endsWith('"')) || (s[0] === "'" && s.endsWith("'")))) {
+      const inner = s.slice(1, -1);
+      return s[0] === '"' ? inner.replace(/\\"/g, '"').replace(/\\\\/g, "\\") : inner.replace(/''/g, "'");
+    }
+    return s;
+  }
+  function scalar(s) {
+    if (s === "" ) return null;
+    if (s[0] === '"' || s[0] === "'") return unquote(s);
+    if (s[0] === "[") {
+      const inner = s.slice(1, s.lastIndexOf("]")).trim();
+      if (!inner) return [];
+      return splitFlow(inner).map(scalar);
+    }
+    if (s[0] === "{") {
+      const inner = s.slice(1, s.lastIndexOf("}")).trim();
+      const out = {};
+      if (inner) for (const part of splitFlow(inner)) {
+        const [k, v] = splitKey(part);
+        out[k] = scalar(v);
+      }
+      return out;
+    }
+    if (s === "true") return true;
+    if (s === "false") return false;
+    if (s === "null" || s === "~") return null;
+    if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
+    return s;
+  }
+  function splitFlow(s) {
+    const parts = []; let depth = 0, q = null, cur = "";
+    for (const c of s) {
+      if (q) { cur += c; if (c === q) q = null; continue; }
+      if (c === '"' || c === "'") { q = c; cur += c; continue; }
+      if (c === "[" || c === "{") depth++;
+      if (c === "]" || c === "}") depth--;
+      if (c === "," && depth === 0) { parts.push(cur.trim()); cur = ""; continue; }
+      cur += c;
+    }
+    if (cur.trim()) parts.push(cur.trim());
+    return parts;
+  }
+  function block(indent) {
+    if (pos >= lines.length || lines[pos].indent < indent) return null;
+    if (lines[pos].text === "-" || lines[pos].text.startsWith("- ")) return seq(indent);
+    return map(indent);
+  }
+  function seq(indent) {
+    const out = [];
+    while (pos < lines.length && lines[pos].indent === indent &&
+           (lines[pos].text === "-" || lines[pos].text.startsWith("- "))) {
+      const item = lines[pos].text === "-" ? "" : lines[pos].text.slice(2);
+      const [k, v] = splitKey(item);
+      if (k !== null) {
+        // Map entry inside a sequence item; key indents at the item column.
+        const obj = {};
+        const keyIndent = indent + 2;
+        obj[k] = v !== "" ? scalar(v) : block(moreIndent(keyIndent));
+        pos++;
+        // Absorb following map keys of the same object.
+        while (pos < lines.length && lines[pos].indent === keyIndent &&
+               lines[pos].text !== "-" && !lines[pos].text.startsWith("- ")) {
+          const [k2, v2] = splitKey(lines[pos].text);
+          if (k2 === null) break;
+          pos++;
+          obj[k2] = v2 !== "" ? scalar(v2) : block(moreIndent(keyIndent));
+        }
+        out.push(obj);
+      } else {
+        pos++;
+        out.push(item === "" ? block(moreIndent(indent)) : scalar(item));
+      }
+    }
+    return out;
+  }
+  function moreIndent(parent) {
+    return pos < lines.length && lines[pos].indent > parent ? lines[pos].indent : parent + 1;
+  }
+  function map(indent) {
+    const out = {};
+    while (pos < lines.length && lines[pos].indent === indent &&
+           lines[pos].text !== "-" && !lines[pos].text.startsWith("- ")) {
+      const [k, v] = splitKey(lines[pos].text);
+      if (k === null) { pos++; continue; }
+      pos++;
+      out[k] = v !== "" ? scalar(v) : block(moreIndent(indent));
+    }
+    return out;
+  }
+  const result = block(lines.length ? lines[0].indent : 0);
+  return result;
+}
+
+/* ------------------------------ rendering -------------------------------- */
+const METHODS = ["get", "post", "put", "delete", "patch", "head"];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function refName(ref) { return ref ? ref.split("/").pop() : null; }
+
+function schemaSummary(schema, schemas) {
+  if (!schema) return "";
+  const ref = refName(schema["$ref"]);
+  if (ref) return '<span class="schema-chip" data-schema="' + esc(ref) + '">' + esc(ref) + "</span>";
+  if (schema.allOf) {
+    return schema.allOf.map(s => schemaSummary(s, schemas)).join(" + ");
+  }
+  if (schema.type === "array") return "array[" + (schemaSummary(schema.items, schemas) || "any") + "]";
+  if (schema.enum) return esc(schema.type || "string") + " · " + schema.enum.map(esc).join(" | ");
+  let t = schema.type || "any";
+  if (schema.format) t += "(" + schema.format + ")";
+  if (schema.default !== undefined && schema.default !== null) t += " · default " + esc(JSON.stringify(schema.default));
+  return esc(t);
+}
+
+function schemaDetail(name, schemas, seen) {
+  const s = schemas[name];
+  if (!s) return "";
+  seen = seen || {};
+  if (seen[name]) return "";
+  seen[name] = true;
+  let props = s.properties;
+  let label = s.type || "object";
+  if (s.allOf) {
+    props = {};
+    for (const part of s.allOf) {
+      const ref = refName(part["$ref"]);
+      const src = ref ? schemas[ref] : part;
+      if (src && src.properties) Object.assign(props, src.properties);
+    }
+  }
+  let html = '<div class="schema-expand"><div class="prop"><span class="pname">' + esc(name) +
+    '</span> <span class="ptype">' + esc(label) + '</span></div>';
+  if (props) {
+    for (const [p, ps] of Object.entries(props)) {
+      html += '<div class="prop">· <span class="pname">' + esc(p) + '</span> ' +
+        '<span class="ptype">' + schemaSummary(ps, schemas) + '</span>' +
+        (ps && ps.description ? ' <span class="pdesc">— ' + esc(ps.description) + '</span>' : '') +
+        '</div>';
+    }
+  }
+  return html + "</div>";
+}
+
+function render(spec) {
+  const schemas = (spec.components && spec.components.schemas) || {};
+  document.getElementById("api-desc").textContent =
+    (spec.info && spec.info.description) || "";
+  document.getElementById("api-meta").innerHTML =
+    "OpenAPI " + esc(spec.openapi) + " · spec version " + esc(spec.info && spec.info.version) +
+    ' · served from <code>/openapi.yaml</code>';
+
+  const groups = new Map();
+  for (const [path, item] of Object.entries(spec.paths || {})) {
+    for (const m of METHODS) {
+      const op = item[m];
+      if (!op) continue;
+      const tag = (op.tags && op.tags[0]) || "Other";
+      if (!groups.has(tag)) groups.set(tag, []);
+      groups.get(tag).push({ path, method: m, op });
+    }
+  }
+  const tagDesc = {};
+  for (const t of spec.tags || []) tagDesc[t.name] = t.description || "";
+
+  const toc = document.getElementById("toc");
+  const content = document.getElementById("content");
+  let tocHtml = "", bodyHtml = "";
+  for (const [tag, ops] of groups) {
+    const anchor = "tag-" + tag.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+    tocHtml += '<a href="#' + anchor + '" data-tag="' + esc(tag) + '">' + esc(tag) +
+      '<span class="count">' + ops.length + '</span></a>';
+    bodyHtml += '<section class="tag-section" id="' + anchor + '" data-tag="' + esc(tag) + '">' +
+      '<h2>' + esc(tag) + '</h2>' +
+      (tagDesc[tag] ? '<p class="tag-desc">' + esc(tagDesc[tag]) + '</p>' : '');
+    for (const { path, method, op } of ops) {
+      const hay = (path + " " + (op.summary || "") + " " + tag).toLowerCase();
+      let inner = "";
+      if (op.description) inner += '<p class="desc">' + esc(op.description) + '</p>';
+      const params = (op.parameters || []).map(p =>
+        p["$ref"] ? resolveParam(p["$ref"], spec) : p).filter(Boolean);
+      if (params.length) {
+        inner += "<h4>Parameters</h4><table><tr><th>Name</th><th>In</th><th>Type</th><th>Description</th></tr>";
+        for (const p of params) {
+          inner += "<tr><td><code>" + esc(p.name) + "</code>" +
+            (p.required ? ' <span class="req">required</span>' : "") +
+            '</td><td class="in">' + esc(p.in) + "</td><td>" +
+            schemaSummary(p.schema || {}, schemas) + "</td><td>" + esc(p.description || "") +
+            "</td></tr>";
+        }
+        inner += "</table>";
+      }
+      if (op.requestBody && op.requestBody.content) {
+        inner += "<h4>Request body</h4>";
+        for (const [ct, media] of Object.entries(op.requestBody.content)) {
+          inner += '<div><code class="mono">' + esc(ct) + "</code> " +
+            schemaSummary(media.schema || {}, schemas) + "</div>" +
+            inlineDetail(media.schema, schemas);
+        }
+      }
+      if (op.responses) {
+        inner += "<h4>Responses</h4><table>";
+        for (const [code, resp] of Object.entries(op.responses)) {
+          const cls = code.startsWith("2") ? "ok" : "err";
+          let schemasHtml = "";
+          for (const [ct, media] of Object.entries(resp.content || {})) {
+            schemasHtml += '<div><code class="mono">' + esc(ct) + "</code> " +
+              schemaSummary(media.schema || {}, schemas) + "</div>" +
+              inlineDetail(media.schema, schemas);
+          }
+          inner += '<tr><td class="resp-code ' + cls + '">' + esc(code) +
+            "</td><td>" + esc(resp.description || "") + schemasHtml + "</td></tr>";
+        }
+        inner += "</table>";
+      }
+      bodyHtml += '<details class="endpoint" data-hay="' + esc(hay) + '"><summary>' +
+        '<span class="badge ' + method + '">' + method.toUpperCase() + "</span>" +
+        '<span class="path">' + esc(path) + "</span>" +
+        '<span class="summary-text">' + esc(op.summary || "") + "</span>" +
+        "</summary>" + '<div class="details-body">' + inner + "</div></details>";
+    }
+    bodyHtml += "</section>";
+  }
+  toc.innerHTML = tocHtml;
+  content.innerHTML = bodyHtml;
+
+  document.querySelectorAll(".schema-chip").forEach(chip => {
+    chip.addEventListener("click", ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const next = chip.parentElement.nextElementSibling;
+      if (next && next.classList.contains("schema-expand")) { next.remove(); return; }
+      const html = schemaDetail(chip.dataset.schema, schemas);
+      if (html) chip.parentElement.insertAdjacentHTML("afterend", html);
+    });
+  });
+
+  document.getElementById("filter").addEventListener("input", ev => {
+    const q = ev.target.value.trim().toLowerCase();
+    document.querySelectorAll(".endpoint").forEach(el => {
+      el.classList.toggle("hidden", q && !el.dataset.hay.includes(q));
+    });
+    document.querySelectorAll(".tag-section").forEach(sec => {
+      const anyVisible = [...sec.querySelectorAll(".endpoint")].some(el => !el.classList.contains("hidden"));
+      sec.classList.toggle("hidden", !anyVisible);
+    });
+  });
+}
+
+function inlineDetail(schema, schemas) {
+  const ref = schema && refName(schema["$ref"]);
+  if (ref && schemas[ref]) return schemaDetail(ref, schemas);
+  return "";
+}
+function resolveParam(ref, spec) {
+  const name = refName(ref);
+  return spec.components && spec.components.parameters
+    ? spec.components.parameters[name] : null;
+}
+
+fetch("/openapi.yaml")
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+  .then(text => render(parseYAML(text)))
+  .catch(err => {
+    document.getElementById("api-desc").textContent =
+      "Failed to load /openapi.yaml: " + err.message;
+  });
+</script>
+</body>
+</html>

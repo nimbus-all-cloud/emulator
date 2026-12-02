@@ -1,0 +1,72 @@
+name: nimbus-ha-test
+
+x-nimbus-replica: &nimbus-replica
+  image: "${NIMBUS_HA_IMAGE:-nimbus/emulator:1.0.1-local-ha}"
+  build:
+    context: ../..
+  environment:
+    PORT: "1704"
+    DATABASE_URL: postgres://nimbus:nimbus@postgres:5432/nimbus?sslmode=disable
+    NIMBUS_ENABLE_ALL_SERVICES: "1"
+    NIMBUS_LICENSE_ENFORCEMENT: "off"
+    NIMBUS_HA: "1"
+    NIMBUS_METRICS: "1"
+  depends_on:
+    postgres:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:1704/api/v1/ready"]
+    interval: 2s
+    timeout: 3s
+    retries: 20
+    start_period: 5s
+
+services:
+  replica-a:
+    <<: *nimbus-replica
+    ports:
+      - "127.0.0.1:${NIMBUS_HA_PORT_A:-18088}:1704"
+    environment:
+      PORT: "1704"
+      DATABASE_URL: postgres://nimbus:nimbus@postgres:5432/nimbus?sslmode=disable
+      NIMBUS_ENABLE_ALL_SERVICES: "1"
+      NIMBUS_LICENSE_ENFORCEMENT: "off"
+      NIMBUS_HA: "1"
+      NIMBUS_METRICS: "1"
+      NIMBUS_NODE_ID: local-ha-a
+
+  replica-b:
+    <<: *nimbus-replica
+    # The first replica owns the fresh-schema/upgrade step. This mirrors the
+    # documented production rollout and avoids making PostgreSQL choose a
+    # deadlock victim while dozens of additive migrations create indexes.
+    depends_on:
+      postgres:
+        condition: service_healthy
+      replica-a:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${NIMBUS_HA_PORT_B:-18089}:1704"
+    environment:
+      PORT: "1704"
+      DATABASE_URL: postgres://nimbus:nimbus@postgres:5432/nimbus?sslmode=disable
+      NIMBUS_ENABLE_ALL_SERVICES: "1"
+      NIMBUS_LICENSE_ENFORCEMENT: "off"
+      NIMBUS_HA: "1"
+      NIMBUS_METRICS: "1"
+      NIMBUS_NODE_ID: local-ha-b
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nimbus
+      POSTGRES_PASSWORD: nimbus
+      POSTGRES_DB: nimbus
+    tmpfs:
+      - /var/lib/postgresql/data:size=512m,mode=0700
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nimbus -d nimbus"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 5s

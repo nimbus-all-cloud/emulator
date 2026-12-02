@@ -1,0 +1,46 @@
+# Nimbus CI template — GitHub Actions
+#
+# Copy to .github/workflows/nimbus-tests.yml. The published emulator image is
+# the runner: no Nimbus checkout, Go setup, Terraform install, cloud
+# credentials, service container, or long-running emulator is required.
+name: nimbus-tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out your Terraform module
+        uses: actions/checkout@v4
+
+      - name: Run Terratest against disposable Nimbus
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            ghcr.io/nimbus-emulator/emulator:1.1.0 test --module /workspace \
+            --junit /workspace/junit.xml \
+            --evidence /workspace/nimbus-evidence.tar.gz \
+            -- go test ./... -v
+
+      - name: Upload Nimbus evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nimbus-test-evidence
+          path: |
+            junit.xml
+            nimbus-evidence.tar.gz
+          if-no-files-found: warn
+
+      # Optional: use any pinned JUnit reporter approved by your organization.
+      - name: Publish test report
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: nimbus-tests
+          path: junit.xml
+          reporter: java-junit
+          fail-on-error: "false"

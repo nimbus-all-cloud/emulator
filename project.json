@@ -1,0 +1,122 @@
+{
+  "name": "emulator",
+  "$schema": "node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": ".",
+  "implicitDependencies": ["dashboard"],
+  "targets": {
+    "build": {
+      "command": "go build ./...",
+      "dependsOn": [{"target": "build", "projects": "dashboard"}],
+      "cache": true
+    },
+    "test": {
+      "command": "env -u NIMBUS_AUTH go test -count=1 -p 1 -parallel 1 ./...",
+      "cache": true
+    },
+    "test:race": {
+      "command": "env -u NIMBUS_AUTH go test -race -count=1 -p 1 -parallel 1 ./pkg/app ./pkg/adminapi ./pkg/terraform ./pkg/dockerx",
+      "cache": true
+    },
+    "vet": {
+      "command": "go vet ./...",
+      "cache": true
+    },
+    "fmt:check": {
+      "command": "test -z \"$(gofmt -l .)\"",
+      "cache": true
+    },
+    "version:check": {
+      "command": "bash scripts/release/verify-version.sh",
+      "cache": true
+    },
+    "version": {
+      "command": "bash scripts/release/bump-version.sh patch",
+      "cache": false
+    },
+    "version:patch": {
+      "command": "bash scripts/release/bump-version.sh patch",
+      "cache": false
+    },
+    "version:minor": {
+      "command": "bash scripts/release/bump-version.sh minor",
+      "cache": false
+    },
+    "version:major": {
+      "command": "bash scripts/release/bump-version.sh major",
+      "cache": false
+    },
+    "compose:check": {
+      "command": "make compose-check",
+      "cache": true
+    },
+    "helm:check": {
+      "command": "make helm-check",
+      "cache": true
+    },
+    "manifests:check": {
+      "command": "make manifests-check",
+      "cache": true
+    },
+    "layout:check": {
+      "command": "bash scripts/ci/verify-layout.sh",
+      "cache": true
+    },
+    "docs:check": {
+      "command": "node scripts/ci/check-markdown-links.mjs",
+      "cache": true
+    },
+    "dev": {
+      "command": "go run ./cmd/server",
+      "cache": false
+    },
+    "docker:build": {
+      "command": "bash scripts/nx/build-emulator.sh multi",
+      "dependsOn": ["version:check"],
+      "cache": false
+    },
+    "docker:build:local": {
+      "command": "bash scripts/nx/build-emulator.sh local",
+      "cache": false
+    },
+    "docker:verify": {
+      "command": "bash scripts/nx/verify-emulator.sh nimbus/emulator:dev",
+      "dependsOn": ["docker:build:local"],
+      "cache": false
+    },
+    "verify": {
+      "executor": "nx:noop",
+      "dependsOn": [
+        "fmt:check",
+        "vet",
+        "build",
+        "test",
+        {"target": "fmt:check", "projects": "operator"},
+        {"target": "vet", "projects": "operator"},
+        {"target": "test", "projects": "operator"},
+        {"target": "build", "projects": "operator"},
+        {"target": "test", "projects": "dashboard"},
+        {"target": "build", "projects": "dashboard"},
+        "version:check",
+        "layout:check",
+        "manifests:check",
+        "helm:check",
+        "compose:check",
+        "docs:check"
+      ]
+    },
+    "validate": {
+      "executor": "nx:noop",
+      "dependsOn": [
+        "verify",
+        "docker:verify",
+        {"target": "docker:build", "projects": "operator"}
+      ]
+    },
+    "publish": {
+      "command": "bash scripts/nx/publish-emulator.sh",
+      "dependsOn": ["version:check"],
+      "cache": false
+    }
+  }
+}

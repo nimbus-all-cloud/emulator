@@ -1,0 +1,29 @@
+{
+  "name": "nimbus-dashboard",
+  "private": true,
+  "version": "1.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test test/*.test.js",
+    "test:integration": "node --test test/serviceCatalog.integration.test.js",
+    "test:e2e": "node --test test/e2e/*.test.js",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "i18next": "^26.4.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^17.0.13",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "autoprefixer": "^10.7.1",
+    "playwright-core": "^1.65.2",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.19",
+    "vite": "^8.4.1"
+  }
+}

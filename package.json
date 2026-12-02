@@ -1,0 +1,17 @@
+{
+  "name": "nimbus-emulator",
+  "private": true,
+  "version": "1.2.0",
+  "description": "Nimbus Emulator — all-in-one local AWS, Azure, and GCP emulator, dashboard, operator, and deployment assets.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "nx": "nx"
+  },
+  "devDependencies": {
+    "nx": "^24.1.0"
+  }
+}

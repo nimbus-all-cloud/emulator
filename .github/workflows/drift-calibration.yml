@@ -1,0 +1,66 @@
+name: Provider drift calibration
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay-reviewed-cassettes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Test fidelity calibration engine
+        run: go test ./pkg/fidelity
+      - name: Build calibration server
+        run: go build -o /tmp/nimbus-server ./cmd/server
+      - name: Replay reviewed real-cloud cassettes
+        env:
+          NIMBUS_AUTH: "0"
+          PORT: "1704"
+          SQLITE_PATH: /tmp/nimbus-drift.db
+          NIMBUS_ORG_TOKEN: ${{ secrets.NIMBUS_ORG_TOKEN }}
+        run: |
+          set -eu
+          mkdir -p /tmp/nimbus-drift-reports
+          if [ -n "${NIMBUS_ORG_TOKEN:-}" ]; then
+            git config --global url."https://x-access-token:${NIMBUS_ORG_TOKEN}@github.com/".insteadOf "https://github.com/"
+          fi
+          /tmp/nimbus-server >/tmp/nimbus-drift-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:1704/api/v1/ready >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:1704/api/v1/ready >/dev/null
+          found=0
+          for cassette in tests/drift/cassettes/*.json; do
+            [ -f "$cassette" ] || continue
+            found=1
+            if [ ! -x /tmp/nimbus ]; then
+              GOPRIVATE=github.com/nimbus-all-cloud/* GOBIN=/tmp go install github.com/nimbus-all-cloud/cli/cmd/nimbus@latest
+            fi
+            name=$(basename "$cassette" .json)
+            /tmp/nimbus drift replay --cassette "$cassette" \
+              --endpoint http://127.0.0.1:1704 \
+              --report "/tmp/nimbus-drift-reports/$name.json" \
+              --junit "/tmp/nimbus-drift-reports/$name.xml"
+          done
+          if [ "$found" -eq 0 ]; then
+            printf '%s\n' 'No reviewed real-cloud cassettes are checked in; engine gate passed, provider drift coverage is unclaimed.' \
+              | tee /tmp/nimbus-drift-reports/NO_CALIBRATION_DATA.txt
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: provider-drift-reports
+          path: /tmp/nimbus-drift-reports
+          if-no-files-found: error

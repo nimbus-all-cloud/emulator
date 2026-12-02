@@ -1,0 +1,6 @@
+{
+  "method": "PUT",
+  "path": "/aws/fuzz-seed-bucket",
+  "content_type": "application/xml",
+  "body": ""
+}

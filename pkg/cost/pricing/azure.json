@@ -1,0 +1,10 @@
+{
+  "blob.container":                {"unit": "gb-month", "usd": 0.0184, "notes": "Blob Storage Hot LRS East US, first 50TB tier; assumes 5 GB stored (default) -> ~$0.09/mo; operations excluded"},
+  "resourcegroups.resource_group": {"unit": "month", "usd": 0.0, "notes": "resource groups are free"},
+  "keyvault.vault":                {"unit": "month", "usd": 0.03, "notes": "Key Vault standard tier; secrets $0.03 per 10K operations; assumes 10K ops/mo baseline"},
+  "network.vnet":                  {"unit": "month", "usd": 0.0, "notes": "virtual networks are free; gateways/peering excluded"},
+  "network.nsg":                   {"unit": "month", "usd": 0.0, "notes": "network security groups are free"},
+  "containerregistry.registry":    {"unit": "month", "usd": 5.0, "notes": "ACR Basic SKU ~$0.167/day -> ~$5/mo; includes 10GB storage"},
+  "functions.function_app":        {"unit": "million-requests", "usd": 0.20, "notes": "Consumption plan $0.20 per 1M executions after 1M free grant + $0.000016/GB-s; assumes 2M executions/mo (1M billable) at 128MB x 1s"},
+  "aks.aks_cluster":               {"unit": "hour", "usd": 0.10, "notes": "AKS standard tier cluster management $0.10/h per cluster (730 h/mo -> $73/mo); free tier would be $0; VM node pool costs excluded"}
+}

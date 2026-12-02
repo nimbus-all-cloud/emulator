@@ -1,0 +1,46 @@
+{
+  "name": "operator",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "deploy/operator",
+  "targets": {
+    "build": {
+      "command": "go build ./...",
+      "options": { "cwd": "deploy/operator" },
+      "cache": true
+    },
+    "test": {
+      "command": "go test -count=1 ./...",
+      "options": { "cwd": "deploy/operator" },
+      "cache": true
+    },
+    "vet": {
+      "command": "go vet ./...",
+      "options": { "cwd": "deploy/operator" },
+      "cache": true
+    },
+    "fmt:check": {
+      "command": "test -z \"$(gofmt -l .)\"",
+      "options": { "cwd": "deploy/operator" },
+      "cache": true
+    },
+    "version:check": {
+      "command": "bash scripts/release/verify-version.sh",
+      "cache": true
+    },
+    "docker:build:local": {
+      "command": "docker build -t nimbus/operator:$(tr -d '[:space:]' < VERSION) -t nimbus/operator:dev deploy/operator",
+      "cache": false
+    },
+    "docker:build": {
+      "command": "docker buildx build --platform linux/amd64,linux/arm64 --provenance=true -t ghcr.io/nimbus-all-cloud/operator:$(tr -d '[:space:]' < VERSION) deploy/operator",
+      "dependsOn": ["version:check"],
+      "cache": false
+    },
+    "publish": {
+      "command": "docker buildx build --push --platform linux/amd64,linux/arm64 --provenance=true --sbom=true -t ghcr.io/nimbus-all-cloud/operator:$(tr -d '[:space:]' < VERSION) -t ghcr.io/nimbus-all-cloud/operator:latest deploy/operator",
+      "dependsOn": ["version:check"],
+      "cache": false
+    }
+  }
+}

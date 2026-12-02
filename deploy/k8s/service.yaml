@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nimbus
+  labels:
+    app.kubernetes.io/name: nimbus
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: nimbus
+  ports:
+    - name: http
+      port: 1704
+      targetPort: http

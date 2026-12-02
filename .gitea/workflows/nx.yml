@@ -1,0 +1,59 @@
+name: Nx pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main, "release/**"]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: nx run emulator:verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            dashboard/package-lock.json
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+      - uses: nrwl/nx-set-shas@v4
+      - name: Install workspace dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Restore dashboard dependencies
+        run: npx nx run dashboard:setup
+      - name: Install bubblewrap for marketplace sandbox tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+      - name: Run Nx verification
+        run: npx nx run emulator:verify
+      - name: Run affected targets
+        run: npx nx affected -t test build
+
+  notify:
+    name: Slack notification
+    needs: verify
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send Slack notification
+        env:
+          SLACK_TOKEN: ${{ secrets.SLACK_TOKEN || vars.SLACK_TOKEN }}
+          SLACK_CHANNEL: ${{ vars.SLACK_CHANNEL || secrets.SLACK_CHANNEL }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL || vars.SLACK_WEBHOOK_URL }}
+          STATUS: ${{ needs.verify.result }}
+          MESSAGE: "Gitea Nx pipeline finished with status: ${{ needs.verify.result }}"
+        run: scripts/ci/notify-slack.sh "${STATUS}" "${MESSAGE}"

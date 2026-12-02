@@ -1,0 +1,28 @@
+name: Release hardening
+
+on:
+  schedule:
+    - cron: "41 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-hardening-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  thirty-two-way-forced-kill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Run combined 32-way isolation, forced-kill, and reaper gate
+        env:
+          NIMBUS_RELEASE_HARDENING: "1"
+        run: go test ./tests/releasehardening -run TestThirtyTwoWayForcedKillAndReap -count=1 -v -timeout=15m

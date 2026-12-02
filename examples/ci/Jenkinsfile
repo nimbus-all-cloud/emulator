@@ -1,0 +1,29 @@
+// Nimbus CI template — Jenkins declarative pipeline.
+//
+// The agent needs Docker only. The emulator image contains Nimbus, Go, and
+// OpenTofu and runs the mounted module in a disposable test instance.
+pipeline {
+    agent any
+
+    stages {
+        stage('Test against Nimbus') {
+            steps {
+                sh '''
+                    docker run --rm --user "$(id -u):$(id -g)" \
+                      -v "$WORKSPACE:/workspace" \
+                      ghcr.io/nimbus-emulator/emulator:1.1.0 test --module /workspace \
+                      --junit /workspace/junit.xml \
+                      --evidence /workspace/nimbus-evidence.tar.gz \
+                      -- go test ./... -v
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            junit testResults: 'junit.xml', allowEmptyResults: true
+            archiveArtifacts artifacts: 'junit.xml,nimbus-evidence.tar.gz', onlyIfSuccessful: false
+        }
+    }
+}

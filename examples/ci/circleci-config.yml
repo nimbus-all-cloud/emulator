@@ -1,0 +1,38 @@
+# Nimbus CI template — CircleCI
+#
+# Runs your infrastructure test suite using the pre-packaged Nimbus emulator.
+version: 2.1
+
+executors:
+  nimbus-runner:
+    docker:
+      - image: ghcr.io/nimbus-emulator/emulator:1.2.0
+        entrypoint: ["/bin/sh"]
+    environment:
+      GOPATH: /tmp/go
+      GOCACHE: /tmp/go-build
+      TF_PLUGIN_CACHE_DIR: /tmp/tofu-plugins
+
+jobs:
+  test:
+    executor: nimbus-runner
+    steps:
+      - checkout
+      - run:
+          name: Execute test suite against ephemeral Nimbus
+          command: |
+            nimbus test --module . \
+              --junit ./junit.xml \
+              --evidence ./nimbus-evidence.tar.gz \
+              -- go test ./... -v
+      - store_test_results:
+          path: ./junit.xml
+      - store_artifacts:
+          path: ./nimbus-evidence.tar.gz
+          destination: nimbus-evidence
+
+workflows:
+  version: 2
+  build-and-test:
+    jobs:
+      - test

@@ -1,0 +1,200 @@
+name: nimbus
+
+services:
+  emulator:
+    build: .
+    image: "${NIMBUS_IMAGE:-ghcr.io/nimbus-all-cloud/emulator:1.2.0}"
+    # Multi-arch: the Dockerfile builds identically for linux/amd64 and
+    # linux/arm64 (all base images are multi-arch; CGO is disabled).
+    # Compose builds for the host architecture by default; to force one, add:
+    #   platform: linux/arm64   # or linux/amd64
+    # or build both with: docker buildx build --platform linux/amd64,linux/arm64 .
+    labels:
+      - sablier.enable=true
+      - sablier.group=nimbus
+      - traefik.enable=true
+      - traefik.swarm.lbswarm=false
+      - traefik.swarm.network=swarm2swarm
+      - traefik.http.routers.emulator.entrypoints=web,websecure
+      - traefik.http.routers.emulator.rule=Host(`emulator.docker.local`)
+      - traefik.http.services.emulator.loadbalancer.server.port=1704
+      - traefik.consulcatalog.connect=true
+    ports:
+      - "${NIMBUS_PORT:-1704}:1704"
+      # The SDK proxy is intentionally host-loopback-only. It carries an
+      # ephemeral provider credential and must not be internet-facing.
+      - "${NIMBUS_PROXY_BIND:-127.0.0.1}:${NIMBUS_PROXY_PORT:-1705}:1705"
+    environment:
+      PORT: "1704"
+      NIMBUS_PUBLIC_URL: "http://localhost:${NIMBUS_PORT:-1704}"
+      NIMBUS_LOG_LEVEL: "${NIMBUS_LOG_LEVEL:-INFO}"
+      # Public landing/docs origin. When set, /docs/* redirects there.
+      NIMBUS_SITE_URL: "${NIMBUS_SITE_URL:-}"
+      # The all-in-one image serves the dashboard by default. Set this to 0
+      # only for a recovery/headless run; provider and admin APIs stay active.
+      # Rebuilding an image does not replace an existing container's startup
+      # environment; use `docker compose up --force-recreate --no-deps
+      # emulator` after changing this value.
+      NIMBUS_DASHBOARD_ENABLED: "${NIMBUS_DASHBOARD_ENABLED:-1}"
+      PERSIST_STATE: "1"
+      # Start with every emulated service enabled (default behavior).
+      NIMBUS_ENABLE_ALL_SERVICES: "1"
+      # Upgrade-safe commercial policy: off (default), warn, or enforce.
+      NIMBUS_LICENSE_ENFORCEMENT: "${NIMBUS_LICENSE_ENFORCEMENT:-off}"
+      # The published emulator is authenticated by default. An explicit 0 is
+      # retained only as a private local recovery/development escape hatch.
+      NIMBUS_AUTH: "${NIMBUS_AUTH:-1}"
+      # Bootstraps the admin password on an empty auth database only. An
+      # existing database ignores it (logged); the explicit reset opt-in
+      # applies it to the admin account for one restart.
+      NIMBUS_ADMIN_PASSWORD: "${NIMBUS_ADMIN_PASSWORD:-}"
+      NIMBUS_ADMIN_PASSWORD_RESET: "${NIMBUS_ADMIN_PASSWORD_RESET:-0}"
+      # Start the bundled header-injecting proxy as part of this container.
+      # It uses an unprinted, process-local provider credential and never
+      # grants dashboard/admin API access.
+      NIMBUS_PROXY_ENABLED: "${NIMBUS_PROXY_ENABLED:-1}"
+      NIMBUS_PROXY_LISTEN: "0.0.0.0:1705"
+      NIMBUS_PROXY_PUBLIC_URL: "http://localhost:${NIMBUS_PROXY_PORT:-1705}"
+      NIMBUS_PROXY_WORKSPACE: "${NIMBUS_PROXY_WORKSPACE:-default}"
+      # Module Marketplace validations are plan-only. Provider plugins are
+      # downloaded into each disposable validation workspace and removed with
+      # it, so a large provider such as hashicorp/aws v6 (about 730 MiB
+      # unpacked) cannot fill the persistent data volume. Set
+      # TF_PLUGIN_CACHE_DIR to opt into a reusable cache on a filesystem sized
+      # for the providers you validate.
+      # Both OpenTofu and HashiCorp Terraform 1.16.3 are bundled in the image.
+      # To override the bundled Terraform with your own checksum-verified
+      # binary, mount it and set NIMBUS_HASHICORP_TERRAFORM_BIN to its
+      # in-container path (see apps/site/docs/module-marketplace.md).
+      NIMBUS_MARKETPLACE_TIMEOUT: "${NIMBUS_MARKETPLACE_TIMEOUT:-5m}"
+      NIMBUS_MARKETPLACE_DEFAULT_ENGINE: "${NIMBUS_MARKETPLACE_DEFAULT_ENGINE:-terraform}"
+      NIMBUS_MARKETPLACE_HISTORY_RETENTION: "${NIMBUS_MARKETPLACE_HISTORY_RETENTION:-2160h}"
+      # A signed private/offline catalog is mounted with
+      # compose.catalog.yaml; blank values retain the official live catalog.
+      NIMBUS_MARKETPLACE_CATALOG_FILE: "${NIMBUS_MARKETPLACE_CATALOG_FILE:-}"
+      NIMBUS_MARKETPLACE_CATALOG_PUBLIC_KEY: "${NIMBUS_MARKETPLACE_CATALOG_PUBLIC_KEY:-}"
+      NIMBUS_MARKETPLACE_CATALOG_PUBLIC_KEY_FILE: "${NIMBUS_MARKETPLACE_CATALOG_PUBLIC_KEY_FILE:-}"
+      NIMBUS_MARKETPLACE_CATALOG_MODE: "${NIMBUS_MARKETPLACE_CATALOG_MODE:-merge}"
+      # Empty lets the runner honor the legacy generic override first, then
+      # resolve the bundled `tofu` command.
+      NIMBUS_OPENTOFU_BIN: "${NIMBUS_OPENTOFU_BIN:-}"
+      # Defaults to the bundled Terraform 1.16.3; set to another in-container
+      # path to override with your own checksum-verified binary.
+      NIMBUS_HASHICORP_TERRAFORM_BIN: "${NIMBUS_HASHICORP_TERRAFORM_BIN:-/opt/nimbus-tools/terraform}"
+      # Deprecated generic override, retained for upgrade compatibility.
+      NIMBUS_TERRAFORM_BIN: "${NIMBUS_TERRAFORM_BIN:-}"
+      # Optional persistent provider cache. Leave blank for the disposable
+      # per-validation cache; set it to a writable path with room for the
+      # providers you validate.
+      TF_PLUGIN_CACHE_DIR: "${TF_PLUGIN_CACHE_DIR:-}"
+      NIMBUS_SCIM_TOKEN: "${NIMBUS_SCIM_TOKEN:-}"
+      NIMBUS_OIDC_ISSUER: "${NIMBUS_OIDC_ISSUER:-}"
+      NIMBUS_OIDC_CLIENT_ID: "${NIMBUS_OIDC_CLIENT_ID:-}"
+      NIMBUS_OIDC_CLIENT_SECRET: "${NIMBUS_OIDC_CLIENT_SECRET:-}"
+      NIMBUS_OIDC_REDIRECT_URL: "${NIMBUS_OIDC_REDIRECT_URL:-}"
+      NIMBUS_SAML_IDP_METADATA_URL: "${NIMBUS_SAML_IDP_METADATA_URL:-}"
+      NIMBUS_SAML_BASE_URL: "${NIMBUS_SAML_BASE_URL:-}"
+      NIMBUS_SAML_ENTITY_ID: "${NIMBUS_SAML_ENTITY_ID:-}"
+      NIMBUS_SAML_DEFAULT_ROLE: "${NIMBUS_SAML_DEFAULT_ROLE:-}"
+      NIMBUS_SIEM_ALLOW_HTTP: "${NIMBUS_SIEM_ALLOW_HTTP:-}"
+      NIMBUS_REPLICATION_ALLOW_PRIVATE: "${NIMBUS_REPLICATION_ALLOW_PRIVATE:-}"
+      NIMBUS_REPLICATION_AUTH_LOCAL: "${NIMBUS_REPLICATION_AUTH_LOCAL:-}"
+      NIMBUS_LOCAL_WEBHOOK_SECRET: "${NIMBUS_LOCAL_WEBHOOK_SECRET:-}"
+      NIMBUS_METRICS: "${NIMBUS_METRICS:-1}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT:-}"
+      # Product-usage telemetry is separate from operational metrics and is
+      # strictly disabled unless the operator explicitly opts in.
+      NIMBUS_USAGE_TELEMETRY: "${NIMBUS_USAGE_TELEMETRY:-0}"
+      NIMBUS_USAGE_TELEMETRY_ENDPOINT: "${NIMBUS_USAGE_TELEMETRY_ENDPOINT:-}"
+      NIMBUS_USAGE_TELEMETRY_INTERVAL: "${NIMBUS_USAGE_TELEMETRY_INTERVAL:-24h}"
+      NIMBUS_USAGE_TELEMETRY_TOKEN: "${NIMBUS_USAGE_TELEMETRY_TOKEN:-}"
+      # Optional private/air-gapped mirror; empty selects the tested pin.
+      NIMBUS_K3S_IMAGE: "${NIMBUS_K3S_IMAGE:-}"
+      SQLITE_PATH: /app/data/nimbus.db
+      # With `--profile postgres`, the health-gated postgres host exists and
+      # Nimbus selects this URL. Without the profile it cleanly uses SQLite.
+      NIMBUS_POSTGRES_AUTO_URL: postgres://root:${DOCKER_SECRET_DB}@db_postgres:5432/nimbus?sslmode=disable
+      # Give Docker-backed emulators access to the host daemon.
+      DOCKER_HOST: unix:///var/run/docker.sock
+    # Uncooment if you want a dedicated postgresql service
+    # depends_on:
+    #   postgres:
+    #     condition: service_healthy
+    #     restart: true
+    #     required: false
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:1704/api/v1/ready && wget -q -O /dev/null http://127.0.0.1:1705/api/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    # Docker Desktop exposes the mounted socket as root:root (0660). Linux
+    # users can override this with DOCKER_GID=$(stat -c %g /var/run/docker.sock).
+    group_add:
+      - "${DOCKER_GID:-0}"
+    # The default Docker seccomp profile blocks user/mount namespace creation
+    # without CAP_SYS_ADMIN. This profile keeps every other default restriction
+    # while permitting the namespace syscalls the bubblewrap marketplace
+    # validation sandbox needs (see seccomp/nimbus.json).
+    security_opt:
+      - "seccomp=./seccomp/nimbus.json"
+    volumes:
+      - nimbus-data:/app/data
+      - "${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock"
+    restart: unless-stopped
+    networks:
+      - compose2swarm
+
+  minio-createbuckets:
+    # image: minio/mc:latest
+    image: jumpserver/mc
+    entrypoint: >
+      /bin/sh -c "
+      set -e;
+      sleep 10;
+      /usr/bin/mc alias set myminio http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-$DOCKER_SECRET_DB};
+      /usr/bin/mc mb myminio/nimbus || true;
+      # Only the public/ prefix is world-readable. Private media (videos,
+      # messages, practice recordings) must be served via presigned URLs.
+      cat > /tmp/nimbus-anon.json <<'POLICY'
+      {\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":[\"*\"]},\"Action\":[\"s3:GetBucketLocation\"],\"Resource\":[\"arn:aws:s3:::nimbus\"]},{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":[\"*\"]},\"Action\":[\"s3:GetObject\"],\"Resource\":[\"arn:aws:s3:::nimbus/public/*\"]}]}
+      POLICY
+      /usr/bin/mc anonymous set-json /tmp/nimbus-anon.json myminio/nimbus;
+      "
+    depends_on:
+      emulator:
+        condition: service_healthy
+    networks:
+      - compose2swarm
+      - swarm2swarm
+
+  # Uncomment if you want to use this service as dedicated one.
+  # May conflicts with other postgres containers
+  # postgres:
+  #   profiles: ["postgres"]
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: nimbus
+  #     POSTGRES_PASSWORD: nimbus
+  #     POSTGRES_DB: nimbus
+  #   volumes:
+  #     - nimbus-pg:/var/lib/postgresql/data
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U nimbus -d nimbus"]
+  #     interval: 2s
+  #     timeout: 3s
+  #     retries: 15
+  #     start_period: 5s
+  #   restart: unless-stopped
+  #   networks:
+  #     - compose2swarm
+
+networks:
+  compose2swarm:
+    external: true
+  swarm2swarm:
+    external: true
+
+volumes:
+  nimbus-data:
+  nimbus-pg:

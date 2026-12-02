@@ -1,0 +1,6 @@
+{
+  "method": "GET",
+  "path": "/azure/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups?api-version=2024-03-01",
+  "content_type": "application/json",
+  "body": ""
+}

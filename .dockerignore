@@ -1,0 +1,21 @@
+# Never copy host artifacts or local env secrets into the image.
+**/node_modules
+.nx/
+dashboard/dist/*
+!dashboard/dist/.gitkeep
+dist/
+data/
+.env
+.env.*
+!.env.example
+/server
+/nimbus
+/nimbus-server
+deploy/operator/nimbus-operator
+*.db
+*.db-*
+.git
+.gitignore
+*.tar.gz
+*.tgz
+nimbus-test-*

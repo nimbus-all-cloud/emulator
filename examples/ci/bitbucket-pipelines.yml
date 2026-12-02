@@ -1,0 +1,24 @@
+# Nimbus CI template — Bitbucket Pipelines
+#
+# Runs your infrastructure test suite using the pre-packaged Nimbus emulator.
+image:
+  name: ghcr.io/nimbus-emulator/emulator:1.2.0
+  entrypoint: [""]
+
+pipelines:
+  default:
+    - step:
+        name: Run tests against ephemeral Nimbus
+        caches:
+          - go-modules
+        script:
+          - nimbus test --module . --junit ./junit.xml --evidence ./nimbus-evidence.tar.gz -- go test ./... -v
+        artifacts:
+          - nimbus-evidence.tar.gz
+        reports:
+          junit:
+            - junit.xml
+
+definitions:
+  caches:
+    go-modules: /go/pkg/mod

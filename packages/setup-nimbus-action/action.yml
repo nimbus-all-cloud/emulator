@@ -1,0 +1,98 @@
+name: Setup Nimbus Emulator
+description: Start the Nimbus AWS, Azure, and GCP local cloud emulator as a Docker service and export proxy environment variables.
+author: Nimbus
+
+inputs:
+  version:
+    description: Nimbus Docker image tag
+    required: false
+    default: "1.2.0"
+  port:
+    description: Control plane HTTP port
+    required: false
+    default: "1704"
+  proxy-port:
+    description: Automatic SDK proxy port
+    required: false
+    default: "1705"
+  workspace:
+    description: Default Nimbus workspace name
+    required: false
+    default: "default"
+  admin-password:
+    description: Optional admin bootstrap password when auth is enabled
+    required: false
+    default: "nimbus-ci-admin"
+  auth:
+    description: Enable API authentication (0 or 1)
+    required: false
+    default: "0"
+  image:
+    description: Override container image repository
+    required: false
+    default: "ghcr.io/nimbus-all-cloud/emulator"
+
+outputs:
+  endpoint:
+    description: Control plane endpoint URL
+    value: ${{ steps.start.outputs.endpoint }}
+  proxy-url:
+    description: Automatic SDK proxy URL
+    value: ${{ steps.start.outputs.proxy_url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Start Nimbus container
+      id: start
+      shell: bash
+      env:
+        NIMBUS_IMAGE: ${{ inputs.image }}
+        NIMBUS_VERSION: ${{ inputs.version }}
+        NIMBUS_PORT: ${{ inputs.port }}
+        NIMBUS_PROXY_PORT: ${{ inputs.proxy-port }}
+        NIMBUS_WORKSPACE: ${{ inputs.workspace }}
+        NIMBUS_ADMIN_PASSWORD: ${{ inputs.admin-password }}
+        NIMBUS_AUTH: ${{ inputs.auth }}
+      run: |
+        set -euo pipefail
+        docker rm -f nimbus-action >/dev/null 2>&1 || true
+        docker run -d \
+          --name nimbus-action \
+          --restart unless-stopped \
+          -p "127.0.0.1:${NIMBUS_PORT}:1704" \
+          -p "127.0.0.1:${NIMBUS_PROXY_PORT}:1705" \
+          -e PORT=1704 \
+          -e NIMBUS_AUTH="${NIMBUS_AUTH}" \
+          -e NIMBUS_ADMIN_PASSWORD="${NIMBUS_ADMIN_PASSWORD}" \
+          -e NIMBUS_ENABLE_ALL_SERVICES=1 \
+          -e NIMBUS_DASHBOARD_ENABLED=0 \
+          -e NIMBUS_PROXY_ENABLED=1 \
+          -e NIMBUS_PROXY_LISTEN=0.0.0.0:1705 \
+          -e NIMBUS_PROXY_WORKSPACE="${NIMBUS_WORKSPACE}" \
+          -v /var/run/docker.sock:/var/run/docker.sock \
+          "${NIMBUS_IMAGE}:${NIMBUS_VERSION}"
+
+        endpoint="http://127.0.0.1:${NIMBUS_PORT}"
+        proxy_url="http://127.0.0.1:${NIMBUS_PROXY_PORT}"
+
+        for i in $(seq 1 60); do
+          if curl -fsS "${endpoint}/api/v1/health" >/dev/null 2>&1; then
+            echo "endpoint=${endpoint}" >> "$GITHUB_OUTPUT"
+            echo "proxy_url=${proxy_url}" >> "$GITHUB_OUTPUT"
+            {
+              echo "NIMBUS_ENDPOINT=${endpoint}"
+              echo "AWS_ENDPOINT_URL=${proxy_url}"
+              echo "AWS_ACCESS_KEY_ID=nimbus"
+              echo "AWS_SECRET_ACCESS_KEY=nimbus"
+              echo "AWS_DEFAULT_REGION=us-east-1"
+              echo "AWS_EC2_METADATA_DISABLED=true"
+            } >> "$GITHUB_ENV"
+            exit 0
+          fi
+          sleep 1
+        done
+
+        echo "::error::Nimbus failed to become healthy within 60 seconds"
+        docker logs nimbus-action || true
+        exit 1

@@ -1,0 +1,39 @@
+{
+  "name": "dashboard",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "dashboard",
+  "targets": {
+    "setup": {
+      "command": "npm ci --no-audit --no-fund",
+      "options": { "cwd": "dashboard" },
+      "cache": false
+    },
+    "build": {
+      "command": "npm run build",
+      "options": { "cwd": "dashboard" },
+      "cache": true
+    },
+    "test": {
+      "command": "npm test",
+      "options": { "cwd": "dashboard" },
+      "cache": true
+    },
+    "test:integration": {
+      "command": "npm run test:integration",
+      "options": { "cwd": "dashboard" },
+      "cache": true
+    },
+    "test:e2e": {
+      "command": "npm run test:e2e",
+      "options": { "cwd": "dashboard" },
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "dev": {
+      "command": "npm run dev",
+      "options": { "cwd": "dashboard" },
+      "cache": true
+    }
+  }
+}
