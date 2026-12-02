@@ -1,0 +1,21 @@
+apiVersion: v2
+name: nimbus
+description: |
+  Nimbus — unified AWS/Azure/GCP cloud emulator gateway with admin dashboard,
+  Terraform state import/export, and cost prediction. Deploys a single
+  container; state lives in embedded SQLite (PVC) or an external PostgreSQL
+  for horizontally scaled, stateless replicas.
+type: application
+# Chart version.
+version: 1.2.0
+# Nimbus build this chart ships by default (image.tag overrides).
+appVersion: 1.2.0
+keywords:
+  - cloud-emulator
+  - aws
+  - azure
+  - gcp
+  - localstack-alternative
+home: https://github.com/nimbus-emulator/nimbus
+maintainers:
+  - name: nimbus

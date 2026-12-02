@@ -1,0 +1,148 @@
+# Nimbus shared pull-request preview
+#
+# Copy to .github/workflows/nimbus-preview.yml and replace the Nimbus clone
+# URL. Configure repository secrets NIMBUS_ENDPOINT and NIMBUS_ADMIN_TOKEN.
+# The admin token is exposed only to create/destroy steps; untrusted test code
+# receives a short-lived developer token bound to its own preview workspace.
+name: nimbus-preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: nimbus-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    env:
+      NIMBUS_ENDPOINT: ${{ secrets.NIMBUS_ENDPOINT }}
+      PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Build Nimbus CLI
+        run: |
+          git clone --depth 1 https://github.com/your-org/nimbus.git /tmp/nimbus
+          (cd /tmp/nimbus && go build -o "$GITHUB_WORKSPACE/bin/nimbus" ./cmd/nimbus)
+
+      - name: Create isolated preview
+        env:
+          NIMBUS_ADMIN_TOKEN: ${{ secrets.NIMBUS_ADMIN_TOKEN }}
+        run: |
+          fixture_args=()
+          if [ -f testdata/preview.tfstate ]; then
+            fixture_args=(--fixture testdata/preview.tfstate)
+          fi
+          ./bin/nimbus preview create "$PREVIEW_NAME" \
+            --endpoint "$NIMBUS_ENDPOINT" --token "$NIMBUS_ADMIN_TOKEN" \
+            --replace --session-id "$PREVIEW_NAME" --retention 72h \
+            --source github --ref "${{ github.head_ref }}" \
+            --commit "${{ github.event.pull_request.head.sha }}" \
+            --env-file nimbus-preview.env "${fixture_args[@]}"
+          cat nimbus-preview.env >> "$GITHUB_ENV"
+
+      - name: Start SDK header proxy
+        run: |
+          ./bin/nimbus proxy --endpoint "$NIMBUS_ENDPOINT" \
+            --token "$NIMBUS_TOKEN" --workspace "$NIMBUS_WORKSPACE" \
+            --session "$NIMBUS_SESSION_ID" --listen 127.0.0.1:4566 \
+            >nimbus-proxy.log 2>&1 &
+          echo "NIMBUS_PROXY_PID=$!" >> "$GITHUB_ENV"
+          echo "AWS_ENDPOINT_URL=http://127.0.0.1:4566/aws/" >> "$GITHUB_ENV"
+          echo "AWS_REGION=us-east-1" >> "$GITHUB_ENV"
+          echo "AWS_ACCESS_KEY_ID=nimbus" >> "$GITHUB_ENV"
+          echo "AWS_SECRET_ACCESS_KEY=nimbus" >> "$GITHUB_ENV"
+          echo "AZURE_ENDPOINT=http://127.0.0.1:4566/azure/" >> "$GITHUB_ENV"
+          echo "GCP_ENDPOINT=http://127.0.0.1:4566/gcp/" >> "$GITHUB_ENV"
+
+      - name: Run preview tests
+        id: tests
+        continue-on-error: true
+        run: go test ./... -v
+
+      - name: Finalize and export evidence
+        if: always()
+        run: |
+          status=passed
+          exit_code=0
+          if [ "${{ steps.tests.outcome }}" != success ]; then
+            status=failed
+            exit_code=1
+          fi
+          ./bin/nimbus session finish "$NIMBUS_SESSION_ID" \
+            --endpoint "$NIMBUS_ENDPOINT" --token "$NIMBUS_TOKEN" \
+            --workspace "$NIMBUS_WORKSPACE" --status "$status" \
+            --exit-code "$exit_code" --summary "GitHub Actions: ${{ steps.tests.outcome }}"
+          ./bin/nimbus session evidence "$NIMBUS_SESSION_ID" \
+            --endpoint "$NIMBUS_ENDPOINT" --token "$NIMBUS_TOKEN" \
+            --workspace "$NIMBUS_WORKSPACE" --file nimbus-evidence.tar.gz
+          kill "$NIMBUS_PROXY_PID" 2>/dev/null || true
+
+      - name: Upload Nimbus evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nimbus-preview-${{ github.event.pull_request.number }}
+          path: |
+            nimbus-evidence.tar.gz
+            nimbus-proxy.log
+          if-no-files-found: warn
+
+      - name: Publish or update preview link
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+        with:
+          script: |
+            const marker = '<!-- nimbus-preview -->';
+            const body = `${marker}\n### Nimbus infrastructure preview\n` +
+              `Status: **${process.env.TEST_OUTCOME}**\n\n` +
+              `[Open the correlated dashboard session](${process.env.NIMBUS_DASHBOARD_URL})\n\n` +
+              `Workspace: \`${process.env.NIMBUS_WORKSPACE}\``;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const prior = comments.find(comment => comment.user.type === 'Bot' && comment.body.includes(marker));
+            if (prior) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: prior.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      - name: Preserve test result
+        if: steps.tests.outcome != 'success'
+        run: exit 1
+
+  destroy:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    env:
+      NIMBUS_ENDPOINT: ${{ secrets.NIMBUS_ENDPOINT }}
+      PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Build Nimbus CLI
+        run: |
+          git clone --depth 1 https://github.com/your-org/nimbus.git /tmp/nimbus
+          (cd /tmp/nimbus && go build -o /tmp/nimbus-cli ./cmd/nimbus)
+      - name: Destroy preview workspace
+        env:
+          NIMBUS_ADMIN_TOKEN: ${{ secrets.NIMBUS_ADMIN_TOKEN }}
+        run: |
+          /tmp/nimbus-cli preview destroy "$PREVIEW_NAME" \
+            --endpoint "$NIMBUS_ENDPOINT" --token "$NIMBUS_ADMIN_TOKEN"

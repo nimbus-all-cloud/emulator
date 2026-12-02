@@ -1,0 +1,6 @@
+.terraform/
+.nimbus-test-cache/
+*.tfstate
+*.tfstate.*
+junit.xml
+nimbus-evidence.tar.gz

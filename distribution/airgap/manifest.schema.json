@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nimbus.dev/schemas/nimbus-airgap-v1.json",
+  "title": "Nimbus signed air-gap bundle manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "nimbus_version", "created_at", "platforms", "images", "artifacts", "generated", "verification"],
+  "properties": {
+    "format": { "const": "nimbus-airgap-v1" },
+    "nimbus_version": { "type": "string", "minLength": 1 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "platforms": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "images": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "generated": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "kind", "media_type", "size", "sha256", "sha1"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^artifacts/" },
+          "kind": { "type": "string", "minLength": 1 },
+          "media_type": { "type": "string", "minLength": 1 },
+          "size": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "sha1": { "type": "string", "pattern": "^[a-f0-9]{40}$" }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "key_id", "checksums_path", "signature_path"],
+      "properties": {
+        "algorithm": { "const": "ed25519-sha256sums-v1" },
+        "key_id": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+        "checksums_path": { "const": "SHA256SUMS" },
+        "signature_path": { "const": "SHA256SUMS.sig" }
+      }
+    }
+  }
+}

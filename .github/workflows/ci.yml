@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Go build, test, and vet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Install bubblewrap for marketplace sandbox tests
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - run: make fmt-check vet build test
+
+  dashboard:
+    name: Dashboard test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: make setup-dashboard test-dashboard build-dashboard
+
+  operator-and-helm:
+    name: Operator, Compose, and Helm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: deploy/operator/go.mod
+      - uses: azure/setup-helm@v5
+        with:
+          version: v3.17.3
+      - run: make test-operator build-operator helm-check manifests-check compose-check version-check layout-check docs-check

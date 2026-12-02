@@ -1,0 +1,33 @@
+# Nimbus CI template — GitLab CI
+#
+# The emulator image already contains nimbus, Go, and OpenTofu. GitLab clears
+# its normal entrypoint so the job shell can invoke `nimbus test` directly.
+stages:
+  - test
+
+nimbus-tests:
+  stage: test
+  image:
+    name: ghcr.io/nimbus-emulator/emulator:1.1.0
+    entrypoint: [""]
+  variables:
+    GOPATH: "$CI_PROJECT_DIR/.nimbus-cache/go"
+    GOMODCACHE: "$CI_PROJECT_DIR/.nimbus-cache/go-mod"
+    GOCACHE: "$CI_PROJECT_DIR/.nimbus-cache/go-build"
+    TF_PLUGIN_CACHE_DIR: "$CI_PROJECT_DIR/.nimbus-cache/tofu-plugins"
+  cache:
+    key: nimbus-test-dependencies
+    paths:
+      - .nimbus-cache/
+  before_script:
+    - mkdir -p "$GOPATH" "$GOMODCACHE" "$GOCACHE" "$TF_PLUGIN_CACHE_DIR"
+  script:
+    - nimbus test --module "$CI_PROJECT_DIR" --junit "$CI_PROJECT_DIR/junit.xml" --evidence "$CI_PROJECT_DIR/nimbus-evidence.tar.gz" -- go test ./... -v
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
+    paths:
+      - junit.xml
+      - nimbus-evidence.tar.gz
+    expire_in: 1 week

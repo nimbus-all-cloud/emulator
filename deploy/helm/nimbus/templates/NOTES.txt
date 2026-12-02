@@ -1,0 +1,58 @@
+Nimbus {{ .Chart.AppVersion }} has been deployed as release "{{ .Release.Name }}".
+
+1. Get the gateway URL:
+
+{{- if .Values.ingress.enabled }}
+   http{{ if .Values.ingress.tls }}s{{ end }}://{{- range $host := .Values.ingress.hosts }}{{ $host.host }}{{ end }}
+{{- else if contains "NodePort" .Values.service.type }}
+   export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "nimbus.fullname" . }})
+   export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+   echo http://$NODE_IP:$NODE_PORT
+{{- else if contains "LoadBalancer" .Values.service.type }}
+   kubectl get --namespace {{ .Release.Namespace }} svc {{ include "nimbus.fullname" . }} -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+{{- else }}
+   kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "nimbus.fullname" . }} 1704:{{ .Values.service.port }}
+   echo http://127.0.0.1:1704
+{{- end }}
+
+{{- if .Values.dashboard.enabled }}
+2. Open the Nimbus dashboard at /dashboard.
+{{- else }}
+2. Nimbus is running in emergency headless mode. Restore the dashboard with
+   `--set dashboard.enabled=true` after resolving the rollback condition.
+{{- end }}
+   Liveness is /api/v1/health, database/migration readiness is
+   /api/v1/ready, and Prometheus metrics are /metrics.
+{{- if .Values.publicSiteURL }}
+   /docs redirects to the public site at {{ .Values.publicSiteURL }}.
+{{- else }}
+   /docs redirects to the canonical GitHub documentation (set publicSiteURL to override).
+{{- end }}
+{{- if .Values.operator.enabled }}
+
+5. Operator: {{ include "nimbus.operatorName" . }} is reconciling
+   platform.nimbus.dev/v1alpha1 resources in namespace {{ .Release.Namespace }}.
+   Apply examples from operator/manifests/examples.yaml after changing names and image values.
+{{- end }}
+
+3. State backend:
+{{- if .Values.postgres.external.enabled }}
+   Shared PostgreSQL via Secret {{ include "nimbus.databaseSecretName" . }} — replicas are stateless;
+   scale freely (autoscaling: {{ .Values.autoscaling.enabled }}). See docs/scaling.md.
+{{- else if .Values.persistence.enabled }}
+   Embedded SQLite on PVC {{ include "nimbus.fullname" . }} — single replica only
+   (strategy Recreate). For HA, switch to postgres.external.
+{{- else }}
+   Ephemeral embedded SQLite (emptyDir) — state is lost on pod restart.
+{{- end }}
+{{- if .Values.license.existingSecret }}
+
+4. License: NIMBUS_LICENSE_FILE mounted from Secret {{ .Values.license.existingSecret }}.
+   Enforcement is {{ ternary "enforce (air-gap profile)" .Values.license.enforcement .Values.airgap.enabled }};
+   check GET /api/v1/license for tier, state, grace, limits, and effective features.
+{{- end }}
+{{- if .Values.airgap.enabled }}
+
+5. Air-gap profile: image pulls are disabled (Never), commercial enforcement
+   and NIMBUS_OFFLINE are enabled. Apply your enclave NetworkPolicy explicitly.
+{{- end }}

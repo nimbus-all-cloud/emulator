@@ -1,0 +1,40 @@
+apiVersion: platform.nimbus.dev/v1alpha1
+kind: NimbusInstance
+metadata:
+  name: shared
+spec:
+  image: ghcr.io/nimbus-emulator/emulator:1.1.0
+  replicas: 3
+  databaseURLSecret: nimbus-postgres
+  logLevel: INFO
+---
+apiVersion: platform.nimbus.dev/v1alpha1
+kind: NimbusWorkspace
+metadata:
+  name: payments-ci
+spec:
+  displayName: Payments CI
+  description: Workspace reconciled by nimbus-operator
+  owner: admin
+---
+apiVersion: platform.nimbus.dev/v1alpha1
+kind: NimbusSnapshot
+metadata:
+  name: payments-baseline
+spec:
+  workspace: payments-ci
+  podName: baseline
+  description: Known-good CI state
+---
+apiVersion: platform.nimbus.dev/v1alpha1
+kind: NimbusChaosRule
+metadata:
+  name: payments-s3-throttle
+spec:
+  workspace: payments-ci
+  provider: aws
+  service: s3
+  pathPattern: /invoices/*
+  errorRate: 0.1
+  errorStatus: 503
+  enabled: true

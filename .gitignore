@@ -1,0 +1,8 @@
+data/
+dashboard/dist/*
+!dashboard/dist/.gitkeep
+dashboard/node_modules/
+/nimbus
+*.db
+*.db-shm
+*.db-wal

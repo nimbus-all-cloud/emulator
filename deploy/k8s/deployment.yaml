@@ -1,0 +1,113 @@
+# Minimal raw manifest for helm-less users: single replica, embedded SQLite
+# on a PVC. For multi-replica deployments use deploy/helm/nimbus with
+# postgres.external.enabled=true (see the public scaling guide).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nimbus
+  labels:
+    app.kubernetes.io/name: nimbus
+spec:
+  replicas: 1
+  # RWO PVC: never run two writers during a rollout.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nimbus
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nimbus
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: nimbus
+          image: ghcr.io/nimbus-emulator/emulator:1.2.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 1704
+          env:
+            - name: PORT
+              value: "1704"
+            # DEBUG, INFO (default), WARN, or ERROR.
+            - name: NIMBUS_LOG_LEVEL
+              value: "INFO"
+            # Set to "0" only for an emergency headless rollback.
+            - name: NIMBUS_DASHBOARD_ENABLED
+              value: "1"
+            # Internal plan validations authenticate through a loopback-only
+            # proxy; it is not exposed by the Kubernetes Service.
+            - name: NIMBUS_PROXY_ENABLED
+              value: "1"
+            - name: NIMBUS_PROXY_LISTEN
+              value: "127.0.0.1:1705"
+            - name: NIMBUS_PROXY_PUBLIC_URL
+              value: "http://127.0.0.1:1705"
+            # Strictly opt-in anonymized product telemetry. Enabling requires
+            # an HTTPS NIMBUS_USAGE_TELEMETRY_ENDPOINT (and optional token
+            # from a Secret); leaving this 0 guarantees no delivery.
+            - name: NIMBUS_USAGE_TELEMETRY
+              value: "0"
+            - name: NIMBUS_MARKETPLACE_HISTORY_RETENTION
+              value: "2160h"
+            # Signed catalog example: mount a catalog directory, then set
+            # NIMBUS_MARKETPLACE_CATALOG_FILE,
+            # NIMBUS_MARKETPLACE_CATALOG_PUBLIC_KEY_FILE, and mode=offline.
+            # Public landing/docs origin:
+            # - name: NIMBUS_SITE_URL
+            #   value: https://www.nimbus.example
+            - name: PERSIST_STATE
+              value: "1"
+            - name: SQLITE_PATH
+              value: /app/data/nimbus.db
+            # Shared-Postgres (stateless, multi-replica) alternative:
+            # - name: DATABASE_URL
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: nimbus-database
+            #       key: database-url
+            # Signed commercial license. Mount the matching Secret volume and
+            # start with warn before switching an upgraded install to enforce:
+            # - name: NIMBUS_LICENSE_FILE
+            #   value: /etc/nimbus-license/license.json
+            # - name: NIMBUS_LICENSE_ENFORCEMENT
+            #   value: enforce
+            # Disconnected bundle installs also set NIMBUS_OFFLINE=1 and
+            # imagePullPolicy: Never, then apply an enclave NetworkPolicy.
+          readinessProbe:
+            httpGet:
+              path: /api/v1/ready
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+            - name: runtime-tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: nimbus
+        - name: runtime-tmp
+          emptyDir: {}

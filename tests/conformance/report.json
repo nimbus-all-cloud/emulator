@@ -1,0 +1,1690 @@
+{
+  "suite": "nimbus-conformance",
+  "version": "v1",
+  "generated_at": "2026-12-02T13:19:22.751574Z",
+  "docker_available": true,
+  "services": [
+    {
+      "provider": "aws",
+      "service": "s3",
+      "ops": [
+        {
+          "op": "create-bucket",
+          "status": "passed"
+        },
+        {
+          "op": "list-buckets",
+          "status": "passed"
+        },
+        {
+          "op": "put-object",
+          "status": "passed"
+        },
+        {
+          "op": "get-object",
+          "status": "passed"
+        },
+        {
+          "op": "delete-object",
+          "status": "passed"
+        },
+        {
+          "op": "delete-bucket",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "sqs",
+      "ops": [
+        {
+          "op": "create-queue",
+          "status": "passed"
+        },
+        {
+          "op": "list-queues",
+          "status": "passed"
+        },
+        {
+          "op": "send-message",
+          "status": "passed"
+        },
+        {
+          "op": "receive-message",
+          "status": "passed"
+        },
+        {
+          "op": "delete-queue",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "sns",
+      "ops": [
+        {
+          "op": "create-topic",
+          "status": "passed"
+        },
+        {
+          "op": "list-topics",
+          "status": "passed"
+        },
+        {
+          "op": "publish",
+          "status": "passed"
+        },
+        {
+          "op": "delete-topic",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "dynamodb",
+      "ops": [
+        {
+          "op": "create-table",
+          "status": "passed"
+        },
+        {
+          "op": "list-tables",
+          "status": "passed"
+        },
+        {
+          "op": "put-item",
+          "status": "passed"
+        },
+        {
+          "op": "get-item",
+          "status": "passed"
+        },
+        {
+          "op": "delete-table",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "lambda",
+      "ops": [
+        {
+          "op": "create-function",
+          "status": "passed"
+        },
+        {
+          "op": "get-function",
+          "status": "passed"
+        },
+        {
+          "op": "invoke-function",
+          "status": "passed"
+        },
+        {
+          "op": "delete-function",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "iam",
+      "ops": [
+        {
+          "op": "create-user",
+          "status": "passed"
+        },
+        {
+          "op": "list-users",
+          "status": "passed"
+        },
+        {
+          "op": "delete-user",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "sts",
+      "ops": [
+        {
+          "op": "get-caller-identity",
+          "status": "passed"
+        },
+        {
+          "op": "assume-role",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "ec2",
+      "ops": [
+        {
+          "op": "create-vpc",
+          "status": "passed"
+        },
+        {
+          "op": "describe-vpcs",
+          "status": "passed"
+        },
+        {
+          "op": "delete-vpc",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "ecs",
+      "ops": [
+        {
+          "op": "create-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "register-task-definition",
+          "status": "passed"
+        },
+        {
+          "op": "create-service",
+          "status": "passed"
+        },
+        {
+          "op": "run-and-describe-task",
+          "status": "passed"
+        },
+        {
+          "op": "stop-task",
+          "status": "passed"
+        },
+        {
+          "op": "delete-service",
+          "status": "passed"
+        },
+        {
+          "op": "delete-cluster",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "eks",
+      "ops": [
+        {
+          "op": "create-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "list-clusters",
+          "status": "passed"
+        },
+        {
+          "op": "create-nodegroup",
+          "status": "passed"
+        },
+        {
+          "op": "create-and-update-addon",
+          "status": "passed"
+        },
+        {
+          "op": "describe-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "delete-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "docker-backed-cluster",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "rds",
+      "ops": [
+        {
+          "op": "create-db-instance",
+          "status": "passed"
+        },
+        {
+          "op": "describe-db-instances",
+          "status": "passed"
+        },
+        {
+          "op": "delete-db-instance",
+          "status": "passed"
+        },
+        {
+          "op": "docker-backed-instance",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "secretsmanager",
+      "ops": [
+        {
+          "op": "create-secret",
+          "status": "passed"
+        },
+        {
+          "op": "get-secret-value",
+          "status": "passed"
+        },
+        {
+          "op": "list-secrets",
+          "status": "passed"
+        },
+        {
+          "op": "delete-secret",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "logs",
+      "ops": [
+        {
+          "op": "create-log-group",
+          "status": "passed"
+        },
+        {
+          "op": "describe-log-groups",
+          "status": "passed"
+        },
+        {
+          "op": "put-and-get-log-events",
+          "status": "passed"
+        },
+        {
+          "op": "delete-log-group",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "wafv2",
+      "ops": [
+        {
+          "op": "create-web-acl",
+          "status": "passed"
+        },
+        {
+          "op": "get-web-acl",
+          "status": "passed"
+        },
+        {
+          "op": "update-web-acl",
+          "status": "passed"
+        },
+        {
+          "op": "associate-and-resolve-web-acl",
+          "status": "passed"
+        },
+        {
+          "op": "delete-web-acl",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "ecr",
+      "ops": [
+        {
+          "op": "create-repository",
+          "status": "passed"
+        },
+        {
+          "op": "put-and-list-image",
+          "status": "passed"
+        },
+        {
+          "op": "delete-repository",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "kms",
+      "ops": [
+        {
+          "op": "create-key",
+          "status": "passed"
+        },
+        {
+          "op": "encrypt-and-decrypt",
+          "status": "passed"
+        },
+        {
+          "op": "list-keys",
+          "status": "passed"
+        },
+        {
+          "op": "schedule-key-deletion",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "ssm",
+      "ops": [
+        {
+          "op": "put-parameter",
+          "status": "passed"
+        },
+        {
+          "op": "get-and-list-parameter",
+          "status": "passed"
+        },
+        {
+          "op": "delete-parameter",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "events",
+      "ops": [
+        {
+          "op": "put-rule",
+          "status": "passed"
+        },
+        {
+          "op": "put-target-and-event",
+          "status": "passed"
+        },
+        {
+          "op": "delete-rule",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "kinesis",
+      "ops": [
+        {
+          "op": "create-stream",
+          "status": "passed"
+        },
+        {
+          "op": "put-record",
+          "status": "passed"
+        },
+        {
+          "op": "read-record",
+          "status": "passed"
+        },
+        {
+          "op": "delete-stream",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "cloudwatch",
+      "ops": [
+        {
+          "op": "put-metric-data",
+          "status": "passed"
+        },
+        {
+          "op": "list-metrics",
+          "status": "passed"
+        },
+        {
+          "op": "get-metric-statistics",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "stepfunctions",
+      "ops": [
+        {
+          "op": "create-state-machine",
+          "status": "passed"
+        },
+        {
+          "op": "start-and-describe-execution",
+          "status": "passed"
+        },
+        {
+          "op": "execution-history",
+          "status": "passed"
+        },
+        {
+          "op": "delete-state-machine",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "apigateway",
+      "ops": [
+        {
+          "op": "create-rest-api",
+          "status": "passed"
+        },
+        {
+          "op": "list-rest-apis",
+          "status": "passed"
+        },
+        {
+          "op": "delete-rest-api",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "apigatewayv2",
+      "ops": [
+        {
+          "op": "create-http-api",
+          "status": "passed"
+        },
+        {
+          "op": "list-http-apis",
+          "status": "passed"
+        },
+        {
+          "op": "delete-http-api",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "elbv2",
+      "ops": [
+        {
+          "op": "create-load-balancer",
+          "status": "passed"
+        },
+        {
+          "op": "describe-load-balancers",
+          "status": "passed"
+        },
+        {
+          "op": "delete-load-balancer",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "route53",
+      "ops": [
+        {
+          "op": "create-hosted-zone",
+          "status": "passed"
+        },
+        {
+          "op": "list-hosted-zones",
+          "status": "passed"
+        },
+        {
+          "op": "delete-hosted-zone",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "cloudfront",
+      "ops": [
+        {
+          "op": "create-distribution",
+          "status": "passed"
+        },
+        {
+          "op": "list-distributions",
+          "status": "passed"
+        },
+        {
+          "op": "delete-distribution",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "acm",
+      "ops": [
+        {
+          "op": "request-certificate",
+          "status": "passed"
+        },
+        {
+          "op": "list-certificates",
+          "status": "passed"
+        },
+        {
+          "op": "delete-certificate",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "autoscaling",
+      "ops": [
+        {
+          "op": "create-group",
+          "status": "passed"
+        },
+        {
+          "op": "describe-groups",
+          "status": "passed"
+        },
+        {
+          "op": "delete-group",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "cloudformation",
+      "ops": [
+        {
+          "op": "create-stack",
+          "status": "passed"
+        },
+        {
+          "op": "describe-stack",
+          "status": "passed"
+        },
+        {
+          "op": "delete-stack",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "dynamodbstreams",
+      "ops": [
+        {
+          "op": "create-streamed-table",
+          "status": "passed"
+        },
+        {
+          "op": "list-streams",
+          "status": "passed"
+        },
+        {
+          "op": "delete-streamed-table",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "firehose",
+      "ops": [
+        {
+          "op": "create-delivery-stream",
+          "status": "passed"
+        },
+        {
+          "op": "list-delivery-streams",
+          "status": "passed"
+        },
+        {
+          "op": "delete-delivery-stream",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "ses",
+      "ops": [
+        {
+          "op": "verify-identity",
+          "status": "passed"
+        },
+        {
+          "op": "list-identities",
+          "status": "passed"
+        },
+        {
+          "op": "delete-identity",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "sesv2",
+      "ops": [
+        {
+          "op": "create-identity",
+          "status": "passed"
+        },
+        {
+          "op": "list-identities",
+          "status": "passed"
+        },
+        {
+          "op": "delete-identity",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "kafka",
+      "ops": [
+        {
+          "op": "create-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "list-clusters",
+          "status": "passed"
+        },
+        {
+          "op": "delete-cluster",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "glue",
+      "ops": [
+        {
+          "op": "create-database",
+          "status": "passed"
+        },
+        {
+          "op": "list-databases",
+          "status": "passed"
+        },
+        {
+          "op": "delete-database",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "athena",
+      "ops": [
+        {
+          "op": "create-workgroup",
+          "status": "passed"
+        },
+        {
+          "op": "list-workgroups",
+          "status": "passed"
+        },
+        {
+          "op": "delete-workgroup",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "ebs",
+      "ops": [
+        {
+          "op": "start-snapshot",
+          "status": "passed"
+        },
+        {
+          "op": "complete-snapshot",
+          "status": "passed"
+        },
+        {
+          "op": "delete-snapshot",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "efs",
+      "ops": [
+        {
+          "op": "create-file-system",
+          "status": "passed"
+        },
+        {
+          "op": "list-file-systems",
+          "status": "passed"
+        },
+        {
+          "op": "delete-file-system",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "emr",
+      "ops": [
+        {
+          "op": "run-job-flow",
+          "status": "passed"
+        },
+        {
+          "op": "list-clusters",
+          "status": "passed"
+        },
+        {
+          "op": "terminate-job-flow",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "elasticache",
+      "ops": [
+        {
+          "op": "create-cache-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "describe-cache-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "delete-cache-cluster",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "opensearch",
+      "ops": [
+        {
+          "op": "create-domain",
+          "status": "passed"
+        },
+        {
+          "op": "list-domains",
+          "status": "passed"
+        },
+        {
+          "op": "delete-domain",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "cognito",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "appsync",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "cloudmap",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "appconfig",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "backup",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "cloudtrail",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "config",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "resourcegroups",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "cloudcontrol",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "inspector2",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "organizations",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "account",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "bedrock",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "iot",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "scheduler",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "transfer",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "batch",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "dsql",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "s3tables",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "s3files",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "waf",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "service": "rdsdata",
+      "ops": [
+        {
+          "op": "execute-statement",
+          "status": "passed"
+        },
+        {
+          "op": "list-statements",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "azure",
+      "service": "resourcegroups",
+      "ops": [
+        {
+          "op": "create-resource-group",
+          "status": "passed"
+        },
+        {
+          "op": "get-resource-group",
+          "status": "passed"
+        },
+        {
+          "op": "list-resource-groups",
+          "status": "passed"
+        },
+        {
+          "op": "delete-resource-group",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "azure",
+      "service": "keyvault",
+      "ops": [
+        {
+          "op": "create-vault",
+          "status": "passed"
+        },
+        {
+          "op": "set-secret",
+          "status": "passed"
+        },
+        {
+          "op": "get-secret",
+          "status": "passed"
+        },
+        {
+          "op": "list-secrets",
+          "status": "passed"
+        },
+        {
+          "op": "delete-secret",
+          "status": "passed"
+        },
+        {
+          "op": "delete-vault",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "azure",
+      "service": "network",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        },
+        {
+          "op": "delete-rg",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "azure",
+      "service": "containerregistry",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "catalog",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        },
+        {
+          "op": "delete-rg",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "azure",
+      "service": "functions",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "invoke-function",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        },
+        {
+          "op": "delete-rg",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "azure",
+      "service": "aks",
+      "ops": [
+        {
+          "op": "create",
+          "status": "passed"
+        },
+        {
+          "op": "get",
+          "status": "passed"
+        },
+        {
+          "op": "list",
+          "status": "passed"
+        },
+        {
+          "op": "list-cluster-credentials",
+          "status": "passed"
+        },
+        {
+          "op": "delete",
+          "status": "passed"
+        },
+        {
+          "op": "docker-backed-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "delete-rg",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "azure",
+      "service": "blob",
+      "ops": [
+        {
+          "op": "create-container",
+          "status": "passed"
+        },
+        {
+          "op": "list-containers",
+          "status": "passed"
+        },
+        {
+          "op": "put-blob",
+          "status": "passed"
+        },
+        {
+          "op": "get-blob",
+          "status": "passed"
+        },
+        {
+          "op": "delete-blob",
+          "status": "passed"
+        },
+        {
+          "op": "delete-container",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "gcp",
+      "service": "pubsub",
+      "ops": [
+        {
+          "op": "create-topic",
+          "status": "passed"
+        },
+        {
+          "op": "list-topics",
+          "status": "passed"
+        },
+        {
+          "op": "publish-pull-ack",
+          "status": "passed"
+        },
+        {
+          "op": "delete-topic",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "gcp",
+      "service": "firestore",
+      "ops": [
+        {
+          "op": "create-document",
+          "status": "passed"
+        },
+        {
+          "op": "get-document",
+          "status": "passed"
+        },
+        {
+          "op": "list-documents",
+          "status": "passed"
+        },
+        {
+          "op": "delete-document",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "gcp",
+      "service": "secretmanager",
+      "ops": [
+        {
+          "op": "create-secret",
+          "status": "passed"
+        },
+        {
+          "op": "get-secret",
+          "status": "passed"
+        },
+        {
+          "op": "list-secrets",
+          "status": "passed"
+        },
+        {
+          "op": "delete-secret",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "gcp",
+      "service": "run",
+      "ops": [
+        {
+          "op": "create-service",
+          "status": "passed"
+        },
+        {
+          "op": "get-service",
+          "status": "passed"
+        },
+        {
+          "op": "list-services",
+          "status": "passed"
+        },
+        {
+          "op": "delete-service",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "gcp",
+      "service": "sql",
+      "ops": [
+        {
+          "op": "create-instance",
+          "status": "passed"
+        },
+        {
+          "op": "get-instance",
+          "status": "passed"
+        },
+        {
+          "op": "list-instances",
+          "status": "passed"
+        },
+        {
+          "op": "delete-instance",
+          "status": "passed"
+        },
+        {
+          "op": "docker-backed-instance",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "gcp",
+      "service": "gke",
+      "ops": [
+        {
+          "op": "create-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "get-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "list-clusters",
+          "status": "passed"
+        },
+        {
+          "op": "delete-cluster",
+          "status": "passed"
+        },
+        {
+          "op": "docker-backed-cluster",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "provider": "gcp",
+      "service": "storage",
+      "ops": [
+        {
+          "op": "create-bucket",
+          "status": "passed"
+        },
+        {
+          "op": "list-buckets",
+          "status": "passed"
+        },
+        {
+          "op": "upload-object",
+          "status": "passed"
+        },
+        {
+          "op": "download-object",
+          "status": "passed"
+        },
+        {
+          "op": "delete-object",
+          "status": "passed"
+        },
+        {
+          "op": "delete-bucket",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Optional signed/private Marketplace catalog overlay.
+#
+# Usage:
+#   NIMBUS_MARKETPLACE_CATALOG_HOST_DIR=/absolute/catalog-directory \
+#   docker compose -f compose.yaml -f compose.catalog.yaml up -d
+#
+# The directory must contain catalog.json, public.key, and every relative
+# source_dir referenced by the signed catalog. Nimbus verifies the signature
+# and every immutable source-tree digest before becoming ready.
+services:
+  emulator:
+    environment:
+      NIMBUS_MARKETPLACE_CATALOG_FILE: /app/catalog/catalog.json
+      NIMBUS_MARKETPLACE_CATALOG_PUBLIC_KEY_FILE: /app/catalog/public.key
+      NIMBUS_MARKETPLACE_CATALOG_MODE: "${NIMBUS_MARKETPLACE_CATALOG_MODE:-offline}"
+    volumes:
+      - "${NIMBUS_MARKETPLACE_CATALOG_HOST_DIR:?set an absolute signed catalog directory}:/app/catalog:ro"

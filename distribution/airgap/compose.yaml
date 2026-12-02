@@ -1,0 +1,60 @@
+services:
+  emulator:
+    image: "nimbus/emulator:${NIMBUS_VERSION:?set NIMBUS_VERSION}"
+    pull_policy: never
+    ports:
+      - "${NIMBUS_PORT:-1704}:1704"
+      - "127.0.0.1:${NIMBUS_PROXY_PORT:-1705}:1705"
+    environment:
+      PORT: "1704"
+      PERSIST_STATE: "1"
+      SQLITE_PATH: /app/data/nimbus.db
+      NIMBUS_LOG_LEVEL: "${NIMBUS_LOG_LEVEL:-INFO}"
+      NIMBUS_ENABLE_ALL_SERVICES: "1"
+      NIMBUS_LICENSE_FILE: /etc/nimbus/license.json
+      NIMBUS_LICENSE_ENFORCEMENT: enforce
+      NIMBUS_AUTH: "1"
+      NIMBUS_ADMIN_PASSWORD: "${NIMBUS_ADMIN_PASSWORD:-}"
+      NIMBUS_DASHBOARD_ENABLED: "${NIMBUS_DASHBOARD_ENABLED:-1}"
+      NIMBUS_PROXY_ENABLED: "1"
+      NIMBUS_PROXY_PUBLIC_URL: "http://localhost:${NIMBUS_PROXY_PORT:-1705}"
+      NIMBUS_PROXY_WORKSPACE: "${NIMBUS_PROXY_WORKSPACE:-default}"
+      NIMBUS_OFFLINE: "1"
+      NIMBUS_SITE_URL: "http://localhost:${NIMBUS_SITE_PORT:-18081}"
+    volumes:
+      - nimbus-data:/app/data
+      - "${NIMBUS_LICENSE_FILE:?set NIMBUS_LICENSE_FILE}:/etc/nimbus/license.json:ro"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:1704/api/v1/ready && wget -q -O /dev/null http://127.0.0.1:1705/api/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    networks: [nimbus-offline]
+
+  site:
+    image: "nimbus/site:${NIMBUS_VERSION:?set NIMBUS_VERSION}"
+    pull_policy: never
+    ports:
+      - "${NIMBUS_SITE_PORT:-18081}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /var/cache/nginx:size=16m,mode=0755
+      - /var/run:size=1m,mode=0755
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    restart: unless-stopped
+    networks: [nimbus-offline]
+
+networks:
+  nimbus-offline:
+    internal: true
+
+volumes:
+  nimbus-data:

@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+rule_files:
+  - "/etc/prometheus/rules/*.yml"
+
+scrape_configs:
+  # Nimbus Emulator & SDK Proxy
+  - job_name: "nimbus_emulator"
+    metrics_path: "/metrics"
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["emulator:1704"]
+        labels:
+          environment: "local-swarm"
+          service: "nimbus-emulator"
+
+  # Traefik Reverse Proxy (Built-in Prometheus endpoint)
+  - job_name: "traefik"
+    metrics_path: "/metrics"
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["traefik:8080"]
+        labels:
+          service: "traefik-gateway"
+
+  # MinIO Object Storage
+  - job_name: "minio"
+    metrics_path: "/minio/v2/metrics/cluster"
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["minio:9000"]
+        labels:
+          service: "minio-storage"

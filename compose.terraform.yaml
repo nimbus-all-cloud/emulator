@@ -1,0 +1,20 @@
+# Optional HashiCorp Terraform binary override for the Module Marketplace.
+#
+# The official image already bundles Terraform 1.16.3 at
+# /opt/nimbus-tools/terraform. Use this file only to override the bundled
+# binary with your own checksum-verified Linux executable for the same
+# architecture as the emulator image, then include this file after
+# compose.yaml:
+#
+#   export NIMBUS_HASHICORP_TERRAFORM_HOST_BIN=/absolute/path/to/terraform
+#   docker compose -f compose.yaml -f compose.terraform.yaml up --force-recreate
+
+services:
+  emulator:
+    environment:
+      NIMBUS_HASHICORP_TERRAFORM_BIN: /opt/nimbus-tools/terraform
+    volumes:
+      - type: bind
+        source: "${NIMBUS_HASHICORP_TERRAFORM_HOST_BIN:?set an absolute path to a verified Linux Terraform executable}"
+        target: /opt/nimbus-tools/terraform
+        read_only: true

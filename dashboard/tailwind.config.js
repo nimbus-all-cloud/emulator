@@ -1,0 +1,80 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: 'class',
+  content: ['./index.html', './src/**/*.{js,jsx}'],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: [
+          'Inter',
+          'ui-sans-serif',
+          'system-ui',
+          '-apple-system',
+          'Segoe UI',
+          'Roboto',
+          'Helvetica Neue',
+          'Arial',
+          'sans-serif',
+        ],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+      },
+      colors: {
+        // Stitch design system tokens
+        surface: {
+          DEFAULT: '#10131a',
+          dim: '#10131a',
+          bright: '#363941',
+          lowest: '#0b0e15',
+          low: '#191b23',
+          container: '#1d1f27',
+          high: '#272a32',
+          highest: '#32353d',
+        },
+        'on-surface': '#e1e2ec',
+        'on-surface-variant': '#bcc9cd',
+        'surface-tint': '#4cd7f6',
+        primary: {
+          DEFAULT: '#4cd7f6',
+          container: '#06b6d4',
+          fixed: '#acedff',
+          'fixed-dim': '#4cd7f6',
+          'on-container': '#00424f',
+          'on-primary': '#003640',
+        },
+        secondary: {
+          DEFAULT: '#d0bcff',
+          container: '#571bc1',
+          fixed: '#e9ddff',
+          'fixed-dim': '#d0bcff',
+          'on-container': '#c4abff',
+        },
+        tertiary: {
+          DEFAULT: '#4edea3',
+          container: '#1bbd85',
+          fixed: '#6ffbbe',
+          'fixed-dim': '#4edea3',
+          'on-container': '#00452e',
+        },
+        // Official provider brand accents.
+        aws: 'rgb(var(--color-aws) / <alpha-value>)',
+        azure: 'rgb(var(--color-azure) / <alpha-value>)',
+        gcp: 'rgb(var(--color-gcp) / <alpha-value>)',
+        nimbus: {
+          50: '#ecfeff',
+          100: '#cffafe',
+          200: '#a5f3fc',
+          300: '#67e8f9',
+          400: '#22d3ee',
+          500: '#06b6d4',
+          600: '#0891b2',
+          700: '#0e7490',
+          800: '#155e75',
+          900: '#164e63',
+          950: '#083344',
+        },
+      },
+    },
+  },
+  plugins: [],
+}

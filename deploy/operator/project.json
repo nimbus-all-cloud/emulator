@@ -1,0 +1,37 @@
+{
+  "name": "operator",
+  "$schema": "node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "deploy/operator",
+  "targets": {
+    "build": {
+      "command": "go build ./...",
+      "options": { "cwd": "deploy/operator" },
+      "cache": true
+    },
+    "test": {
+      "command": "go test ./...",
+      "options": { "cwd": "deploy/operator" },
+      "cache": true
+    },
+    "vet": {
+      "command": "go vet ./...",
+      "options": { "cwd": "deploy/operator" },
+      "cache": true
+    },
+    "version:check": {
+      "command": "bash scripts/release/verify-version.sh",
+      "cache": true
+    },
+    "docker:build": {
+      "command": "docker buildx build --platform linux/amd64,linux/arm64 --provenance=true -t ghcr.io/nimbus-emulator/operator:$(tr -d '[:space:]' < apps/emulator/VERSION) deploy/operator",
+      "dependsOn": ["version:check"],
+      "cache": false
+    },
+    "publish": {
+      "command": "docker buildx build --push --platform linux/amd64,linux/arm64 --provenance=true --sbom=true -t ghcr.io/nimbus-emulator/operator:$(tr -d '[:space:]' < apps/emulator/VERSION) -t ghcr.io/nimbus-emulator/operator:latest deploy/operator",
+      "dependsOn": ["version:check"],
+      "cache": false
+    }
+  }
+}

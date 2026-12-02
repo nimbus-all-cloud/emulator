@@ -1,0 +1,7 @@
+{
+  "method": "POST",
+  "path": "/aws/",
+  "target": "DynamoDB_20120810.ListTables",
+  "content_type": "application/x-amz-json-1.0",
+  "body": "{\"Limit\":10}"
+}

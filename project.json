@@ -1,0 +1,101 @@
+{
+  "name": "emulator",
+  "$schema": "node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/emulator",
+  "implicitDependencies": ["dashboard"],
+  "targets": {
+    "build": {
+      "command": "go build ./...",
+      "options": { "cwd": "apps/emulator" },
+      "dependsOn": [{"target": "build", "projects": "dashboard"}],
+      "cache": true
+    },
+    "test": {
+      "command": "unset NIMBUS_AUTH && go test -count=1 -p 1 -parallel 1 ./...",
+      "options": {
+        "cwd": "apps/emulator"
+      },
+      "cache": true
+    },
+    "test:race": {
+      "command": "unset NIMBUS_AUTH && go test -race -count=1 -p 1 -parallel 1 ./...",
+      "options": {
+        "cwd": "apps/emulator"
+      },
+      "cache": true
+    },
+    "vet": {
+      "command": "go vet ./...",
+      "options": { "cwd": "apps/emulator" },
+      "cache": true
+    },
+    "fmt:check": {
+      "command": "test -z \"$(gofmt -l .)\"",
+      "options": { "cwd": "apps/emulator" },
+      "cache": true
+    },
+    "version:check": {
+      "command": "bash scripts/release/verify-version.sh",
+      "cache": true
+    },
+    "version": {
+      "command": "bash scripts/release/bump-version.sh patch",
+      "cache": false
+    },
+    "version:patch": {
+      "command": "bash scripts/release/bump-version.sh patch",
+      "cache": false
+    },
+    "version:minor": {
+      "command": "bash scripts/release/bump-version.sh minor",
+      "cache": false
+    },
+    "version:major": {
+      "command": "bash scripts/release/bump-version.sh major",
+      "cache": false
+    },
+    "compose:check": {
+      "command": "docker compose -f apps/emulator/compose.yaml --profile postgres config --quiet && NIMBUS_MARKETPLACE_CATALOG_HOST_DIR=/tmp docker compose -f apps/emulator/compose.yaml -f apps/emulator/compose.catalog.yaml config --quiet && NIMBUS_HASHICORP_TERRAFORM_HOST_BIN=/tmp/nimbus-terraform docker compose -f apps/emulator/compose.yaml -f apps/emulator/compose.terraform.yaml config --quiet && docker compose -f apps/emulator/tests/compose/ha.yaml config --quiet && docker compose -f apps/site/compose.yaml config --quiet && NIMBUS_VERSION=$(tr -d '[:space:]' < apps/emulator/VERSION) NIMBUS_LICENSE_FILE=/tmp/nimbus-license.json docker compose -f distribution/airgap/compose.yaml config --quiet",
+      "cache": true
+    },
+    "dev": {
+      "command": "go run ./cmd/server",
+      "options": { "cwd": "apps/emulator" },
+      "cache": false
+    },
+    "docker:build": {
+      "command": "bash scripts/nx/build-emulator.sh multi",
+      "dependsOn": ["version:check"],
+      "cache": false
+    },
+    "docker:build:local": {
+      "command": "bash scripts/nx/build-emulator.sh local",
+      "cache": false
+    },
+    "docker:verify": {
+      "command": "bash scripts/nx/verify-emulator.sh nimbus/emulator:dev",
+      "dependsOn": ["docker:build:local"],
+      "cache": false
+    },
+    "validate": {
+      "executor": "nx:noop",
+      "dependsOn": [
+        "build",
+        "test",
+        "vet",
+        "fmt:check",
+        {"target": "test", "projects": "dashboard"},
+        {"target": "build", "projects": "dashboard"},
+        "version:check",
+        "compose:check",
+        "docker:verify"
+      ]
+    },
+    "publish": {
+      "command": "bash scripts/nx/publish-emulator.sh",
+      "dependsOn": ["version:check"],
+      "cache": false
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "storage.bucket":       {"unit": "gb-month", "usd": 0.020, "notes": "Cloud Storage Standard regional us-central1; assumes 5 GB stored (default) -> $0.10/mo; operations/egress excluded"},
+  "pubsub.topic":         {"unit": "gb-month", "usd": 0.040, "notes": "Pub/Sub message delivery $40/TiB (~$0.04/GiB); assumes 5 GiB message volume/mo (default)"},
+  "pubsub.subscription":  {"unit": "month", "usd": 0.0, "notes": "subscriptions billed via topic message volume; no standalone charge"},
+  "firestore.collection": {"unit": "gb-month", "usd": 0.18, "notes": "Firestore storage $0.18/GiB/mo; assumes 5 GiB stored (default); reads/writes excluded"},
+  "secretmanager.secret": {"unit": "month", "usd": 0.06, "notes": "Secret Manager $0.06 per active secret version/mo; assumes 1 version; access ops excluded"},
+  "run.run_service":      {"unit": "million-requests", "usd": 0.40, "notes": "Cloud Run $0.40 per 1M requests after free tier + $0.000024/vCPU-s + $0.0000025/GB-s; assumes 1M requests/mo baseline at 1 vCPU 256MB x 300ms (~$8.50 compute, NOT folded in)"},
+  "sql.sql_instance":          {"unit": "hour", "usd": 0.015, "notes": "Cloud SQL db-f1-micro shared-core us-central1; 730 h/mo -> $10.95/mo; storage excluded"},
+  "sql.sql_instance:postgres": {"unit": "hour", "usd": 0.015, "notes": "Cloud SQL for PostgreSQL db-f1-micro us-central1; 730 h/mo -> $10.95/mo; 10GB SSD storage excluded"},
+  "gke.gke_cluster":      {"unit": "hour", "usd": 0.10, "notes": "GKE standard mode cluster management $0.10/h per cluster (730 h/mo -> $73/mo); autopilot/node costs excluded"},
+
+  "bucket":        {"unit": "gb-month", "usd": 0.020, "notes": "type-only fallback for storage.bucket: Cloud Storage Standard regional; assumes 5 GB stored (default)"},
+  "topic":         {"unit": "gb-month", "usd": 0.040, "notes": "type-only fallback for pubsub.topic: $0.04/GiB message volume; assumes 5 GiB/mo (default)"},
+  "subscription":  {"unit": "month", "usd": 0.0, "notes": "type-only fallback for pubsub.subscription: no standalone charge"},
+  "collection":    {"unit": "gb-month", "usd": 0.18, "notes": "type-only fallback for firestore.collection: $0.18/GiB/mo; assumes 5 GiB stored (default)"},
+  "secret":        {"unit": "month", "usd": 0.06, "notes": "type-only fallback for secretmanager.secret: $0.06 per active secret version/mo"},
+  "run_service":   {"unit": "million-requests", "usd": 0.40, "notes": "type-only fallback for run.run_service: $0.40 per 1M requests; 1M/mo baseline; compute excluded"},
+  "sql_instance":  {"unit": "hour", "usd": 0.015, "notes": "type-only fallback for sql.sql_instance: db-f1-micro; 730 h/mo"},
+  "gke_cluster":   {"unit": "hour", "usd": 0.10, "notes": "type-only fallback for gke.gke_cluster: $0.10/h cluster management fee; nodes excluded"}
+}

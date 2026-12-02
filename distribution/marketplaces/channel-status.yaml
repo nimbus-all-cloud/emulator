@@ -1,0 +1,21 @@
+schema: nimbus-marketplace-readiness-v1
+updated: 2026-09-01
+channels:
+  docker_hub:
+    technical_packaging: ready
+    publication: external_pending
+  aws_marketplace:
+    technical_packaging: ready
+    publication: external_pending
+    native_metering_adapter: planned
+  azure_marketplace:
+    technical_packaging: ready
+    publication: external_pending
+    native_metering_adapter: planned
+  google_cloud_marketplace:
+    technical_packaging: ready
+    publication: external_pending
+    native_metering_adapter: planned
+claims:
+  listed: false
+  private_offers_available: false

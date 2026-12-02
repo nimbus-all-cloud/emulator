@@ -1,0 +1,118 @@
+{{- if .Values.operator.enabled }}
+{{- if not .Values.operator.credentials.existingSecret }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "nimbus.operatorCredentialsSecretName" . }}
+  labels:
+    {{- include "nimbus.labels" . | nindent 4 }}
+type: Opaque
+stringData:
+  endpoint: {{ .Values.operator.credentials.endpoint | default (printf "http://%s:%v" (include "nimbus.fullname" .) .Values.service.port) | quote }}
+  token: {{ .Values.operator.credentials.adminToken | quote }}
+---
+{{- end }}
+{{- if .Values.operator.serviceAccount.create }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "nimbus.operatorServiceAccountName" . }}
+  labels:
+    {{- include "nimbus.labels" . | nindent 4 }}
+---
+{{- end }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "nimbus.operatorName" . }}
+  labels:
+    {{- include "nimbus.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["platform.nimbus.dev"]
+    resources: ["nimbusinstances", "nimbusworkspaces", "nimbussnapshots", "nimbuschaosrules"]
+    verbs: ["get", "list", "watch", "patch", "update"]
+  - apiGroups: ["platform.nimbus.dev"]
+    resources: ["nimbusinstances/status", "nimbusworkspaces/status", "nimbussnapshots/status", "nimbuschaosrules/status"]
+    verbs: ["get", "patch", "update"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "create", "patch", "update", "delete"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "create", "patch", "update", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "nimbus.operatorName" . }}
+  labels:
+    {{- include "nimbus.labels" . | nindent 4 }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "nimbus.operatorServiceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "nimbus.operatorName" . }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "nimbus.operatorName" . }}
+  labels:
+    {{- include "nimbus.labels" . | nindent 4 }}
+    app.kubernetes.io/component: operator
+spec:
+  replicas: {{ .Values.operator.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "nimbus.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: operator
+  template:
+    metadata:
+      {{- with .Values.operator.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "nimbus.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: operator
+    spec:
+      serviceAccountName: {{ include "nimbus.operatorServiceAccountName" . }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: operator
+          image: "{{ .Values.operator.image.repository }}:{{ .Values.operator.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ ternary "Never" .Values.operator.image.pullPolicy .Values.airgap.enabled }}
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: NIMBUS_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "nimbus.operatorCredentialsSecretName" . }}
+                  key: endpoint
+            - name: NIMBUS_ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "nimbus.operatorCredentialsSecretName" . }}
+                  key: token
+            - name: NIMBUS_OPERATOR_RESYNC
+              value: {{ .Values.operator.resync | quote }}
+            - name: NIMBUS_OPERATOR_DEFAULT_IMAGE
+              value: {{ .Values.operator.defaultImage | default (printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion)) | quote }}
+            - name: NIMBUS_LICENSE_ENFORCEMENT
+              value: {{ ternary "enforce" .Values.license.enforcement .Values.airgap.enabled | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.operator.resources | nindent 12 }}
+{{- end }}

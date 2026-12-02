@@ -1,0 +1,220 @@
+{{- if and .Values.airgap.enabled (not .Values.license.existingSecret) }}
+{{- fail "airgap.enabled requires license.existingSecret" }}
+{{- end }}
+{{- if and (ne .Values.license.enforcement "off") (ne .Values.license.enforcement "warn") (ne .Values.license.enforcement "enforce") }}
+{{- fail "license.enforcement must be off, warn, or enforce" }}
+{{- end }}
+{{- $logLevel := upper (default "INFO" .Values.logging.level) }}
+{{- if not (has $logLevel (list "DEBUG" "INFO" "WARN" "WARNING" "ERROR")) }}
+{{- fail "logging.level must be DEBUG, INFO, WARN, or ERROR" }}
+{{- end }}
+{{- if and .Values.usageTelemetry.enabled (not .Values.usageTelemetry.endpoint) }}
+{{- fail "usageTelemetry.endpoint is required when usageTelemetry.enabled=true" }}
+{{- end }}
+{{- if not (has .Values.marketplace.catalog.mode (list "merge" "offline")) }}
+{{- fail "marketplace.catalog.mode must be merge or offline" }}
+{{- end }}
+{{- $catalogFile := .Values.marketplace.catalog.file }}
+{{- $catalogInlineKey := .Values.marketplace.catalog.publicKey }}
+{{- $catalogKeyFile := .Values.marketplace.catalog.publicKeyFile }}
+{{- if and $catalogInlineKey $catalogKeyFile }}
+{{- fail "marketplace.catalog.publicKey and marketplace.catalog.publicKeyFile are mutually exclusive" }}
+{{- end }}
+{{- if and $catalogFile (not (or $catalogInlineKey $catalogKeyFile)) }}
+{{- fail "marketplace.catalog.file requires marketplace.catalog.publicKey or marketplace.catalog.publicKeyFile" }}
+{{- end }}
+{{- if and (or $catalogInlineKey $catalogKeyFile) (not $catalogFile) }}
+{{- fail "marketplace.catalog public key requires marketplace.catalog.file" }}
+{{- end }}
+{{- if and (eq .Values.marketplace.catalog.mode "offline") (not $catalogFile) }}
+{{- fail "marketplace.catalog.mode=offline requires marketplace.catalog.file and a public key" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "nimbus.fullname" . }}
+  labels:
+    {{- include "nimbus.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  {{- if and .Values.persistence.enabled (not .Values.postgres.external.enabled) }}
+  # Embedded SQLite on an RWO PVC: never run two writers during a rollout.
+  strategy:
+    type: Recreate
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "nimbus.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "nimbus.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "nimbus.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ ternary "Never" .Values.image.pullPolicy .Values.airgap.enabled }}
+          ports:
+            - name: http
+              containerPort: 1704
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "1704"
+            - name: NIMBUS_LOG_LEVEL
+              value: {{ $logLevel | quote }}
+            - name: NIMBUS_DASHBOARD_ENABLED
+              value: {{ ternary "1" "0" .Values.dashboard.enabled | quote }}
+            - name: NIMBUS_USAGE_TELEMETRY
+              value: {{ ternary "1" "0" .Values.usageTelemetry.enabled | quote }}
+            - name: NIMBUS_USAGE_TELEMETRY_INTERVAL
+              value: {{ .Values.usageTelemetry.interval | quote }}
+            {{- if .Values.usageTelemetry.endpoint }}
+            - name: NIMBUS_USAGE_TELEMETRY_ENDPOINT
+              value: {{ .Values.usageTelemetry.endpoint | quote }}
+            {{- end }}
+            {{- if .Values.usageTelemetry.token.existingSecret }}
+            - name: NIMBUS_USAGE_TELEMETRY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.usageTelemetry.token.existingSecret }}
+                  key: {{ .Values.usageTelemetry.token.secretKey }}
+            {{- end }}
+            - name: NIMBUS_MARKETPLACE_HISTORY_RETENTION
+              value: {{ .Values.marketplace.historyRetention | quote }}
+            {{- if .Values.marketplace.catalog.file }}
+            - name: NIMBUS_MARKETPLACE_CATALOG_FILE
+              value: {{ .Values.marketplace.catalog.file | quote }}
+            - name: NIMBUS_MARKETPLACE_CATALOG_MODE
+              value: {{ .Values.marketplace.catalog.mode | quote }}
+            {{- end }}
+            {{- if .Values.marketplace.catalog.publicKey }}
+            - name: NIMBUS_MARKETPLACE_CATALOG_PUBLIC_KEY
+              value: {{ .Values.marketplace.catalog.publicKey | quote }}
+            {{- end }}
+            {{- if .Values.marketplace.catalog.publicKeyFile }}
+            - name: NIMBUS_MARKETPLACE_CATALOG_PUBLIC_KEY_FILE
+              value: {{ .Values.marketplace.catalog.publicKeyFile | quote }}
+            {{- end }}
+            # A loopback-only proxy lets the Marketplace plan runner use the
+            # same provider-auth boundary without publishing a second Service.
+            - name: NIMBUS_PROXY_ENABLED
+              value: "1"
+            - name: NIMBUS_PROXY_LISTEN
+              value: "127.0.0.1:1705"
+            - name: NIMBUS_PROXY_PUBLIC_URL
+              value: "http://127.0.0.1:1705"
+            {{- if .Values.publicSiteURL }}
+            - name: NIMBUS_SITE_URL
+              value: {{ .Values.publicSiteURL | quote }}
+            {{- end }}
+            {{- if .Values.postgres.external.enabled }}
+            # Stateless mode: all state in shared PostgreSQL (docs/scaling.md).
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "nimbus.databaseSecretName" . }}
+                  key: {{ include "nimbus.databaseSecretKey" . }}
+            {{- else }}
+            # Embedded SQLite on the mounted PVC.
+            - name: PERSIST_STATE
+              value: "1"
+            - name: SQLITE_PATH
+              value: /app/data/nimbus.db
+            {{- end }}
+            {{- if .Values.license.existingSecret }}
+            - name: NIMBUS_LICENSE_FILE
+              value: /etc/nimbus-license/{{ .Values.license.secretKey }}
+            {{- end }}
+            - name: NIMBUS_LICENSE_ENFORCEMENT
+              value: {{ ternary "enforce" .Values.license.enforcement .Values.airgap.enabled | quote }}
+            {{- if .Values.airgap.enabled }}
+            - name: NIMBUS_OFFLINE
+              value: "1"
+            {{- end }}
+            {{- if or (gt (int .Values.replicaCount) 1) .Values.autoscaling.enabled }}
+            - name: NIMBUS_HA
+              value: "1"
+            {{- end }}
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /api/v1/ready
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: runtime-tmp
+              mountPath: /tmp
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- if not .Values.postgres.external.enabled }}
+            - name: data
+              mountPath: /app/data
+            {{- end }}
+            {{- if .Values.license.existingSecret }}
+            - name: license
+              mountPath: /etc/nimbus-license
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: runtime-tmp
+          emptyDir: {}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if not .Values.postgres.external.enabled }}
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "nimbus.fullname" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- end }}
+        {{- if .Values.license.existingSecret }}
+        - name: license
+          secret:
+            secretName: {{ .Values.license.existingSecret }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

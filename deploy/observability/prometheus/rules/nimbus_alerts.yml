@@ -1,0 +1,38 @@
+groups:
+  - name: nimbus_alerts
+    rules:
+      - alert: NimbusEmulatorDown
+        expr: up{job="nimbus_emulator"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nimbus Emulator process is down"
+          description: "Target {{ $labels.instance }} has been unreachable for >1m."
+
+      - alert: NimbusDatabaseDown
+        expr: nimbus_db_up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nimbus state database is unreachable"
+          description: "State database ping failed on {{ $labels.instance }}."
+
+      - alert: HighProviderErrorRate
+        expr: sum(rate(nimbus_provider_requests_total{status=~"5.."}[5m])) / sum(rate(nimbus_provider_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High provider error rate (>5%)"
+          description: "Provider requests are failing at >5% over 5m."
+
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(nimbus_provider_request_duration_seconds_bucket[5m])) by (le)) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High P95 latency (>1s)"
+          description: "Provider request P95 latency exceeds 1.0s."

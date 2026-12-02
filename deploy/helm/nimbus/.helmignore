@@ -1,0 +1,4 @@
+# Patterns to ignore when packaging the chart.
+.git
+# Helm ignore files do not support gitignore-style `!` negation.
+README.md

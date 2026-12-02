@@ -1,0 +1,13 @@
+# Never copy host artifacts into the image.
+**/node_modules
+dashboard/dist/*
+!dashboard/dist/.gitkeep
+dist/
+data/
+*.db
+*.db-*
+.git
+.gitignore
+*.tar.gz
+*.tgz
+nimbus-test-*
