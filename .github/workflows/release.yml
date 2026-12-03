@@ -79,16 +79,22 @@ jobs:
       - name: Validate release surfaces, Compose, Helm, and operator
         env:
           RELEASE_VERSION: ${{ steps.resolve.outputs.version }}
+          NIMBUS_ORG_TOKEN: ${{ secrets.NIMBUS_ORG_TOKEN }}
         run: |
+          if [ -z "${NIMBUS_ORG_TOKEN}" ]; then
+            echo "NIMBUS_ORG_TOKEN is required to fetch the private nimbus-all-cloud/cli repository during Docker builds." >&2
+            exit 1
+          fi
           bash scripts/release/verify-version.sh "${RELEASE_VERSION}"
           make fmt-check vet build test-operator build-operator helm-check manifests-check compose-check docs-check
       - name: Build and verify container images
         env:
           RELEASE_VERSION: ${{ steps.resolve.outputs.version }}
+          NIMBUS_ORG_TOKEN: ${{ secrets.NIMBUS_ORG_TOKEN }}
         run: |
           make docker-build-operator
-          docker build --target test -t nimbus/emulator:${RELEASE_VERSION}-tests .
-          docker build -t nimbus/emulator:${RELEASE_VERSION}-candidate .
+          docker build --secret id=git_token,env=NIMBUS_ORG_TOKEN --target test -t nimbus/emulator:${RELEASE_VERSION}-tests .
+          docker build --secret id=git_token,env=NIMBUS_ORG_TOKEN -t nimbus/emulator:${RELEASE_VERSION}-candidate .
           bash scripts/nx/verify-emulator.sh "nimbus/emulator:${RELEASE_VERSION}-candidate"
 
   publish:
@@ -136,6 +142,8 @@ jobs:
           push: true
           tags: ${{ steps.emulator_meta.outputs.tags }}
           labels: ${{ steps.emulator_meta.outputs.labels }}
+          secrets: |
+            "git_token=${{ secrets.NIMBUS_ORG_TOKEN }}"
           provenance: mode=max
           sbom: true
       - name: Publish operator image
