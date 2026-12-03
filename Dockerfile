@@ -12,7 +12,7 @@ RUN npm ci --no-audit --no-fund && npm test && npm run build
 # ── Stage 2: Go server build ─────────────────────────────────────────────────
 # Go 1.27.2 carries the standard-library security fixes required by the 1.1.x
 # line. Pin the patch release so local and CI binaries use the same compiler.
-FROM golang:1.27.2-alpine AS server
+FROM golang:1.27.4-alpine AS server
 WORKDIR /build
 RUN apk add --no-cache upx
 COPY go.mod go.sum ./
