@@ -23,8 +23,7 @@ import {
   relationshipLabel,
   TOPOLOGY_NODE_HEIGHT,
   TOPOLOGY_NODE_WIDTH,
-  topologyEdgeEndpoints,
-  topologyEdgePath,
+  topologyEdgeRoutes,
 } from '../../topology.js'
 
 const NODE_COLORS = { aws: '#FF9900', azure: '#0078D4', gcp: '#4285F4' }
@@ -113,6 +112,12 @@ function ConnectionList({ title, edges, selectedID, nodeByID, onSelect, incoming
                   </span>
                 </span>
                 <span className="mt-1 block text-xs leading-4 text-stone-500 dark:text-stone-400">{sentence}</span>
+                <span className="mt-2 grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-2 gap-y-1 text-[11px] leading-4">
+                  <span className="font-medium text-stone-500 dark:text-stone-400">Source</span>
+                  <span className="break-all font-mono text-stone-700 dark:text-stone-300">{edge.from}</span>
+                  <span className="font-medium text-stone-500 dark:text-stone-400">Target</span>
+                  <span className="break-all font-mono text-stone-700 dark:text-stone-300">{edge.to}</span>
+                </span>
                 <span className="sr-only">{t('topology.selectConnected', { id: selectedID })}</span>
               </button>
             </li>
@@ -319,6 +324,10 @@ export default function Topology() {
     [nodes, positions]
   )
 
+  const edgeRoutes = useMemo(
+    () => topologyEdgeRoutes(edges, positions, boundContainers),
+    [edges, positions, boundContainers]
+  )
   const counts = useMemo(() => dependencyCounts(nodes, edges), [nodes, edges])
   const degreeByID = useMemo(() => {
     const degrees = new Map(nodes.map((node) => [node.id, 0]))
@@ -872,48 +881,40 @@ export default function Topology() {
                     )
                   })}
 
-                  {/* Bezier Edges */}
-                  {edges.map((edge) => {
-                    const from = positions.get(edge.from)
-                    const to = positions.get(edge.to)
-                    if (!from || !to) return null
-                    const line = topologyEdgeEndpoints(from, to)
-                    const curvePath = topologyEdgePath(line)
-                    const active = Boolean(selected && (edge.from === selected.id || edge.to === selected.id))
+                  {/* Separated Bezier Edges */}
+                  {edgeRoutes.map((route) => {
+                    const { line, label } = route
+                    const active = Boolean(selected && (route.from === selected.id || route.to === selected.id))
                     const dim = Boolean(selected && !active)
-                    const label = relationshipLabel(edge.type)
-                    const middleX = (line.x1 + line.x2) / 2
-                    const middleY = (line.y1 + line.y2) / 2
-                    const labelWidth = Math.max(54, label.length * 6.2 + 16)
                     return (
-                      <g key={edge.id} opacity={dim ? 0.16 : 1} className="transition-opacity">
+                      <g key={route.id} opacity={dim ? 0.16 : 1} className="pointer-events-none transition-opacity">
+                        <title>{`${route.from} → ${route.to}`}</title>
                         <path
-                          d={curvePath}
+                          d={route.path}
                           fill="none"
                           className={active ? 'stroke-amber-600 dark:stroke-amber-400' : 'stroke-stone-400 dark:stroke-stone-500'}
                           strokeWidth={active ? 2.5 : 1.75}
                           markerEnd={active ? 'url(#topology-arrow-active)' : 'url(#topology-arrow)'}
                         />
-                        {/* Port Connector Handles on card boundaries */}
                         <circle cx={line.x1} cy={line.y1} r="3.5" className={active ? 'fill-amber-600' : 'fill-stone-400 dark:fill-stone-500'} />
                         <circle cx={line.x2} cy={line.y2} r="3.5" className={active ? 'fill-amber-600' : 'fill-stone-400 dark:fill-stone-500'} />
-                        <g transform={`translate(${middleX},${middleY})`}>
+                        <g transform={`translate(${label.x},${label.y})`}>
                           <rect
-                            x={-labelWidth / 2}
-                            y="-9"
-                            width={labelWidth}
-                            height="18"
-                            rx="9"
+                            x={-label.width / 2}
+                            y={-label.height / 2}
+                            width={label.width}
+                            height={label.height}
+                            rx="11"
                             className={active ? 'fill-amber-50 stroke-amber-400 dark:fill-amber-950 dark:stroke-amber-600' : 'fill-white stroke-stone-300 dark:fill-stone-900 dark:stroke-stone-600 shadow-sm'}
                           />
                           <text
                             y="3.5"
                             textAnchor="middle"
-                            fontSize="9.5"
+                            fontSize="10.5"
                             fontWeight="600"
-                            className={active ? 'fill-amber-800 dark:fill-amber-300' : 'fill-stone-600 dark:fill-stone-300'}
+                            className={active ? 'fill-amber-800 dark:fill-amber-300' : 'fill-stone-700 dark:fill-stone-200'}
                           >
-                            {label}
+                            {label.text}
                           </text>
                         </g>
                       </g>
@@ -1046,10 +1047,6 @@ export default function Topology() {
                             </text>
                           </g>
                         )}
-
-                        {/* Connection handle ports on left & right boundaries */}
-                        <circle cx={-TOPOLOGY_NODE_WIDTH / 2} cy="0" r="3.5" className="fill-stone-100 stroke-stone-400 dark:fill-stone-800 dark:stroke-stone-500" />
-                        <circle cx={TOPOLOGY_NODE_WIDTH / 2} cy="0" r="3.5" className="fill-stone-100 stroke-stone-400 dark:fill-stone-800 dark:stroke-stone-500" />
 
                         {isMoved && <circle cx={TOPOLOGY_NODE_WIDTH / 2 - 12} cy={TOPOLOGY_NODE_HEIGHT / 2 - 12} r="3" className="fill-amber-500" />}
                       </g>

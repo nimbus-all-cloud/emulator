@@ -772,6 +772,108 @@ export function topologyEdgePath(line) {
   }
 }
 
+function rectanglesOverlap(a, b, gap = 0) {
+  return Math.abs(a.x - b.x) * 2 < a.width + b.width + gap * 2 &&
+    Math.abs(a.y - b.y) * 2 < a.height + b.height + gap * 2
+}
+
+function overlapArea(a, b) {
+  const width = Math.max(0, Math.min(a.x + a.width / 2, b.x + b.width / 2) - Math.max(a.x - a.width / 2, b.x - b.width / 2))
+  const height = Math.max(0, Math.min(a.y + a.height / 2, b.y + b.height / 2) - Math.max(a.y - a.height / 2, b.y - b.height / 2))
+  return width * height
+}
+
+// Route each unordered endpoint pair in stable lanes. Using the canonical pair
+// direction keeps opposing arrows on distinct curves instead of mirroring them
+// back onto the same path.
+export function topologyEdgeRoutes(edges = [], positions = new Map(), containers = []) {
+  const groups = new Map()
+  for (const edge of edges) {
+    if (!positions.has(edge.from) || !positions.has(edge.to)) continue
+    const key = [edge.from, edge.to].sort().join('\u0000')
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(edge)
+  }
+  for (const group of groups.values()) {
+    group.sort((a, b) => `${a.id}/${a.type}`.localeCompare(`${b.id}/${b.type}`))
+  }
+
+  const routes = []
+  for (const edge of edges) {
+    const from = positions.get(edge.from)
+    const to = positions.get(edge.to)
+    if (!from || !to) continue
+    const key = [edge.from, edge.to].sort().join('\u0000')
+    const group = groups.get(key)
+    const lane = group.findIndex((item) => item.id === edge.id) - (group.length - 1) / 2
+    const canonicalFrom = positions.get(key.split('\u0000')[0])
+    const canonicalTo = positions.get(key.split('\u0000')[1])
+    const dx = canonicalTo.x - canonicalFrom.x
+    const dy = canonicalTo.y - canonicalFrom.y
+    const length = Math.hypot(dx, dy) || 1
+    const normal = { x: -dy / length, y: dx / length }
+    const offset = lane * 30
+    const shiftedFrom = { x: from.x + normal.x * offset, y: from.y + normal.y * offset }
+    const shiftedTo = { x: to.x + normal.x * offset, y: to.y + normal.y * offset }
+    const line = topologyEdgeEndpoints(shiftedFrom, shiftedTo)
+    const path = topologyEdgePath(line)
+    const label = relationshipLabel(edge.type)
+    routes.push({
+      ...edge,
+      line,
+      path,
+      normal,
+      label: {
+        x: (line.x1 + line.x2) / 2,
+        y: (line.y1 + line.y2) / 2,
+        width: Math.max(58, label.length * 6.6 + 18),
+        height: 22,
+        text: label,
+      },
+    })
+  }
+
+  const obstacles = [...positions.values()].map((point) => ({
+    ...point,
+    width: TOPOLOGY_NODE_WIDTH,
+    height: TOPOLOGY_NODE_HEIGHT,
+  }))
+  for (const container of containers) {
+    obstacles.push({
+      x: container.x + 14 + (container.badge.length * 7 + 36 + container.title.length * 6.5) / 2,
+      y: container.y + 14,
+      width: container.badge.length * 7 + 36 + container.title.length * 6.5,
+      height: 24,
+    })
+  }
+
+  const placed = []
+  const normalOffsets = [0, 34, -34, 68, -68, 102, -102]
+  const tangentOffsets = [0, 52, -52, 104, -104]
+  for (const route of [...routes].sort((a, b) => a.id.localeCompare(b.id))) {
+    const base = route.label
+    const candidates = []
+    for (const normalOffset of normalOffsets) {
+      for (const tangentOffset of tangentOffsets) {
+        const candidate = {
+          ...base,
+          x: base.x + route.normal.x * normalOffset - route.normal.y * tangentOffset,
+          y: base.y + route.normal.y * normalOffset + route.normal.x * tangentOffset,
+        }
+        const collisionCost = [...obstacles, ...placed].reduce((cost, obstacle) => {
+          const gap = placed.includes(obstacle) ? 8 : 6
+          return cost + (rectanglesOverlap(candidate, obstacle, gap) ? overlapArea(candidate, obstacle) + 10000 : 0)
+        }, 0)
+        candidates.push({ candidate, cost: collisionCost + Math.abs(normalOffset) * 0.1 + Math.abs(tangentOffset) * 0.01 })
+      }
+    }
+    candidates.sort((a, b) => a.cost - b.cost)
+    route.label = candidates[0].candidate
+    placed.push(route.label)
+  }
+  return routes
+}
+
 export function relationshipLabel(type) {
   const normalized = String(type || 'references').trim().toLowerCase()
   return {

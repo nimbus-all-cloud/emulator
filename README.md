@@ -5,6 +5,10 @@ gateway, authenticated operational dashboard, automatic SDK proxy, and
 Marketplace Terraform/OpenTofu/Terragrunt execution support. Terratest suites
 run on their own CI runner against the emulator service.
 
+See the [full emulator overview and emulator comparison](docs/emulator-overview-and-comparison.md)
+for architecture, operations, limitations, and a sourced comparison with
+LocalStack, MiniStack, miniblue, and floci-gcp.
+
 ## Start locally
 
 ```bash
