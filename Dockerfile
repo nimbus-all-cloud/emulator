@@ -47,9 +47,12 @@ RUN --mount=type=secret,id=git_token \
       if [ -s /run/secrets/git_token ]; then \
         git config --global url."https://x-access-token:$(cat /run/secrets/git_token)@github.com/".insteadOf "https://github.com/"; \
       else \
-        echo "Note: github.com/nimbus-all-cloud/cli is private. If go install fails, run 'make docker-build' (uses ../cli) or pass '--secret id=git_token,env=GH_TOKEN'." >&2; \
+        echo "Note: github.com/nimbus-all-cloud/cli is private. If git clone fails, run 'make docker-build' (uses ../cli) or pass '--secret id=git_token,env=GH_TOKEN'." >&2; \
       fi && \
-      CGO_ENABLED=0 GOOS=linux GOBIN=/out go install -trimpath -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}" github.com/nimbus-all-cloud/cli/cmd/nimbus@${NIMBUS_CLI_VERSION}; \
+      (git clone --depth 1 --branch "${NIMBUS_CLI_VERSION}" https://github.com/nimbus-all-cloud/cli.git /tmp/cli-src || git clone --depth 1 https://github.com/nimbus-all-cloud/cli.git /tmp/cli-src) && \
+      cd /tmp/cli-src && \
+      go mod edit -replace github.com/nimbus-all-cloud/emulator=/build && \
+      CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}" -o /out/nimbus ./cmd/nimbus; \
     fi && \
     upx -q /out/nimbus
 
