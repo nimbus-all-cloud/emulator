@@ -1,24 +1,21 @@
 # Nimbus CI template — Bitbucket Pipelines
-#
-# Runs your infrastructure test suite using the pre-packaged Nimbus emulator.
-image:
-  name: ghcr.io/nimbus-emulator/emulator:1.2.0
-  entrypoint: [""]
+image: golang:1.27-alpine
 
 pipelines:
   default:
     - step:
-        name: Run tests against ephemeral Nimbus
-        caches:
-          - go-modules
+        name: Run Terratest against Nimbus
+        services:
+          - nimbus
         script:
-          - nimbus test --module . --junit ./junit.xml --evidence ./nimbus-evidence.tar.gz -- go test ./... -v
-        artifacts:
-          - nimbus-evidence.tar.gz
-        reports:
-          junit:
-            - junit.xml
+          - apk add --no-cache curl terraform
+          - curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:1704/api/v1/health
+          - AWS_ENDPOINT_URL=http://localhost:1704/aws AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_EC2_METADATA_DISABLED=true go test -count=1 -v ./...
 
 definitions:
-  caches:
-    go-modules: /go/pkg/mod
+  services:
+    nimbus:
+      image: ghcr.io/nimbus-emulator/emulator:1.2.0
+      environment:
+        NIMBUS_AUTH: "0"
+        NIMBUS_PROXY_ENABLED: "0"

@@ -1,8 +1,4 @@
 # Nimbus CI template — GitHub Actions
-#
-# Copy to .github/workflows/nimbus-tests.yml. The published emulator image is
-# the runner: no Nimbus checkout, Go setup, Terraform install, cloud
-# credentials, service container, or long-running emulator is required.
 name: nimbus-tests
 
 on:
@@ -12,35 +8,28 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      nimbus:
+        image: ghcr.io/nimbus-emulator/emulator:1.2.0
+        ports:
+          - 1704:1704
+        env:
+          NIMBUS_AUTH: "0"
+          NIMBUS_PROXY_ENABLED: "0"
     steps:
-      - name: Check out your Terraform module
-        uses: actions/checkout@v4
-
-      - name: Run Terratest against disposable Nimbus
-        run: |
-          docker run --rm --user "$(id -u):$(id -g)" \
-            -v "$GITHUB_WORKSPACE:/workspace" \
-            ghcr.io/nimbus-emulator/emulator:1.1.0 test --module /workspace \
-            --junit /workspace/junit.xml \
-            --evidence /workspace/nimbus-evidence.tar.gz \
-            -- go test ./... -v
-
-      - name: Upload Nimbus evidence
-        if: always()
-        uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
         with:
-          name: nimbus-test-evidence
-          path: |
-            junit.xml
-            nimbus-evidence.tar.gz
-          if-no-files-found: warn
-
-      # Optional: use any pinned JUnit reporter approved by your organization.
-      - name: Publish test report
-        if: always()
-        uses: dorny/test-reporter@v1
-        with:
-          name: nimbus-tests
-          path: junit.xml
-          reporter: java-junit
-          fail-on-error: "false"
+          go-version-file: go.mod
+      - uses: hashicorp/setup-terraform@v3
+      - name: Wait for Nimbus
+        run: curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:1704/api/v1/health
+      - name: Run Terratest against Nimbus
+        env:
+          AWS_ENDPOINT_URL: http://localhost:1704/aws
+          AWS_REGION: us-east-1
+          AWS_DEFAULT_REGION: us-east-1
+          AWS_ACCESS_KEY_ID: test
+          AWS_SECRET_ACCESS_KEY: test
+          AWS_EC2_METADATA_DISABLED: "true"
+        run: go test -count=1 -v ./...

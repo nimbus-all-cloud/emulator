@@ -1,40 +1,22 @@
-# Built-in `nimbus test` Terratest example
+# Terratest S3 module example
 
-This small module proves the complete container workflow: Terratest calls the
-Terraform-compatible executable bundled in the Nimbus image, applies an S3
-bucket to a disposable in-process emulator, validates the output and API, then
-destroys the resource. No host Go, Terraform/OpenTofu, cloud credentials, or
-separately running Nimbus container is required.
+This module proves the server-only container workflow: Terratest calls the
+Terraform-compatible executable installed on the test runner, applies an S3
+bucket to a Nimbus emulator container, validates the output and API, then
+destroys the resource.
 
-From the repository root on macOS or Linux:
-
-```bash
-docker build -t nimbus/emulator:local apps/emulator
-
-docker run --rm --user "$(id -u):$(id -g)" \
-  -v "$PWD/examples/terratest/s3-module:/workspace" \
-  nimbus/emulator:local test --module /workspace \
-  --junit /workspace/junit.xml \
-  --evidence /workspace/nimbus-evidence.tar.gz \
-  -- go test ./... -v
-```
-
-The first run needs internet access to populate this example's Go-module and
-provider caches. Reuse host-user-owned caches for faster repeat runs:
+From the emulator repository root on macOS or Linux, with Go and Terraform or
+OpenTofu installed:
 
 ```bash
-mkdir -p examples/terratest/s3-module/.nimbus-test-cache/go-mod \
-  examples/terratest/s3-module/.nimbus-test-cache/tofu-plugins
-
-docker run --rm --user "$(id -u):$(id -g)" \
-  -v "$PWD/examples/terratest/s3-module:/workspace" \
-  -v "$PWD/examples/terratest/s3-module/.nimbus-test-cache/go-mod:/tmp/nimbus-go-mod" \
-  -v "$PWD/examples/terratest/s3-module/.nimbus-test-cache/tofu-plugins:/tmp/nimbus-terraform-plugin-cache" \
-  nimbus/emulator:local test --module /workspace -- go test ./... -v
+docker build -t nimbus/emulator:local .
+scripts/verify-terratest-example.sh nimbus/emulator:local
 ```
+
+The verification script starts Nimbus with authentication disabled on a random
+local port, exports `AWS_ENDPOINT_URL` and dummy provider credentials, runs
+`go test -count=1 -v ./...`, and removes the container afterward. The first run
+needs internet access to download this example's Go modules and provider.
 
 The test copies the HCL and lock file to `t.TempDir()` before apply, so provider
-working data and Terraform state never modify the mounted module. JUnit,
-evidence, and optional dependency-cache paths are ignored by the repository.
-The emulator state lives in a different isolated temporary directory and is
-removed on exit.
+working data and Terraform state never modify the source module.

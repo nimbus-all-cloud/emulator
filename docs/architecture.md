@@ -181,8 +181,8 @@ nil-safe Docker client and bounded metrics observer included. Provider packages 
 `func Services(d gateway.Deps) []gateway.Service`; the single composition root
 (`internal/app`) opens the store, applies every service's migrations, registers
 every service on the router, mounts the admin API, starts lifecycle services,
-and builds the h2c server. `cmd/server`, `cmd/nimbus`, and the Terratest helper
-all reuse that composition root.
+and builds the h2c server. `cmd/server` and the Terratest helper both reuse
+that composition root.
 
 ## State store
 

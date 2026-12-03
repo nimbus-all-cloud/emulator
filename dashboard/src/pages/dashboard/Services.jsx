@@ -29,12 +29,12 @@ function Toggle({ enabled, onChange, disabled }) {
       aria-checked={enabled}
       disabled={disabled}
       onClick={onChange}
-      className={`relative h-6 w-11 rounded-full transition-colors disabled:opacity-50 ${
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
         enabled ? 'bg-emerald-500' : 'bg-stone-300 dark:bg-stone-700'
       }`}
     >
       <span
-        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+        className={`absolute left-0 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
           enabled ? 'translate-x-[22px]' : 'translate-x-0.5'
         }`}
       />

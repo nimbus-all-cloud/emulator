@@ -1,29 +1,28 @@
-// Nimbus CI template — Jenkins declarative pipeline.
-//
-// The agent needs Docker only. The emulator image contains Nimbus, Go, and
-// OpenTofu and runs the mounted module in a disposable test instance.
+// Nimbus CI template — Jenkins declarative pipeline with Docker installed.
 pipeline {
     agent any
 
     stages {
         stage('Test against Nimbus') {
             steps {
-                sh '''
-                    docker run --rm --user "$(id -u):$(id -g)" \
-                      -v "$WORKSPACE:/workspace" \
-                      ghcr.io/nimbus-emulator/emulator:1.1.0 test --module /workspace \
-                      --junit /workspace/junit.xml \
-                      --evidence /workspace/nimbus-evidence.tar.gz \
-                      -- go test ./... -v
-                '''
+                script {
+                    docker.image('ghcr.io/nimbus-emulator/emulator:1.2.0').withRun('-e NIMBUS_AUTH=0 -e NIMBUS_PROXY_ENABLED=0') { nimbus ->
+                        docker.image('golang:1.27-alpine').inside("--link ${nimbus.id}:nimbus") {
+                            sh '''
+                                apk add --no-cache curl terraform
+                                curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://nimbus:1704/api/v1/health
+                                AWS_ENDPOINT_URL=http://nimbus:1704/aws \
+                                AWS_REGION=us-east-1 \
+                                AWS_DEFAULT_REGION=us-east-1 \
+                                AWS_ACCESS_KEY_ID=test \
+                                AWS_SECRET_ACCESS_KEY=test \
+                                AWS_EC2_METADATA_DISABLED=true \
+                                  go test -count=1 -v ./...
+                            '''
+                        }
+                    }
+                }
             }
-        }
-    }
-
-    post {
-        always {
-            junit testResults: 'junit.xml', allowEmptyResults: true
-            archiveArtifacts artifacts: 'junit.xml,nimbus-evidence.tar.gz', onlyIfSuccessful: false
         }
     }
 }

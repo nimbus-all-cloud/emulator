@@ -4,7 +4,6 @@ set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "${script_dir}/../.." && pwd)"
 app_root="${repo_root}"
-cli_root="${NIMBUS_CLI_ROOT:-${repo_root}/../cli}"
 site_root="${NIMBUS_SITE_ROOT:-${repo_root}/../site}"
 operator_root="${repo_root}/deploy/operator"
 version="${NIMBUS_VERSION:-$(tr -d '[:space:]' < "${app_root}/VERSION")}"
@@ -21,16 +20,16 @@ if [[ ! -f "${license_file}" ]]; then
   echo "license file does not exist: ${license_file}" >&2
   exit 2
 fi
-for source_file in "${app_root}/go.mod" "${app_root}/Dockerfile" "${cli_root}/go.mod" "${site_root}/package.json" "${site_root}/Dockerfile" "${operator_root}/go.mod"; do
+for source_file in "${app_root}/go.mod" "${app_root}/Dockerfile" "${site_root}/package.json" "${site_root}/Dockerfile" "${operator_root}/go.mod"; do
   if [[ ! -f "${source_file}" ]]; then
-    echo "required source is missing: ${source_file} (set NIMBUS_CLI_ROOT / NIMBUS_SITE_ROOT or clone sibling repos)" >&2
+    echo "required source is missing: ${source_file} (set NIMBUS_SITE_ROOT or clone the sibling site repo)" >&2
     exit 2
   fi
 done
-for command_name in docker helm git go; do
+for command_name in docker helm git go nimbus; do
   command -v "${command_name}" >/dev/null || { echo "missing required command: ${command_name}" >&2; exit 2; }
 done
-(cd "${cli_root}" && GOPRIVATE=github.com/nimbus-all-cloud/* go run ./cmd/nimbus license verify "${license_file}")
+nimbus license verify "${license_file}"
 
 work_dir="$(mktemp -d "${TMPDIR:-/tmp}/nimbus-airgap.XXXXXX")"
 trap 'rm -rf -- "${work_dir}"' EXIT
@@ -52,7 +51,7 @@ for platform in "${platform_list[@]}"; do
   site_archive="${work_dir}/images/nimbus-site-${platform_suffix}.tar"
   operator_archive="${work_dir}/images/nimbus-operator-${platform_suffix}.tar"
 
-  docker buildx build --build-context "cli-src=${cli_root}" --platform "${platform}" --tag "nimbus/emulator:${version}" \
+  docker buildx build --platform "${platform}" --tag "nimbus/emulator:${version}" \
     --output "type=docker,dest=${emulator_archive}" "${app_root}"
   docker buildx build --platform "${platform}" --tag "nimbus/site:${version}" \
     --output "type=docker,dest=${site_archive}" "${site_root}"
@@ -64,12 +63,6 @@ for platform in "${platform_list[@]}"; do
     go build -trimpath -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${version}" \
     -o "${server_binary}" ./cmd/server)
   artifact_args+=(--artifact "bin/$(basename -- "${server_binary}")=${server_binary}")
-
-  cli_binary="${work_dir}/bin/nimbus-${platform_suffix}"
-  (cd "${cli_root}" && GOPRIVATE=github.com/nimbus-all-cloud/* CGO_ENABLED=0 GOOS="${goos}" GOARCH="${goarch}" \
-    go build -trimpath -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${version}" \
-    -o "${cli_binary}" ./cmd/nimbus)
-  artifact_args+=(--artifact "bin/$(basename -- "${cli_binary}")=${cli_binary}")
 
   operator_binary="${work_dir}/bin/nimbus-operator-${platform_suffix}"
   (cd "${operator_root}" && CGO_ENABLED=0 GOOS="${goos}" GOARCH="${goarch}" \
@@ -106,8 +99,8 @@ artifact_args+=(--artifact "install/SUPPORT-SLA.md=${repo_root}/distribution/com
 source_date_epoch="${SOURCE_DATE_EPOCH:-$(git -C "${repo_root}" show -s --format=%ct HEAD)}"
 export SOURCE_DATE_EPOCH="${source_date_epoch}"
 
-(cd "${cli_root}" && GOPRIVATE=github.com/nimbus-all-cloud/* go run ./cmd/nimbus bundle create --output "${output}" --version "${version}" \
-  --key "${signing_key}" --platforms "${platforms}" "${image_args[@]}" "${artifact_args[@]}")
+nimbus bundle create --output "${output}" --version "${version}" \
+  --key "${signing_key}" --platforms "${platforms}" "${image_args[@]}" "${artifact_args[@]}"
 
 echo "created signed offline bundle: ${output}"
 echo "verify it against the independently distributed release public key before transfer"

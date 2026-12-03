@@ -10,7 +10,6 @@ command -v curl >/dev/null 2>&1 || { echo "error: curl is required" >&2; exit 1;
 cd "${repo_root}"
 bash scripts/verify-dashboard-default.sh "${image}"
 bash scripts/verify-log-levels.sh "${image}"
-bash scripts/verify-test-runner.sh "${image}"
 bash scripts/verify-terratest-example.sh "${image}"
 
 container_name="nimbus-runtime-smoke-$$"

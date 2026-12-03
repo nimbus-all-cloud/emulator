@@ -62,16 +62,10 @@ jobs:
           find scripts distribution tools -type f -name '*.sh' -exec bash -n {} +
       - name: Build operator image
         run: make docker-build-operator
-      - name: Build and verify emulator image (when CLI source is accessible)
-        env:
-          NIMBUS_ORG_TOKEN: ${{ secrets.NIMBUS_ORG_TOKEN }}
+      - name: Build and verify emulator image
         run: |
-          if [ -n "${NIMBUS_ORG_TOKEN:-}" ] || [ -d "../cli" ]; then
-            make docker-build
-            make docker-verify
-          else
-            echo "Skipping emulator image build: sibling ../cli and NIMBUS_ORG_TOKEN are absent."
-          fi
+          make docker-build
+          make docker-verify
 
   notify:
     name: Slack notification

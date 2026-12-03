@@ -295,7 +295,7 @@ func Generate(schema Schema, cases []TestCase, packageName, terraformDir string,
 	source.WriteString("import (\n\t\"encoding/json\"\n\t\"os\"\n\t\"testing\"\n\n\t\"github.com/gruntwork-io/terratest/modules/terraform\"\n)\n\n")
 	source.WriteString("func TestNimbusGeneratedModulePlan(t *testing.T) {\n")
 	source.WriteString("\tif os.Getenv(\"NIMBUS_RUN_GENERATED_TESTS\") != \"1\" { t.Skip(\"review placeholders, then set NIMBUS_RUN_GENERATED_TESTS=1\") }\n")
-	source.WriteString("\tif os.Getenv(\"NIMBUS_ENDPOINT\") == \"\" { t.Fatal(\"run this test through: nimbus test -- go test ./...\") }\n")
+	source.WriteString("\tif os.Getenv(\"NIMBUS_ENDPOINT\") == \"\" { t.Fatal(\"set NIMBUS_ENDPOINT to a running emulator before executing go test ./...\") }\n")
 	source.WriteString("\ttestCases := []struct { name, description, variablesJSON string }{\n")
 	for _, testCase := range generated {
 		source.WriteString("\t\t{" + strconv.Quote(testCase.Name) + ", " + strconv.Quote(testCase.Description) + ", " + strconv.Quote(testCase.JSON) + "},\n")

@@ -49,11 +49,11 @@ separate Nimbus token or proxy process is required. Keep that SDK port on
 loopback because network access to it authorizes provider operations in the
 configured workspace.
 
-The emulator image includes `nimbus test`, Go, and OpenTofu. Disconnected
-Terratest execution additionally requires the customer's module dependencies
-and provider packages to be vendored or supplied through an approved local
-mirror/cache; those repository-specific artifacts are not guessed or embedded
-in the Nimbus bundle.
+The emulator image is server-only. Disconnected Terratest execution uses an
+external Go and Terraform/OpenTofu runner and additionally requires the
+customer's module dependencies and provider packages to be vendored or supplied
+through an approved local mirror/cache; those repository-specific artifacts are
+not embedded in the Nimbus bundle.
 
 For Kubernetes, first import all matching `linux-<architecture>.tar` image
 archives into every target node with that cluster's container runtime (for
@@ -78,9 +78,9 @@ Docker socket; Docker-backed service subsets use their documented simulation
 fallbacks. Internal IdP, PostgreSQL, SIEM, and OTLP endpoints may be added by
 the operator when the enclave permits them.
 
-Both runtimes retain the verified architecture-matched `nimbus-server`,
-`nimbus`, and `nimbus-operator` binaries under `<install-dir>/bin`; Helm also
-retains the chart under `<install-dir>/charts`.
+Both runtimes retain the verified architecture-matched `nimbus-server` and
+`nimbus-operator` binaries under `<install-dir>/bin`; Helm also retains the
+chart under `<install-dir>/charts`.
 
 The persisted `license.json` is mode `0644` so the emulator's non-root UID can
 read a Linux bind mount. It contains signed entitlement metadata, not the

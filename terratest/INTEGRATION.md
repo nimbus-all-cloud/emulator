@@ -32,7 +32,7 @@ caches, so `t.Parallel()` tests and multiple instances per test are safe.
   `instance.go`, and apply it in `New` (before boot for region-like settings,
   after `waitHealthy` for anything needing HTTP).
 - **New env var**: extend `Instance.Env()`; `SetEnv` picks it up
-  automatically. Keep names aligned with the `nimbus test` CLI's subprocess
+  automatically. Keep names aligned with external test runners' subprocess
   environment (SPEC-PHASE1 §2).
 - **Snapshot/Restore**: implemented stdlib-only via `VACUUM INTO` (snapshot)
   and `ATTACH` + per-table copy inside one transaction (restore). If core

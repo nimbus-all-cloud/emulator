@@ -9,7 +9,7 @@ roadmap remains the product-intent document.
 
 | Roadmap area | Delivered source behavior | Best local proof | External limit |
 |--------------|---------------------------|------------------|----------------|
-| Testing and CI | Terratest helper, `nimbus test`, schema-only/review-gated generator, Terragrunt plan/validate adapter, customer conformance packs, previews, JUnit/SARIF/evidence, fuzzing, 32-way forced-kill gate, chaos and deterministic clock | Clean test image, Marketplace/UI runner, focused adapters, conformance, fuzz corpus, release-hardening workflow | Registry/module/provider downloads need internet; publishing the helper independently remains release work |
+| Testing and CI | Terratest helper, schema-only/review-gated generator, Terragrunt plan/validate adapter, customer conformance packs, previews, JUnit/SARIF/evidence, fuzzing, chaos and deterministic clock | Clean test image, Marketplace/UI runner, direct Terratest execution, focused adapters, conformance and fuzz corpus | Registry/module/provider downloads need internet; publishing the helper independently remains release work |
 | Identity and governance | Password/OIDC/SAML/SCIM, RBAC, tokens, mappings, quotas, locks, metering, retention, SIEM, support bundle | Mock-IdP Go tests plus authenticated local runtime | A real corporate IdP and production SIEM require those systems |
 | Team collaboration | Isolated workspaces, members/service permissions, versioned pods, locks | Dashboard, CLI/package tests, runtime smoke | Cross-machine sharing needs a reachable Nimbus deployment |
 | Platform and scale | PostgreSQL HA, Helm, operator/CRDs, regions/partitions, air-gap assets, amd64/arm64 | Disposable two-replica Compose gate, Helm render, operator tests | A production cluster and formally disconnected customer environment are external acceptance |
@@ -168,15 +168,14 @@ With Go 1.27.2 available, these commands isolate each roadmap group:
 
 | Area | Command from `apps/emulator/` |
 |------|----------------------|
-| Terratest, CLI lifecycle, previews, generator/adapters/evidence | `go test ./terratest ./cmd/nimbus ./internal/testgen ./internal/terragruntadapter ./internal/conformancepack` |
+| Terratest, previews, generator/adapters/evidence | `go test ./terratest ./internal/testgen ./internal/terragruntadapter ./internal/conformancepack` |
 | All service protocols and conformance | `go test ./internal/aws ./internal/azure ./internal/gcp ./tests/conformance/...` |
 | Identity, OIDC/SAML mock IdPs, SCIM, RBAC | `go test ./internal/auth ./internal/app` |
 | Workspaces, pods, chaos, clocks/scenarios | `go test ./internal/workspaces ./internal/pods ./internal/chaos` |
 | Governance, cost, usage, SIEM, support | `go test ./internal/governance ./internal/cost` |
-| Capture, replay, collectors, replication and drift CLI | `go test ./internal/fidelity ./internal/sanitize ./internal/inventorycollect ./cmd/nimbus` |
+| Capture, replay, collectors, replication and drift | `go test ./internal/fidelity ./internal/sanitize ./internal/inventorycollect ./cmd/drift` |
 | Metrics, product telemetry, cluster notifications, load harness | `go test ./internal/observability ./internal/producttelemetry ./internal/cluster ./tests/performance` |
 | Maintained provider fuzz seeds | `go test ./tests/fuzz -run FuzzProviderProtocol -count=1` |
-| Combined 32-way kill/reaper gate (opt-in) | `NIMBUS_RELEASE_HARDENING=1 go test ./tests/releasehardening -run TestThirtyTwoWayForcedKillAndReap -count=1 -v -timeout=15m` |
 | Plugin SDK, plugin manager, webhooks, mocks | `go test ./sdk/plugin/v1 ./internal/plugins ./internal/events ./internal/mockapi` |
 | Licensing and signed bundles | `go test ./internal/licensing ./internal/distribution` |
 | Kubernetes operator | `cd ../../deploy/operator && go test ./...` |
@@ -535,43 +534,17 @@ minimized crash corpus on failure.
 Promote reviewed minimized cases into `tests/fuzz/testdata/provider-protocol/`;
 never add credentials or customer payloads.
 
-The original combined concurrency/crash-cleanup target is now opt-in and
-weekly because it starts 32 emulator processes:
-
-```bash
-NIMBUS_RELEASE_HARDENING=1 \
-  scripts/go-test-docker.sh ./tests/releasehardening \
-    -run TestThirtyTwoWayForcedKillAndReap -count=1 -v -timeout=15m
-```
-
-It waits for all 32 isolated children, force-kills eight parents, verifies the
-remaining 24 exit cleanly, stops only the validated orphan children, invokes
-the public `nimbus reap`, and requires exactly eight leaked workdirs to be
-removed with nothing remaining. Run it on a disposable machine with enough
-file descriptors and memory. The 2026-09-12 gate completed in 2.55 seconds; a
-separate 10-second mutation run completed 5,699 executions and discovered
-three additional interesting inputs without a crash.
-
 ## 13. Generator, Terragrunt, and customer packs
 
 Run their deterministic safe-boundary tests:
 
 ```bash
 scripts/go-test-docker.sh \
-  ./internal/testgen ./internal/terragruntadapter ./internal/conformancepack ./cmd/nimbus
+  ./internal/testgen ./internal/terragruntadapter ./internal/conformancepack
 ```
 
-Then use the built image on a disposable module/stack:
-
-```bash
-# Generate only; inspect both files before opting into execution.
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/workspace" \
-  nimbus/emulator:1.0.1 generate terratest --module /workspace
-
-# Plan every Terragrunt unit through one ephemeral Nimbus.
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/workspace" \
-  nimbus/emulator:1.0.1 terragrunt run --root /workspace --action plan
-```
+Generator, Terragrunt, and conformance commands use the separately installed
+Nimbus CLI; the emulator image no longer dispatches those commands.
 
 AI mode is not required for the gate. Terraform source inputs must be regular
 files beneath the resolved module root; external source symlinks are refused
@@ -608,8 +581,8 @@ artifact.
 Provider response normalization is fully credential-free in tests:
 
 ```bash
-scripts/go-test-docker.sh ./internal/inventorycollect ./cmd/nimbus \
-  -run 'Test(Inventory|Drift)' -count=1 -v
+scripts/go-test-docker.sh ./internal/inventorycollect ./cmd/drift \
+  -run 'Test(Inventory|Drift|Validate)' -count=1 -v
 ```
 
 For a reviewed non-production account, install and authenticate exactly one
@@ -619,10 +592,10 @@ source. Collection caps stdout at 50 MiB and stderr at 64 KiB, accepts at most
 10,000 resources, and rejects duplicate external IDs or unsafe identity
 fields. Do not run all collectors merely to satisfy a source gate.
 
-The drift CLI is also locally testable with any reviewed sanitized cassette:
+The emulator-owned drift tool is also locally testable with any reviewed sanitized cassette:
 
 ```bash
-bin/nimbus drift replay --cassette /path/to/reviewed-cassette.json \
+go run ./cmd/drift replay --cassette /path/to/reviewed-cassette.json \
   --endpoint http://127.0.0.1:1704 --token "$NIMBUS_TOKEN" \
   --workspace local-drift --report /tmp/drift.json --junit /tmp/drift.xml
 ```

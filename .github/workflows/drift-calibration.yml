@@ -19,8 +19,10 @@ jobs:
           cache-dependency-path: go.sum
       - name: Test fidelity calibration engine
         run: go test ./pkg/fidelity
-      - name: Build calibration server
-        run: go build -o /tmp/nimbus-server ./cmd/server
+      - name: Build calibration tools
+        run: |
+          go build -o /tmp/nimbus-server ./cmd/server
+          go build -o /tmp/nimbus-drift ./cmd/drift
       - name: Replay reviewed real-cloud cassettes
         env:
           NIMBUS_AUTH: "0"
@@ -45,11 +47,8 @@ jobs:
           for cassette in tests/drift/cassettes/*.json; do
             [ -f "$cassette" ] || continue
             found=1
-            if [ ! -x /tmp/nimbus ]; then
-              GOPRIVATE=github.com/nimbus-all-cloud/* GOBIN=/tmp go install github.com/nimbus-all-cloud/cli/cmd/nimbus@latest
-            fi
             name=$(basename "$cassette" .json)
-            /tmp/nimbus drift replay --cassette "$cassette" \
+            /tmp/nimbus-drift replay --cassette "$cassette" \
               --endpoint http://127.0.0.1:1704 \
               --report "/tmp/nimbus-drift-reports/$name.json" \
               --junit "/tmp/nimbus-drift-reports/$name.xml"

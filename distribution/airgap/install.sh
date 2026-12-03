@@ -66,7 +66,7 @@ case "${runtime}" in
 esac
 
 mkdir -p -- "${install_dir}/bin"
-for binary_name in nimbus-server nimbus nimbus-operator; do
+for binary_name in nimbus-server nimbus-operator; do
   binary="${extract_dir}/artifacts/bin/${binary_name}-linux-${architecture}"
   [[ -f "${binary}" ]] || { echo "bundle is missing $(basename -- "${binary}")" >&2; exit 1; }
   install -m 0755 -- "${binary}" "${install_dir}/bin/${binary_name}"

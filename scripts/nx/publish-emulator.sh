@@ -34,21 +34,10 @@ if [[ -n "${auth_token}" ]]; then
   echo "${auth_token}" | docker login "${registry}" -u "${auth_user}" --password-stdin >/dev/null 2>&1 || true
 fi
 
-extra_args=()
-cli_root="${NIMBUS_CLI_ROOT:-${repo_root}/../cli}"
-if [[ -d "${cli_root}" && -f "${cli_root}/go.mod" ]]; then
-  extra_args+=(--build-context "cli-src=${cli_root}")
-fi
-if [[ -n "${auth_token}" ]]; then
-  export GIT_TOKEN="${auth_token}"
-  extra_args+=(--secret "id=git_token,env=GIT_TOKEN")
-fi
-
 cd "${repo_root}"
 
 echo "pushing ${image} for linux/amd64,linux/arm64 (version ${version})"
 docker buildx build \
-  "${extra_args[@]}" \
   --push \
   --platform linux/amd64,linux/arm64 \
   --provenance=true \

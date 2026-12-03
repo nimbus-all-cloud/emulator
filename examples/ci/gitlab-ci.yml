@@ -1,33 +1,25 @@
 # Nimbus CI template — GitLab CI
-#
-# The emulator image already contains nimbus, Go, and OpenTofu. GitLab clears
-# its normal entrypoint so the job shell can invoke `nimbus test` directly.
 stages:
   - test
 
 nimbus-tests:
   stage: test
-  image:
-    name: ghcr.io/nimbus-emulator/emulator:1.1.0
-    entrypoint: [""]
+  image: golang:1.27-alpine
+  services:
+    - name: ghcr.io/nimbus-emulator/emulator:1.2.0
+      alias: nimbus
   variables:
-    GOPATH: "$CI_PROJECT_DIR/.nimbus-cache/go"
-    GOMODCACHE: "$CI_PROJECT_DIR/.nimbus-cache/go-mod"
-    GOCACHE: "$CI_PROJECT_DIR/.nimbus-cache/go-build"
-    TF_PLUGIN_CACHE_DIR: "$CI_PROJECT_DIR/.nimbus-cache/tofu-plugins"
-  cache:
-    key: nimbus-test-dependencies
-    paths:
-      - .nimbus-cache/
+    NIMBUS_AUTH: "0"
+    NIMBUS_PROXY_ENABLED: "0"
+    AWS_ENDPOINT_URL: http://nimbus:1704/aws
+    AWS_REGION: us-east-1
+    AWS_DEFAULT_REGION: us-east-1
+    AWS_ACCESS_KEY_ID: test
+    AWS_SECRET_ACCESS_KEY: test
+    AWS_EC2_METADATA_DISABLED: "true"
+    TF_IN_AUTOMATION: "1"
   before_script:
-    - mkdir -p "$GOPATH" "$GOMODCACHE" "$GOCACHE" "$TF_PLUGIN_CACHE_DIR"
+    - apk add --no-cache curl terraform
+    - curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://nimbus:1704/api/v1/health
   script:
-    - nimbus test --module "$CI_PROJECT_DIR" --junit "$CI_PROJECT_DIR/junit.xml" --evidence "$CI_PROJECT_DIR/nimbus-evidence.tar.gz" -- go test ./... -v
-  artifacts:
-    when: always
-    reports:
-      junit: junit.xml
-    paths:
-      - junit.xml
-      - nimbus-evidence.tar.gz
-    expire_in: 1 week
+    - go test -count=1 -v ./...
