@@ -72,7 +72,7 @@ RUN rm -rf /usr/local/go/test /usr/local/go/api /usr/local/go/doc /usr/local/go/
 # decision for non-competing use, keeping the public Nimbus image
 # redistributable. Terratest receives a `terraform` compatibility command in
 # the final stage that keeps pointing at `tofu`.
-FROM ghcr.io/opentofu/opentofu:1.12.6-minimal AS opentofu
+FROM ghcr.io/opentofu/opentofu:1.13.11-minimal AS opentofu
 
 FROM alpine:3.24 AS opentofu-packed
 COPY --from=opentofu /usr/local/bin/tofu /tofu
