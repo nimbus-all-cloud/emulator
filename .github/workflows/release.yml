@@ -57,6 +57,9 @@ jobs:
       - uses: azure/setup-helm@v5
         with:
           version: v3.17.3
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.12.6
       - name: Resolve release version
         id: resolve
         run: |
