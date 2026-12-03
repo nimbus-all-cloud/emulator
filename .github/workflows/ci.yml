@@ -64,29 +64,10 @@ jobs:
           find scripts distribution -type f -name '*.sh' -exec bash -n {} +
       - name: Build operator container image
         run: make docker-build-operator
-      - name: Check CLI access for container build
-        id: cli_access
-        env:
-          NIMBUS_ORG_TOKEN: ${{ secrets.NIMBUS_ORG_TOKEN }}
-        run: |
-          if [ -n "${NIMBUS_ORG_TOKEN:-}" ] || curl -fsS https://github.com/nimbus-all-cloud/cli >/dev/null 2>&1; then
-            echo "enabled=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "enabled=false" >> "${GITHUB_OUTPUT}"
-            echo "::notice::Skipping emulator container smoke build: CLI repository is private and NIMBUS_ORG_TOKEN is not set."
-          fi
       - name: Build and verify emulator container image
-        if: steps.cli_access.outputs.enabled == 'true'
-        env:
-          NIMBUS_ORG_TOKEN: ${{ secrets.NIMBUS_ORG_TOKEN }}
         run: |
-          export GIT_TOKEN="${NIMBUS_ORG_TOKEN:-}"
-          extra_args=""
-          if [ -n "${GIT_TOKEN}" ]; then
-            extra_args="--secret id=git_token,env=GIT_TOKEN"
-          fi
-          docker build ${extra_args} --target test -t nimbus/emulator:ci-tests .
-          docker build ${extra_args} -t nimbus/emulator:ci .
+          docker build --target test -t nimbus/emulator:ci-tests .
+          docker build -t nimbus/emulator:ci .
           bash scripts/nx/verify-emulator.sh nimbus/emulator:ci
 
   notify:

@@ -66,8 +66,9 @@ external users. Publishing it as a usable module requires:
 4. Tag the module per Go multi-module rules
    (`apps/emulator/terratest/vX.Y.Z` tags or a separate repository).
 
-Until step 3 lands, external Terratest users should keep using the in-image
-runner (`scripts/verify-terratest-example.sh` path) or vendor the package.
+External Terratest users can run their Go suite against a separately started
+emulator container (`scripts/verify-terratest-example.sh` demonstrates this)
+or vendor the package until the public module refactor is complete.
 
 ## OS package managers — pending decision
 

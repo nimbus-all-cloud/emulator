@@ -10,8 +10,9 @@ provides:
 - **77 emulated services** — 63 AWS, 7 Azure, 7 GCP
 - **Authenticated operational dashboard** on host port `1704`
 - **Automatic provider SDK/CLI proxy** on host port `1705` (AWS, Azure, GCP)
-- **`nimbus` CLI** with a bundled Terraform/OpenTofu module marketplace and
-  testing runner
+- **Terraform/OpenTofu module marketplace** with Terragrunt execution support
+- **Server-only operation**: run Terratest suites on your own CI runner against
+  this emulator service
 - **Persistence**: SQLite by default; optional PostgreSQL profile
 - **Signing**: keyless cosign signatures attached at publish time (see the
   immutable digest printed by the publishing step)
@@ -83,15 +84,10 @@ setups, create a scoped API token in **Settings → API Tokens** and run
 
 ## Validate Terraform modules
 
-Nimbus is a self-contained Terraform/OpenTofu module test runner:
-
-```bash
-docker run --rm --user "$(id -u):$(id -g)" \
-  -v "$PWD:/workspace" \
-  nimbus/emulator:1.0.1 test --module /workspace \
-  --junit /workspace/junit.xml \
-  -- /usr/bin/tofu test
-```
+Run your existing Terratest suite with Go and Terraform/OpenTofu installed,
+and point `AWS_ENDPOINT_URL` (or the equivalent Azure/GCP setting) at a running
+Nimbus emulator. The emulator image is server-only and does not execute mounted
+repository code.
 
 The dashboard's **Marketplace** validates vendor-controlled AWS/Azure/GCP
 module catalogs (opinionated plan-only validation, never applies

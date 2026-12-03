@@ -11,7 +11,7 @@ the GitHub Container Registry (GHCR):
 
 | Image | Build context | Purpose |
 |-------|---------------|---------|
-| `ghcr.io/nimbus-emulator/emulator` | `apps/emulator/` | Gateway, provider emulators, dashboard, SDK proxy, and built-in test runner |
+| `ghcr.io/nimbus-emulator/emulator` | `apps/emulator/` | Gateway, provider emulators, dashboard, and Marketplace validation tools |
 | `ghcr.io/nimbus-emulator/site` | `apps/site/` | Static landing page and public usage documentation |
 | `ghcr.io/nimbus-emulator/operator` | `deploy/operator/` | Kubernetes reconciliation controller |
 
@@ -90,7 +90,6 @@ Run the packaged emulator checks with the candidate image:
 ```bash
 apps/emulator/scripts/verify-dashboard-default.sh nimbus/emulator:1.1.0-candidate
 apps/emulator/scripts/verify-log-levels.sh nimbus/emulator:1.1.0-candidate
-apps/emulator/scripts/verify-test-runner.sh nimbus/emulator:1.1.0-candidate
 apps/emulator/scripts/verify-terratest-example.sh nimbus/emulator:1.1.0-candidate
 ```
 
@@ -111,24 +110,9 @@ The `.github/workflows/release.yml` workflow is manual and has two modes:
 The publish job builds `linux/amd64` and `linux/arm64`, pushes semantic tags
 plus `latest`, records build provenance and SBOM metadata, keyless-signs the
 immutable digests, creates SPDX JSON attachments, tags the exact source commit,
-and creates the GitHub release with a digest manifest. It then builds the
-production dashboard and runs `scripts/release/build-cli-binaries.sh` to
-cross-compile the `nimbus` CLI and `nimbus-server` for linux/darwin ×
-amd64/arm64, keyless-signs the SHA256SUMS file with
-`cosign sign-blob --bundle`, and attaches the tarballs, checksums, and bundle
-to the GitHub release. The `validate` job runs the same binaries script on
-every release candidate so the publish path never hits a surprise.
-
-Verify a downloaded CLI asset with:
-
-```bash
-cosign verify-blob \
-  --bundle nimbus_<version>_SHA256SUMS.txt.bundle \
-  --certificate-identity-regexp "^https://github.com/nimbus-emulator/nimbus/.github/workflows/release.yml@" \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  nimbus_<version>_SHA256SUMS.txt
-shasum -a 256 -c nimbus_<version>_SHA256SUMS.txt --ignore-missing
-```
+and creates the GitHub release with a digest manifest. Emulator releases no
+longer build or attach CLI binaries; the separately maintained Nimbus CLI owns
+its own release artifacts.
 
 ## Emulator-only release workflow
 
@@ -155,8 +139,8 @@ The workflow runs four jobs in order:
    `npx nx run emulator:docker:build:local` (local `nimbus/emulator:<version>`
    / `:dev` image).
 3. `validate` — runs `npx nx run emulator:docker:verify`, the packaged-image
-   smoke battery (dashboard default, log levels, test runner, Terratest
-   example, authenticated runtime smoke) against `nimbus/emulator:dev`.
+   smoke battery (dashboard default, log levels, Terratest example, and
+   authenticated runtime smoke) against `nimbus/emulator:dev`.
 4. `publish` — runs only for `publish=true` dispatches and VERSION-bump
    pushes. It is gated by the `release-production` environment approval and
    invokes `npx nx run emulator:publish`, which reuses

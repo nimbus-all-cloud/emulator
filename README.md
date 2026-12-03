@@ -1,8 +1,9 @@
 # Nimbus emulator
 
-The emulator is Nimbus's all-in-one runtime: one image contains the Go cloud
-gateway, authenticated operational dashboard, CLI, automatic SDK proxy, and
-Terraform/Terratest module runner.
+The emulator is Nimbus's server runtime: one image contains the Go cloud
+gateway, authenticated operational dashboard, automatic SDK proxy, and
+Marketplace Terraform/OpenTofu/Terragrunt execution support. Terratest suites
+run on their own CI runner against the emulator service.
 
 ## Start locally
 
@@ -193,9 +194,8 @@ self-contained catalog and start the Compose catalog overlay:
 
 ```bash
 mkdir -p private-catalog
-docker run --rm -v "$PWD/private-catalog:/catalog" \
-  ghcr.io/nimbus-emulator/emulator:1.1.0 marketplace catalog keygen \
-  --public-out /catalog/public.key --private-out /catalog/private.key
+nimbus marketplace catalog keygen \
+  --public-out private-catalog/public.key --private-out private-catalog/private.key
 
 # After preparing/signing catalog.json and its relative source directories:
 NIMBUS_MARKETPLACE_CATALOG_HOST_DIR="$PWD/private-catalog" \
@@ -212,39 +212,18 @@ See the [Terraform Module Marketplace guide](https://github.com/nimbus-all-cloud
 for accepted publishers, custom-link formats, API examples, cost assumptions,
 safety behavior, and limitations.
 
-## Built-in module testing
+## Module testing with Terratest
 
-The published image bundles Go, OpenTofu, and HashiCorp Terraform and
-dispatches arguments to the `nimbus` CLI. `test` boots an isolated in-process
-emulator and executes a mounted Terraform/Terratest module:
+The emulator image is server-only and does not execute mounted repository code.
+Run your existing Terratest suite with Go and Terraform/OpenTofu installed, start
+Nimbus as a service container, and set `AWS_ENDPOINT_URL` (or the equivalent
+Azure/GCP endpoint) to that service. See `examples/ci/` for GitHub Actions,
+GitLab, CircleCI, Bitbucket, and Jenkins templates.
 
-```bash
-docker run --rm --user "$(id -u):$(id -g)" \
-  -v "$PWD:/workspace" \
-  ghcr.io/nimbus-emulator/emulator:1.1.0 test --module /workspace \
-  --junit /workspace/junit.xml \
-  --evidence /workspace/nimbus-evidence.tar.gz \
-  -- go test ./... -v
-```
-
-No long-running emulator, host Go installation, or host Terraform installation
-is needed. Terratest itself remains versioned by the mounted module's `go.mod`.
-
-Additional built-in workflows are deliberately plan/read-only:
-
-```bash
-# Generate deterministic, review-gated Terratest source.
-docker run --rm -v "$PWD:/workspace" ghcr.io/nimbus-emulator/emulator:1.1.0 \
-  generate terratest --module /workspace --out /workspace/nimbus_generated_test.go
-
-# Plan an existing Terragrunt stack with the same ephemeral lifecycle.
-docker run --rm -v "$PWD:/workspace" ghcr.io/nimbus-emulator/emulator:1.1.0 \
-  terragrunt run --root /workspace --action plan --tf-path tofu
-
-# Validate a bounded declarative conformance pack.
-docker run --rm -v "$PWD:/workspace" ghcr.io/nimbus-emulator/emulator:1.1.0 \
-  conformance validate --pack /workspace/pack.json
-```
+For a complete local example, run
+`scripts/verify-terratest-example.sh nimbus/emulator:dev` after `make
+docker-build`. The script starts the final image, exports dummy provider
+credentials, runs the S3 Terratest suite, and removes the container afterward.
 
 See the public [testing guide](https://github.com/nimbus-all-cloud/site/blob/main/docs/testing.md) for dependency-mock,
 fixture, JUnit/evidence, AI-provider, inventory, and drift workflows.

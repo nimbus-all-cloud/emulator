@@ -15,7 +15,6 @@ separate derived artifact.
 | Direct source execution | On when unset |
 | `apps/emulator/compose.yaml` | On |
 | Helm chart and raw Kubernetes manifests | On |
-| `nimbus test` | Independent; no UI is started for ephemeral module tests |
 
 `NIMBUS_DASHBOARD_ENABLED=0` remains an emergency recovery/headless switch.
 It is not an authorization, confidentiality, license, or correctness boundary.
@@ -40,7 +39,7 @@ When the dashboard is off:
 - `/dashboard*`, `/login*`, and `/assets/*` return a dashboard-disabled `404`;
 - `/docs/*` still redirects to `NIMBUS_SITE_URL` or the repository user guides;
 - health, readiness, metrics, Swagger/OpenAPI, admin/provider APIs, automatic
-  SDK proxy, migrations, licensing, and `nimbus test` continue normally.
+  SDK proxy, migrations, and licensing continue normally.
 
 Feature delivery must never control authentication, authorization, license
 enforcement, database migrations, destructive-operation safety, or provider

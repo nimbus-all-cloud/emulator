@@ -1,19 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, asArray, prettyJSON, PROVIDER_DOT } from '../../api.js'
-import CopyButton from '../../components/CopyButton.jsx'
 import Dropdown from '../../components/Dropdown.jsx'
 import { useDashboard } from './DashboardLayout.jsx'
 import { ChevronRightIcon, TrashIcon } from '../../icons.jsx'
-
-const BUILT_IN_TEST_COMMAND = [
-  'docker run --rm --user "$(id -u):$(id -g)" \\',
-  '  -v "$PWD:/workspace" \\',
-  '  ghcr.io/nimbus-emulator/emulator:1.1.0 test --module /workspace \\',
-  '  --junit /workspace/junit.xml \\',
-  '  --evidence /workspace/nimbus-evidence.tar.gz \\',
-  '  -- go test ./... -v',
-].join('\n')
 
 const STATUS_STYLE = {
   queued: 'border-stone-300 bg-stone-100 text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300',
@@ -126,24 +116,6 @@ function SessionList() {
           </button>
         </div>
       </div>
-
-      <section className="card p-5" aria-labelledby="built-in-test-runner-title">
-        <div className="flex flex-wrap items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <h3 id="built-in-test-runner-title" className="font-semibold text-stone-900 dark:text-stone-100">
-              Built-in Terratest runner
-            </h3>
-            <p className="mt-1 max-w-3xl text-sm leading-6 text-stone-600 dark:text-stone-400">
-              The emulator image includes Nimbus, Go, and OpenTofu. Mount a Terraform module and run its Terratest suite in a disposable, isolated Nimbus instance with JUnit and full evidence output.
-            </p>
-          </div>
-          <CopyButton text={BUILT_IN_TEST_COMMAND} />
-        </div>
-        <pre className="scroll-slim mt-4 overflow-x-auto rounded-lg bg-stone-950 p-4 text-xs leading-5 text-stone-100"><code>{BUILT_IN_TEST_COMMAND}</code></pre>
-        <p className="mt-3 text-xs leading-5 text-stone-500 dark:text-stone-400">
-          macOS/Linux command. Test code runs only through this explicit disposable-container invocation; the dashboard cannot remotely execute repository code. Review the generated artifacts locally after the container exits.
-        </p>
-      </section>
 
       {showCreate && (
         <form className="card grid gap-4 p-4 md:grid-cols-4" onSubmit={create}>

@@ -9,22 +9,12 @@ WORKDIR /build/dashboard
 COPY dashboard/ ./
 RUN npm ci --no-audit --no-fund && npm test && npm run build
 
-# Default empty marker context for standalone emulator builds where the CLI is
-# installed from github.com/nimbus-all-cloud/cli; monorepo builds override
-# `cli-src` via `--build-context cli-src=../cli`.
-FROM alpine:3.24 AS cli-default
-RUN mkdir -p /empty-cli && touch /empty-cli/.keep
-
-FROM scratch AS cli-src
-COPY --from=cli-default /empty-cli /
-
-# ── Stage 2: Go build ────────────────────────────────────────────────────────
+# ── Stage 2: Go server build ─────────────────────────────────────────────────
 # Go 1.27.2 carries the standard-library security fixes required by the 1.1.x
 # line. Pin the patch release so local and CI binaries use the same compiler.
 FROM golang:1.27.2-alpine AS server
-ARG NIMBUS_CLI_VERSION=latest
 WORKDIR /build
-RUN apk add --no-cache git upx
+RUN apk add --no-cache upx
 COPY go.mod go.sum ./
 RUN go mod download
 COPY VERSION ./VERSION
@@ -35,37 +25,13 @@ COPY sdk/ ./sdk/
 COPY serverkit/ ./serverkit/
 COPY dashboard/embed.go ./dashboard/embed.go
 COPY --from=dashboard /build/dashboard/dist ./dashboard/dist
-COPY --from=cli-src / /cli-src/
-RUN --mount=type=secret,id=git_token \
-    VERSION="$(cat VERSION)" && \
-    if [ -f /cli-src/go.mod ]; then \
-      cd /cli-src && \
-      go mod edit -replace github.com/nimbus-all-cloud/emulator=/build && \
-      CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}" -o /out/nimbus ./cmd/nimbus; \
-    else \
-      export GOPRIVATE=github.com/nimbus-all-cloud/* && \
-      if [ -s /run/secrets/git_token ]; then \
-        git config --global url."https://x-access-token:$(cat /run/secrets/git_token)@github.com/".insteadOf "https://github.com/"; \
-      else \
-        echo "Note: github.com/nimbus-all-cloud/cli is private. If git clone fails, run 'make docker-build' (uses ../cli) or pass '--secret id=git_token,env=GH_TOKEN'." >&2; \
-      fi && \
-      (git clone --depth 1 --branch "${NIMBUS_CLI_VERSION}" https://github.com/nimbus-all-cloud/cli.git /tmp/cli-src || git clone --depth 1 https://github.com/nimbus-all-cloud/cli.git /tmp/cli-src) && \
-      cd /tmp/cli-src && \
-      go mod edit -replace github.com/nimbus-all-cloud/emulator=/build && \
-      CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}" -o /out/nimbus ./cmd/nimbus; \
-    fi && \
-    upx -q /out/nimbus
-
-# The runtime test mode uses the same toolchain as the server build: current
-# Terratest releases require Go >=1.26, and 1.27.2 carries the standard-library
-# security fixes required by the 1.1.x line. Trim compiler tests, docs, API
-# specs, and stdlib testdata/tests not needed for `go test`/`go run`.
-FROM golang:1.27.2-alpine AS test-toolchain
-RUN rm -rf /usr/local/go/test /usr/local/go/api /usr/local/go/doc /usr/local/go/misc \
-           /usr/local/go/bin/gofmt \
-           /usr/local/go/pkg/tool/*/fix /usr/local/go/pkg/tool/*/preprofile && \
-    find /usr/local/go/src -type d -name testdata -exec rm -rf {} + && \
-    find /usr/local/go/src -type f -name '*_test.go' -delete
+RUN VERSION="$(cat VERSION)" && \
+    CGO_ENABLED=0 GOOS=linux go build -trimpath \
+      -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}" \
+      -o /out/nimbus-server ./cmd/server && \
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" \
+      -o /out/nimbus-proxy ./cmd/proxy && \
+    upx -q /out/nimbus-server /out/nimbus-proxy
 
 # Both marketplace validation engines ship in the image. OpenTofu is MPL-2.0
 # and Terraform 1.16.3 is BUSL-1.1; Terraform is bundled per maintainer
@@ -123,38 +89,30 @@ COPY tests/ ./tests/
 COPY terratest/ ./terratest/
 RUN go test ./...
 
-# ── Stage 3: runtime and built-in module test runner ─────────────────────────
+# ── Stage 3: emulator runtime ────────────────────────────────────────────────
 # alpine:3.24 is a multi-arch official image (linux/amd64 + linux/arm64).
 FROM alpine:3.24
-# Git and the OpenSSH client are required by Terraform Registry modules that
-# reference git sources during `nimbus test` and Marketplace validation. The
-# Marketplace sandbox binds this toolchain, including the shell helpers Git
-# uses for submodules, read-only.
+# Git and the OpenSSH client are required by Terraform Registry modules used
+# during Marketplace validation. The sandbox binds this toolchain read-only.
 RUN apk upgrade --no-cache && \
     apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata && \
     git --version && \
     adduser -D -u 10001 nimbus
-COPY --from=server /out/nimbus /usr/local/bin/nimbus
-COPY --from=test-toolchain /usr/local/go /usr/local/go
+COPY --from=server /out/nimbus-server /app/nimbus-server
+COPY --from=server /out/nimbus-proxy /app/nimbus-proxy
 COPY --from=opentofu-packed /tofu /usr/local/bin/tofu
 COPY --from=terraform /terraform /opt/nimbus-tools/terraform
 COPY --from=terragrunt /terragrunt /usr/local/bin/terragrunt
 COPY scripts/docker-entrypoint.sh /app/docker-entrypoint.sh
 COPY THIRD_PARTY_NOTICES.md /usr/share/doc/nimbus/THIRD_PARTY_NOTICES.md
 # SQLite needs a writable parent directory; ensure it is owned by the
-# unprivileged runtime user so bind mounts and anonymous volumes work. The
-# nimbus-server symlink invokes the multi-call binary in server mode, and the
-# terraform → tofu symlink keeps Terratest running on OpenTofu while the
-# marketplace Terraform engine uses the real binary at
-# /opt/nimbus-tools/terraform.
-RUN ln -s /usr/local/bin/nimbus /app/nimbus-server && \
-    ln -s /usr/local/bin/tofu /usr/local/bin/terraform && \
-    chmod 0755 /app/docker-entrypoint.sh && \
+# unprivileged runtime user so bind mounts and anonymous volumes work.
+RUN chmod 0755 /app/docker-entrypoint.sh && \
     mkdir -p /app/data /workspace && \
     chown -R nimbus:nimbus /app/data /workspace
-# The all-in-one release serves the dashboard by default. The feature switch
-# remains available for recovery runs without changing provider/admin APIs.
-ENV PATH=/usr/local/go/bin:/usr/local/bin:/usr/bin:/bin \
+# The emulator serves the dashboard by default. The feature switch remains
+# available for recovery runs without changing provider/admin APIs.
+ENV PATH=/usr/local/bin:/usr/bin:/bin \
     PORT=1704 \
     SQLITE_PATH=/app/data/nimbus.db \
     PERSIST_STATE=1 \

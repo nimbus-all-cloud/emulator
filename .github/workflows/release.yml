@@ -81,23 +81,12 @@ jobs:
           make fmt-check vet build test-operator build-operator helm-check manifests-check compose-check docs-check
       - name: Build and verify container images
         env:
-          NIMBUS_ORG_TOKEN: ${{ secrets.NIMBUS_ORG_TOKEN }}
           RELEASE_VERSION: ${{ steps.resolve.outputs.version }}
         run: |
           make docker-build-operator
-          if [ -n "${NIMBUS_ORG_TOKEN:-}" ] || curl -fsS https://github.com/nimbus-all-cloud/cli >/dev/null 2>&1; then
-            export GIT_TOKEN="${NIMBUS_ORG_TOKEN:-}"
-            extra_args=""
-            if [ -n "${GIT_TOKEN}" ]; then
-              extra_args="--secret id=git_token,env=GIT_TOKEN"
-            fi
-            docker build ${extra_args} --build-arg NIMBUS_CLI_VERSION="v${RELEASE_VERSION}" --target test -t nimbus/emulator:${RELEASE_VERSION}-tests .
-            docker build ${extra_args} --build-arg NIMBUS_CLI_VERSION="v${RELEASE_VERSION}" -t nimbus/emulator:${RELEASE_VERSION}-candidate .
-            bash scripts/nx/verify-emulator.sh "nimbus/emulator:${RELEASE_VERSION}-candidate"
-          else
-            echo "::error::Cannot fetch CLI source for emulator image build. Make nimbus-all-cloud/cli public or set NIMBUS_ORG_TOKEN." >&2
-            exit 1
-          fi
+          docker build --target test -t nimbus/emulator:${RELEASE_VERSION}-tests .
+          docker build -t nimbus/emulator:${RELEASE_VERSION}-candidate .
+          bash scripts/nx/verify-emulator.sh "nimbus/emulator:${RELEASE_VERSION}-candidate"
 
   publish:
     name: Publish signed release
@@ -146,10 +135,6 @@ jobs:
           labels: ${{ steps.emulator_meta.outputs.labels }}
           provenance: mode=max
           sbom: true
-          secrets: |
-            "git_token=${{ secrets.NIMBUS_ORG_TOKEN }}"
-          build-args: |
-            NIMBUS_CLI_VERSION=v${{ needs.validate.outputs.version }}
       - name: Publish operator image
         id: operator
         uses: docker/build-push-action@v7

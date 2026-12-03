@@ -10,6 +10,6 @@ variable "aws_region" {
 }
 
 variable "nimbus_aws_endpoint" {
-  description = "Nimbus AWS endpoint injected by `nimbus test`."
+  description = "Nimbus AWS endpoint exported by the test environment."
   type        = string
 }

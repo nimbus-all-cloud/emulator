@@ -1,8 +1,8 @@
 // Package app is the programmatic Nimbus server: it composes the store,
 // provider services, gateway router, admin API, terraform/cost engines, and
 // web UI into a single http.Handler plus lifecycle helpers. cmd/server is a
-// thin wrapper around it; the terratest helper and cmd/nimbus CLI use it to
-// run ephemeral in-process instances.
+// thin wrapper around it; the Terratest helper also uses it to run ephemeral
+// in-process instances.
 package app
 
 import (

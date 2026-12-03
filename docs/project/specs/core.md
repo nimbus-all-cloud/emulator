@@ -442,14 +442,13 @@ operation is retryable.
 - `internal/inventorycollect` normalizes bounded output from official AWS,
   Azure, and GCP inventory commands into identity-only
   `nimbus-inventory-v1`; collection caps stdout at 50 MiB, stderr at 64 KiB,
-  and the result at 10,000 unique validated identities. `nimbus drift replay`
-  imports a reviewed sanitized cassette, validates its control endpoint,
-  refuses redirects, replays only against Nimbus in isolation, emits
-  digest-bound JSON/JUnit evidence, and fails on mismatches/skips/errors.
+  and the result at 10,000 unique validated identities. `cmd/drift` imports a
+  reviewed sanitized cassette, validates its control endpoint, refuses
+  redirects, replays only against Nimbus in isolation, emits digest-bound
+  JSON/JUnit evidence, and fails on mismatches/skips/errors.
 - `tests/fuzz` replays a maintained cross-provider HTTP protocol seed corpus
-  and supports Go mutation fuzzing. `tests/releasehardening` is an opt-in
-  combined 32-process isolation/SIGKILL/reaper gate. Scheduled workflows run
-  both and replay only human-reviewed real-cloud drift cassettes.
+  and supports Go mutation fuzzing. Scheduled workflows run the fuzz corpus
+  and replay only human-reviewed real-cloud drift cassettes.
 - `internal/producttelemetry` is off by default and separate from
   Prometheus/OTLP. Explicit opt-in requires a validated destination and sends
   fixed-category aggregate counts, version/runtime, timestamps/uptime, and an
@@ -542,7 +541,7 @@ defined in `docs/public-documentation-policy.md` and enforced by site tests.
 ---
 
 ## 11. Packaging
-- **Dockerfile**: `/apps/emulator/Dockerfile` is multi-stage — dashboard build, release-pinned Go server/CLI build and tests, current test-toolchain/OpenTofu inputs, checksum-pinned Terraform and Terragrunt, then an unprivileged Alpine runtime. With no arguments the entrypoint supervises `nimbus-server` and the bundled SDK proxy, uses a fresh unprinted provider-only credential, enables authentication, serves the embedded dashboard, and makes bundled OpenTofu and HashiCorp Terraform 1.16.3 available to the plan-only module marketplace (Terraform is the default engine); an operator-verified Terraform executable can override the bundled one. With arguments it dispatches to the bundled CLI; `test` and `terragrunt` create writable non-root caches and run mounted source against a private ephemeral emulator. Go, unmodified MPL-2.0 OpenTofu (`tofu` plus a `terraform` compatibility alias), BUSL-1.1 Terraform, and Terragrunt are runtime tools with pins/checksums/notices shipped in the image. The sibling `/apps/site` is outside the Docker build context.
+- **Dockerfile**: `/apps/emulator/Dockerfile` is multi-stage — dashboard build, release-pinned Go server build and tests, OpenTofu inputs, checksum-pinned Terraform and Terragrunt, then an unprivileged Alpine runtime. The entrypoint supervises `nimbus-server` and the standalone emulator SDK proxy, enables authentication by default, serves the embedded dashboard, and makes bundled OpenTofu and HashiCorp Terraform 1.16.3 available to the plan-only module marketplace (Terraform is the default engine); an operator-verified Terraform executable can override the bundled one. CLI commands and Terratest orchestration are external to this server-only image. Unmodified MPL-2.0 OpenTofu, BUSL-1.1 Terraform, and Terragrunt are runtime tools with pins/checksums/notices shipped in the image. The sibling `/apps/site` is outside the Docker build context.
 - **compose.yaml**: `emulator` service + optional `postgres` profile (`--profile postgres`), persistent state volume, explicitly enabled authenticated local dashboard on port `1704`, and host-loopback-only automatic SDK port `1705`.
 - **README.md**: badges (MIT, Go version, Docker), ASCII architecture diagram, quick start, feature list, screenshots placeholder section, contributing.
 - **LICENSE**: MIT.
@@ -560,7 +559,7 @@ defined in `docs/public-documentation-policy.md` and enforced by site tests.
 7. State survives process restart with SQLite file (PERSIST_STATE=1 default).
 8. Independently built public landing + docs are responsive, contain no dashboard/API dependency, and support direct `/docs/*` loads.
 9. With Docker available, EKS/AKS/GKE publish non-simulated endpoints only after their privileged K3s children pass `/readyz`; failed children are removed and return usable simulated resources.
-10. `docker run --rm -v <module>:/workspace <image> test --module /workspace -- go test ./...` runs a Terratest module without a host Go/Terraform/Nimbus installation, uses an isolated auth-transparent test instance, propagates the child status, and can write JUnit plus full evidence to the mount. The release gate verifies this against the final runtime stage.
+10. An external Go/Terraform Terratest suite runs against the final emulator runtime container through its published provider endpoint. The release gate creates, reads, and destroys an S3 module resource and propagates the test status; CLI orchestration is not part of the image.
 11. The authenticated Module Marketplace catalog lists only allowlisted
     official AWS, Azure, and GCP publishers. A user can separately paste only a
     public Registry AWS/Azure/GCP module URL; `latest` becomes exact and an

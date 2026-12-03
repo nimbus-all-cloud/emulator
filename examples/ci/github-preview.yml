@@ -1,7 +1,8 @@
 # Nimbus shared pull-request preview
 #
-# Copy to .github/workflows/nimbus-preview.yml and replace the Nimbus clone
-# URL. Configure repository secrets NIMBUS_ENDPOINT and NIMBUS_ADMIN_TOKEN.
+# Copy to .github/workflows/nimbus-preview.yml. Configure repository secrets
+# NIMBUS_ENDPOINT and NIMBUS_ADMIN_TOKEN, plus access to the separate Nimbus CLI
+# repository when it is private.
 # The admin token is exposed only to create/destroy steps; untrusted test code
 # receives a short-lived developer token bound to its own preview workspace.
 name: nimbus-preview
@@ -34,7 +35,7 @@ jobs:
 
       - name: Build Nimbus CLI
         run: |
-          git clone --depth 1 https://github.com/your-org/nimbus.git /tmp/nimbus
+          git clone --depth 1 https://github.com/nimbus-all-cloud/cli.git /tmp/nimbus
           (cd /tmp/nimbus && go build -o "$GITHUB_WORKSPACE/bin/nimbus" ./cmd/nimbus)
 
       - name: Create isolated preview
@@ -138,7 +139,7 @@ jobs:
           go-version: '1.22'
       - name: Build Nimbus CLI
         run: |
-          git clone --depth 1 https://github.com/your-org/nimbus.git /tmp/nimbus
+          git clone --depth 1 https://github.com/nimbus-all-cloud/cli.git /tmp/nimbus
           (cd /tmp/nimbus && go build -o /tmp/nimbus-cli ./cmd/nimbus)
       - name: Destroy preview workspace
         env:

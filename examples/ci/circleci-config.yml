@@ -1,35 +1,32 @@
 # Nimbus CI template — CircleCI
-#
-# Runs your infrastructure test suite using the pre-packaged Nimbus emulator.
 version: 2.1
-
-executors:
-  nimbus-runner:
-    docker:
-      - image: ghcr.io/nimbus-emulator/emulator:1.2.0
-        entrypoint: ["/bin/sh"]
-    environment:
-      GOPATH: /tmp/go
-      GOCACHE: /tmp/go-build
-      TF_PLUGIN_CACHE_DIR: /tmp/tofu-plugins
 
 jobs:
   test:
-    executor: nimbus-runner
+    docker:
+      - image: golang:1.27-alpine
+      - image: ghcr.io/nimbus-emulator/emulator:1.2.0
+        environment:
+          NIMBUS_AUTH: "0"
+          NIMBUS_PROXY_ENABLED: "0"
+    environment:
+      AWS_ENDPOINT_URL: http://localhost:1704/aws
+      AWS_REGION: us-east-1
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_EC2_METADATA_DISABLED: "true"
+      TF_IN_AUTOMATION: "1"
     steps:
       - checkout
       - run:
-          name: Execute test suite against ephemeral Nimbus
+          name: Install test tools and wait for Nimbus
           command: |
-            nimbus test --module . \
-              --junit ./junit.xml \
-              --evidence ./nimbus-evidence.tar.gz \
-              -- go test ./... -v
-      - store_test_results:
-          path: ./junit.xml
-      - store_artifacts:
-          path: ./nimbus-evidence.tar.gz
-          destination: nimbus-evidence
+            apk add --no-cache curl terraform
+            curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:1704/api/v1/health
+      - run:
+          name: Run Terratest against Nimbus
+          command: go test -count=1 -v ./...
 
 workflows:
   version: 2

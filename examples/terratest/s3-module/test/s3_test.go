@@ -15,7 +15,7 @@ import (
 func TestS3ModuleAgainstNimbus(t *testing.T) {
 	endpoint := strings.TrimRight(os.Getenv("AWS_ENDPOINT_URL"), "/")
 	if endpoint == "" {
-		t.Fatal("AWS_ENDPOINT_URL is empty; run this suite through `nimbus test`")
+		t.Fatal("AWS_ENDPOINT_URL is empty; set it to the Nimbus AWS endpoint")
 	}
 
 	bucket := fmt.Sprintf("nimbus-terratest-%d", time.Now().UnixNano())

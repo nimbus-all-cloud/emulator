@@ -40,8 +40,8 @@ it to `0` for an emergency recovery/headless run.
 Accepted values are `1/true/yes/on` and `0/false/no/off` (case-insensitive).
 An invalid explicit value stops startup rather than selecting an accidental
 mode. The switch only controls presentation routes: provider APIs, admin APIs,
-authentication, authorization, migrations, the SDK proxy, and `nimbus test`
-continue unchanged. It is therefore not a security or license boundary.
+authentication, authorization, migrations, and the SDK proxy continue
+unchanged. It is therefore not a security or license boundary.
 
 If `NIMBUS_SITE_URL` is unset, documentation redirects fall back to the
 project's canonical GitHub documentation directory. Set it to the public site
