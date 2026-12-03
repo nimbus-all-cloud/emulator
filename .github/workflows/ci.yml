@@ -58,6 +58,9 @@ jobs:
       - uses: azure/setup-helm@v5
         with:
           version: v3.17.3
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.12.6
       - name: Validate release surfaces, scripts, Compose, Helm, and K8s YAML
         run: |
           make version-check layout-check manifests-check helm-check compose-check docs-check
