@@ -3,7 +3,8 @@
 .PHONY: help setup setup-dashboard test-dashboard build-dashboard dev-dashboard \
 	test test-race vet fmt-check build dev \
 	test-operator build-operator compose-check helm-check manifests-check \
-	layout-check docs-check version-check docker-build docker-build-operator docker-verify nx-verify verify
+	layout-check docs-check version-check docker-build docker-build-operator docker-verify nx-verify verify \
+	release release-hardening release-harderning
 
 help:
 	@echo "Nimbus Emulator targets:"
@@ -27,6 +28,8 @@ help:
 	@echo "  docker-verify         Run container smoke checks"
 	@echo "  nx-verify             Run verification via Nx workspace"
 	@echo "  verify                Run full emulator verification suite"
+	@echo "  release               Verify and publish multi-arch images to GHCR via Nx"
+	@echo "  release-hardening     Run race-detector and container hardening checks"
 
 setup:
 	npm ci --no-audit --no-fund
@@ -105,3 +108,10 @@ nx-verify:
 	npx nx run emulator:verify
 
 verify: fmt-check vet build test test-operator build-operator test-dashboard build-dashboard version-check layout-check manifests-check helm-check compose-check docs-check
+
+release: nx-verify
+	npx nx run emulator:publish
+
+release-hardening: test-race docker-build docker-verify
+
+release-harderning: release-hardening

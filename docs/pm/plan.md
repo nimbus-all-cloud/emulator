@@ -1,60 +1,57 @@
-# Continuation plan: topology readability and emulator comparison
+# Continuation plan: Makefile release entry points
 
 **Date:** 2026-12-03
+**Scope:** Add the requested Make entry points by composing existing repository/Nx checks and publication behavior. This supersedes the earlier incorrect assumption that `make release` is local-only.
 
-**Scope:** Only the dashboard architecture diagram's arrows/resource references, plus an emulator overview and sourced product comparison.
+## Findings and required behavior
 
-**Baseline:** `docs/STATUS.md` records 77 registered services across AWS, Azure, and GCP and a passing 61-test dashboard baseline. These are historical claims to recheck, not evidence for this continuation.
+- Legacy `/Users/rodrigocarvalho/projects/personal/mvps/nimbus/Makefile` ran build followed by the Nx release target; current `project.json` instead exposes `emulator:verify` and `emulator:publish`.
+- `emulator:publish` executes `scripts/nx/publish-emulator.sh`, which pushes multi-arch emulator and default operator images to GHCR with provenance/SBOM and optional cosign signing. Its own `version:check` dependency remains intact.
+- **`make release` must run `npx nx run emulator:verify` and then, only after success, `npx nx run emulator:publish`.** These are sequential recipe lines, not independent/parallel dependencies. Help must explicitly say it verifies and publishes release images to GHCR.
+- `make release-hardening` remains the canonical hardening entry point composing existing `test-race`, `docker-build`, and `docker-verify`; `make release-harderning` is a thin alias for the user's requested spelling.
+- Historical 32-way forced-kill hardening was removed with the CLI split and is not restored or recreated.
 
-## Ownership and deliverables
+## Ownership and allowed changes
 
-- **Orchestrator:** research and write `docs/emulator-overview-and-comparison.md`; verify that every comparison claim has a source; integrate final results.
-- **Frontend:** update only `dashboard/src/pages/dashboard/Topology.jsx`, `dashboard/src/topology.js`, and focused tests under `dashboard/test/` as needed. Preserve existing graph data, interactions, and page structure unless a readability fix requires a localized change.
-- **Explicit exclusion:** the separately finalized CLI-split commit is untouched. Do not modify, rebase, or commit its files. No other product features or redesigns.
+- **Build/release implementer:** modify only `Makefile`, including `.PHONY`, target recipes/dependencies, and concise help text.
+- **Orchestrator:** review scope and verification evidence. No commits and no publishing.
+- **Preserve:** the user's modified `tests/conformance/report.json`, the CLI split, and all unrelated worktree changes. Do not format, regenerate, stage, reset, or clean them.
 
 ## MoSCoW
 
 ### Must
 
-1. **Clear, non-overlapping edges (frontend).** Replace shared midpoint/identical-curve routing with deterministic separated paths and label placement for parallel, opposing, vertical, cyclic, and dense representative graphs. Clip paths to endpoint cards, keep arrow direction unambiguous, and prevent coincident edges, labels crossing unrelated resource cards, and label-on-label/container-title collisions in covered fixtures. Where arbitrary graph crossings are unavoidable, separate the paths rather than promising a globally planar layout.
-2. **Readable resource references (frontend).** Make relationship labels and endpoint identities legible at normal zoom in light/dark modes. Preserve human-readable relationship text and expose complete source/target resource IDs in the connection inspector with wrapping or an equivalent accessible treatment; do not rely on color, truncation, or hover alone.
-3. **Dashboard verification (frontend).** Add focused geometry/routing and reference-rendering regressions to the existing Node tests, then run `npm test` and `npm run build` in `dashboard/`. Exercise the affected Topology view with a representative dense graph and confirm selection, dragging, zoom/pan, auto-layout, and incoming/outgoing inspection still work.
-4. **Overview and sourced comparison (orchestrator).** Document Nimbus's purpose, local startup, ports/auth model, multi-cloud scope, dashboard/proxy/IaC workflows, persistence, and relevant operational limitations using repository documentation and current primary sources. Compare Nimbus with LocalStack, MiniStack, MiniBlue, and Floci GCP on supported clouds/services, API fidelity, UI/observability, Terraform/SDK workflows, persistence, deployment, licensing/pricing, and project activity. Use a claim-by-claim source list with publisher, title, URL, and access date; clearly mark unknowns rather than inferring parity.
+1. Add `release` with sequential Nx verify-then-publish recipes exactly as above; a verification failure must prevent publication through normal Make failure propagation.
+2. Add `release-hardening` using only existing hardening checks and `release-harderning` as its no-recipe alias.
+3. Declare all three targets phony. Help advertises `release` as GHCR publishing and uses canonical `release-hardening` terminology.
+4. Verify target resolution and command order with `make -n release`, `make -n release-hardening`, and `make -n release-harderning`. Inspect `project.json`/publish script wiring without invoking `emulator:publish` or the script.
+5. Run only non-publishing scoped real checks: `make version-check` and `make test-race`. Dry-run Docker wiring; do not execute release, publish, image pushes, registry login, signing, tagging, or deployment.
+6. Audit `git status --short` and `git diff -- Makefile`; confirm the conformance report was not rewritten and only `Makefile` plus these PM documents are task artifacts.
 
 ### Should
 
-- Keep routing stable across refreshes and compatible with manual node positions; avoid movement or flicker when selection changes.
-- Add a compact dense-topology visual fixture or browser check if the existing E2E setup can support it without unrelated infrastructure work.
-- Distinguish vendor-supported capabilities from community/project claims and note source/version dates in the comparison.
+- Warn through help wording, not a new prompt/guard, that `release` has external publication side effects.
+- Keep existing Nx target dependencies and environment-based registry/image/signing behavior unchanged.
 
 ### Could
 
-- Reuse the existing graph guide to explain separated relationship lanes only if the implemented behavior needs explanation.
-- Link the comparison from an existing documentation index when that index already has a natural location.
+- Keep the misspelled hardening alias undocumented in help while ensuring it resolves.
 
 ### Won't (this run)
 
-- Change cloud emulation behavior, topology inference semantics, resource data, APIs, dashboard navigation/theming, or unrelated pages.
-- Introduce a graph/layout dependency, perform a general Topology redesign, or alter the CLI split.
-- Treat service counts, checkmarks, or marketing statements as verified compatibility evidence without qualification.
+- Execute publishing or change publication scripts, Nx configuration, workflows, versioning, credentials, or release policy.
+- Restore deleted CLI hardening assets, add scripts/tests, add `release-check`, or touch other product files.
+- Commit or alter `tests/conformance/report.json`.
 
-## Implementation sequence
+## Verification sequence and risks
 
-1. Frontend adds failing focused cases for shared endpoints, opposite directions, vertical/back edges, labels near cards, and full resource addresses; capture the existing test baseline before editing.
-2. Frontend introduces small pure routing/label-layout helpers in `src/topology.js`, consumes them in `Topology.jsx`, and preserves current selection and interaction behavior.
-3. Frontend runs focused tests, the complete dashboard suite, production build, and a real dense-graph browser check; record commands and limitations in the handoff.
-4. Orchestrator independently researches official documentation/repositories/pricing for all five products and produces the overview/comparison with inline citations and a dated source appendix.
-5. Orchestrator checks every row against the traceability matrix and reviews the diff to ensure only scoped dashboard and documentation files changed. No commit is created by this planning task.
-
-## Risks and mitigations
-
-- **Collision-free routing is not guaranteed for arbitrary graphs.** Define representative fixtures, separate coincident paths/labels, and report residual crossings honestly.
-- **Canonical/manual layouts can invalidate routes after dragging.** Derive routes from effective positions and test auto-layout plus manually moved nodes.
-- **Dense SVG labels can remain unreadable when zoomed out.** Keep inspector references complete and accessible; verify normal zoom and both themes instead of adding more on-canvas text.
-- **Existing source-level UI tests are brittle.** Prefer pure geometry assertions and focused behavior checks over broad JSX snapshot/source matching.
-- **MiniStack/MiniBlue names may be ambiguous and competitor facts change.** Resolve exact official project/vendor identities before comparing; use primary, dated sources and mark unavailable evidence as unknown.
-- **Concurrent CLI finalization creates diff conflicts.** Restrict frontend edits to the named Topology files/tests and never stage or modify CLI work.
+1. Implement the three targets and help/PHONY updates.
+2. Dry-run all three; confirm `release` lists `emulator:verify` before `emulator:publish` and no alias behavior diverges. Inspect dry-run output for recursive-make execution before relying on it.
+3. Run `make version-check` and `make test-race`; report pre-existing failures without expanding scope.
+4. Audit the scoped diff/status and preserve the conformance report.
+5. **Risk:** dry-run text is not publication evidence. Final handoff must explicitly state that GHCR publication was not executed or verified remotely.
+6. **Risk:** Nx verification may be cached. Do not add bypass flags or change cache policy in this task; report the exact command behavior.
 
 ## Exit criteria
 
-All Must items are delivered, traceability rows point to concrete artifacts and verification, dashboard tests/build and the dense-graph scenario pass, and the comparison contains no unsupported claims. Any blocked browser check or unverifiable competitor fact is disclosed in the final handoff rather than silently omitted.
+Both literal requested commands and canonical hardening resolve; `release` is Nx verify-then-publish with accurate GHCR help; no new release behavior is introduced; dry-runs/scoped checks are recorded; no publish or commit occurred; user changes remain intact.
