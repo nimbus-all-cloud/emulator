@@ -24,7 +24,6 @@ on:
         required: true
         default: ghcr.io/nimbus-all-cloud/operator
         type: string
-
 permissions:
   contents: write
   packages: write

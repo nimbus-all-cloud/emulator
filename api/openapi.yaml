@@ -1,7 +1,7 @@
 openapi: "3.0.3"
 info:
   title: "Nimbus — Unified Cloud Emulator API"
-  version: "1.2.0"
+  version: "1.2.1"
   description: "Admin REST API plus representative AWS, Azure and GCP emulation endpoints. Authentication is optional; when enabled, scoped operations require an explicit workspace and provider calls require a workspace-bound Nimbus token."
   license:
     name: "MIT"
