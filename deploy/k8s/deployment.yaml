@@ -26,7 +26,7 @@ spec:
         fsGroup: 10001
       containers:
         - name: nimbus
-          image: ghcr.io/nimbus-all-cloud/emulator:1.2.0
+          image: ghcr.io/nimbus-all-cloud/emulator:1.2.1
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

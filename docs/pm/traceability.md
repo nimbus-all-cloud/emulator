@@ -1,14 +1,14 @@
-# Traceability: GHA OpenTofu availability for Terratest
+# Traceability: canonical Make hardening target
 
-Status values: **Planned** until implementation and static verification are complete. This matrix replaces the previous Makefile release plan.
+Status values: **Planned** until implementation and dry-run evidence are complete. This matrix replaces the previous GHA OpenTofu plan.
 
 | ID | Requirement / acceptance criterion | Owner | Planned artifact | Verification | Status |
 |---|---|---|---|---|---|
-| TOFU-1 | CI packaging has `tofu` on the host before `verify-emulator.sh` invokes the Terratest example | CI implementer | `.github/workflows/ci.yml`: `opentofu/setup-opentofu@v1`, `tofu_version: 1.12.6`, before container verification | Setup order inspected; `actionlint -shellcheck=` passed; hosted execution remains pending | Done |
-| TOFU-2 | Release validate has the identical host toolchain before container verification | CI implementer | `.github/workflows/release.yml`: same action/version before container verification | Action/version/order match CI; `actionlint -shellcheck=` passed | Done |
-| TOFU-3 | Minimal fix reuses existing version and verification behavior | CI implementer | Only the two workflows; no optional script guard | Diff confirms only setup steps; version matches Dockerfile 1.12.6; scripts/product unchanged | Done |
-| TOFU-4 | Unrelated user work is preserved; no commit or external execution | Orchestrator | PM evidence and final handoff | Only workflow and PM documentation changes; no hosted run, publishing, staging, reset, cleanup, or commit | Done |
+| HARD-1 | Canonical `release-hardening` owns the existing checks | Build/release implementer | `Makefile`: `release-hardening: test-race docker-build docker-verify`; phony declaration retained | Dry-run expanded each existing check once; no publishing | Done |
+| HARD-2 | Requested misspelling is only an alias | Build/release implementer | `Makefile`: `release-harderning: release-hardening`, with no recipe/direct check dependencies | Alias and canonical dry-run outputs matched exactly | Done |
+| HARD-3 | Correct Nx release behavior and user formatting are preserved | Build/release implementer | Only hardening dependency/alias lines and necessary canonical help text change | Dry-run confirmed `npx nx run emulator:verify` then `npx nx run emulator:publish`; user help formatting retained; version check passed | Done |
+| HARD-4 | Registry/user state remains untouched; no commit | Orchestrator | PM evidence and final handoff | No visibility change, publish/login/push/sign/tag/deploy, staging/reset/cleanup, or commit; unrelated Makefile help/workflow edits preserved | Done |
 
-## Verification boundary
+## Context boundary
 
-The static fix establishes setup ordering and toolchain consistency. Actual `tofu` resolution and Terratest success require a subsequent hosted packaging or release workflow run and must not be represented as already verified.
+GHCR `emulator`, `operator`, and `site` packages are private; emulator/operator `1.2.0` and `latest` tags already exist. Historical CLI build failures are outside this correction. Actual publication and GHCR visibility are intentionally neither executed nor changed.

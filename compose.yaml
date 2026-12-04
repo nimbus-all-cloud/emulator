@@ -3,7 +3,7 @@ name: nimbus
 services:
   emulator:
     build: .
-    image: "${NIMBUS_IMAGE:-ghcr.io/nimbus-all-cloud/emulator:1.2.0}"
+    image: "${NIMBUS_IMAGE:-ghcr.io/nimbus-all-cloud/emulator:1.2.1}"
     # Multi-arch: the Dockerfile builds identically for linux/amd64 and
     # linux/arm64 (all base images are multi-arch; CGO is disabled).
     # Compose builds for the host architecture by default; to force one, add:

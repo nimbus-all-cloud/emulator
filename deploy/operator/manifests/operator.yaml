@@ -55,7 +55,7 @@ spec:
         runAsUser: 10001
       containers:
         - name: operator
-          image: ghcr.io/nimbus-all-cloud/operator:1.2.0
+          image: ghcr.io/nimbus-all-cloud/operator:1.2.1
           env:
             - name: POD_NAMESPACE
               valueFrom:
@@ -67,7 +67,7 @@ spec:
               valueFrom:
                 secretKeyRef: {name: nimbus-operator-credentials, key: token}
             - name: NIMBUS_OPERATOR_DEFAULT_IMAGE
-              value: ghcr.io/nimbus-all-cloud/emulator:1.2.0
+              value: ghcr.io/nimbus-all-cloud/emulator:1.2.1
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

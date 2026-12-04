@@ -4,4 +4,4 @@
 package version
 
 // Current is the Nimbus semantic version without a leading "v".
-var Current = "1.2.0"
+var Current = "1.2.1"

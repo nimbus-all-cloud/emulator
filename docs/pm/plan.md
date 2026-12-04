@@ -1,51 +1,53 @@
-# Continuation plan: install OpenTofu for GHA Terratest verification
+# Continuation plan: restore canonical Make hardening target
 
 **Date:** 2026-12-03
-**Scope:** Fix the GitHub Actions failure `exec: "tofu": executable file not found in $PATH` by supplying the already-pinned OpenTofu toolchain to the two workflows that invoke host-side Terratest verification.
+**Scope:** Correct only the release-hardening target/alias wiring in the user-edited `Makefile`; preserve the working Nx release recipe and unrelated formatting.
 
-## Findings
+## Review findings
 
-- `scripts/nx/verify-emulator.sh` calls `scripts/verify-terratest-example.sh` on the runner host, so `tofu` must exist in the job's host `PATH`; installing it only inside the emulator image is insufficient.
-- `.github/workflows/ci.yml` packaging and `.github/workflows/release.yml` validate both build an image and invoke `scripts/nx/verify-emulator.sh`, but neither currently installs OpenTofu.
-- The Dockerfile pins OpenTofu **1.12.6**. Use that same version in CI rather than introducing a second toolchain policy.
+- GHCR already contains private `emulator` and `operator` packages with `1.2.0` and `latest` tags updated 2026-11-30; `site` is also private. “No images” therefore reflects visibility/access, not missing packages. Do not change visibility in this task.
+- Old release failures on 2026-12-02 were CLI build errors removed by the split; they are not a reason to alter the current release recipe.
+- Current `release: nx-verify` followed by `npx nx run emulator:publish` is correct and must remain unchanged.
+- Current `release-harderning` redundantly depends on `test-race docker-build docker-verify release-hardening`, while canonical `release-hardening` has no recipe. Help advertises only the misspelling.
 
 ## Ownership and allowed changes
 
-- **CI implementer:** modify only `.github/workflows/ci.yml` and `.github/workflows/release.yml`.
-- **Orchestrator:** review placement, version consistency, scope, and verification evidence.
-- **Preserve:** `tests/conformance/report.json`, existing Makefile changes, the CLI split, and every unrelated worktree change. No commits.
+- **Build/release implementer:** edit only the hardening dependency/alias declarations and necessary hardening help line in `Makefile`.
+- **Orchestrator:** review the scoped diff and dry-run evidence; no commits, publication, registry changes, or remote mutations.
+- **Preserve:** the `release` recipe, all other user help formatting, `tests/conformance/report.json`, CLI-split work, and unrelated changes.
 
 ## MoSCoW
 
 ### Must
 
-1. In `.github/workflows/ci.yml`, add a step using `opentofu/setup-opentofu@v1` with `tofu_version: 1.12.6` in the **packaging** job before **Build and verify emulator container image**. This ensures the setup action updates the host environment before `verify-emulator.sh` launches the Terratest example.
-2. In `.github/workflows/release.yml`, add the identical setup step in **validate** before **Build and verify container images**.
-3. Reuse the official setup action and existing scripts; do not add download logic, change the scripts, alter image contents, or introduce a different OpenTofu version.
-4. Verify statically that both setup steps occur before their respective container-verification steps and use identical action/version inputs. Run YAML parsing or `actionlint` only if already available; otherwise inspect the scoped diff without installing new tools.
-5. Audit status/diff so only the two workflows and these PM documents are task artifacts. Confirm unrelated modified files, especially `tests/conformance/report.json`, were not rewritten.
+1. Restore canonical `release-hardening: test-race docker-build docker-verify`.
+2. Reduce `release-harderning` to a thin alias: `release-harderning: release-hardening`, with no recipe or direct check dependencies.
+3. Keep `.PHONY` declarations for both names. Change help only as necessary to advertise canonical `release-hardening`; optionally leave the misspelled alias undocumented.
+4. Leave `release: nx-verify` and its subsequent `npx nx run emulator:publish` recipe byte-for-byte unchanged.
+5. Verify with `make -n release-hardening` and `make -n release-harderning`: both must expand the same three existing checks exactly once, with no undefined/no-recipe target behavior. Do not run `make release` or any publish command, including under a recursive dry-run path.
+6. Review `git diff -- Makefile` and `git status --short`; confirm no GHCR visibility operation, product edits outside `Makefile`, staging, reset, cleanup, or commit occurred.
 
 ### Should
 
-- Keep step names consistent, for example **Install OpenTofu**, and placement adjacent to the existing container build/verification step for straightforward review.
+- Keep the fix to two dependency lines plus one help-text correction; do not refactor release or hardening policy.
 
 ### Could
 
-- Add `command -v tofu` to `scripts/verify-terratest-example.sh` only if a clearer early failure is separately justified. Prefer omitting it for this minimal fix: setup-opentofu already owns installation/PATH, and the existing failure already identifies the missing executable.
+- Run `make test-race` as a non-publishing scoped real check only during implementation verification if useful; it is not required for this dependency-only correction.
 
 ### Won't (this run)
 
-- Modify `verify-emulator.sh`, `verify-terratest-example.sh`, Dockerfile, Go code, Terratest fixtures, product files, or release behavior.
-- Execute tests, container builds, workflow publishing, or actual GHA runs.
-- Add tool version matrices, caches, dependencies, commits, or broad workflow refactoring.
+- Change GHCR package visibility, tags, workflows, Nx configuration, publish scripts, release behavior, or product code.
+- Execute publishing, registry login, image push/sign/tag/deploy, or claim the old CLI failures were rerun.
+- Restore the removed CLI forced-kill test or modify unrelated files.
 
-## Verification and risks
+## Risks and verification boundary
 
-- **Required evidence:** scoped workflow diff shows both jobs install OpenTofu 1.12.6 before host-invoked container verification; YAML remains structurally valid; no script change is needed.
-- **Runtime validation boundary:** this planning task does not run GHA or Terratest. The implementer should report that actual hosted-runner resolution remains verified by the next packaging/release workflow execution, not claim a local fix was runtime-tested.
-- **Action supply-chain/version drift:** retain the requested `opentofu/setup-opentofu@v1` convention; do not silently substitute another action or floating OpenTofu version.
-- **Concurrent changes:** use exact localized edits and scoped diff review; never reset, clean, stage, or broadly format the worktree.
+- **Dry-run duplication:** inspect expanded output to ensure the alias does not repeat checks through multiple dependency paths.
+- **External side effects:** hardening dry-runs may contain Docker commands but must not execute them; publishing is entirely outside verification.
+- **Private packages:** access must be reviewed separately with appropriate registry authorization if the user wants public images; no remote state is changed here.
+- **Concurrent work:** preserve all existing Makefile edits except the explicitly scoped hardening lines/help.
 
 ## Exit criteria
 
-Both affected GHA jobs install the Dockerfile-matching OpenTofu before host-side Terratest verification, no other product/script files change, static validation is recorded, and the final handoff clearly states that workflows/tests were not executed.
+Canonical and misspelled hardening commands resolve identically to the three existing checks, release remains unchanged and publish-capable, help uses canonical terminology, dry-run evidence is recorded, and no remote or unrelated local changes occur.
