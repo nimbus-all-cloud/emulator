@@ -1,7 +1,7 @@
 {
   "suite": "nimbus-conformance",
   "version": "v1",
-  "generated_at": "2026-12-04T00:43:05.81944Z",
+  "generated_at": "2026-12-04T00:59:27.716909Z",
   "docker_available": true,
   "services": [
     {
@@ -254,15 +254,15 @@
       "ops": [
         {
           "op": "create-db-instance",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "describe-db-instances",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "delete-db-instance",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "docker-backed-instance",
@@ -1458,23 +1458,23 @@
       "ops": [
         {
           "op": "create",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "get",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "list",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "list-cluster-credentials",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "delete",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "docker-backed-cluster",
@@ -1636,23 +1636,23 @@
       "ops": [
         {
           "op": "create-cluster",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "get-cluster",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "list-clusters",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "delete-cluster",
-          "status": "passed"
+          "status": "failed"
         },
         {
           "op": "docker-backed-cluster",
-          "status": "passed"
+          "status": "failed"
         }
       ]
     },
