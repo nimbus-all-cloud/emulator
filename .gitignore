@@ -19,3 +19,4 @@ dashboard/node_modules/
 *.out
 *.log
 .DS_Store
+examples/aws
