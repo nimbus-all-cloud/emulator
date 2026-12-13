@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { api } from './api.js'
+import { useAuth } from './auth.jsx'
 
 export const DEFAULT_FEATURES = Object.freeze({
   dashboard: true,
@@ -28,18 +29,25 @@ export function mergeFeatures(payload) {
 }
 
 export function FeaturesProvider({ children, pollIntervalMs = 30000 }) {
+  const { loading: authLoading, enabled: authEnabled, principal } = useAuth()
   const [features, setFeatures] = useState(DEFAULT_FEATURES)
+  const canPoll = !authLoading && (!authEnabled || Boolean(principal))
 
   const refresh = useCallback(async () => {
+    if (!canPoll) return
     try {
       const data = await api('/api/v1/features')
       setFeatures(mergeFeatures(data))
     } catch {
       // Retain last-known-good feature flags on transient errors.
     }
-  }, [])
+  }, [canPoll])
 
   useEffect(() => {
+    if (!canPoll) {
+      setFeatures(DEFAULT_FEATURES)
+      return undefined
+    }
     refresh()
     if (!pollIntervalMs || pollIntervalMs <= 0) return undefined
     const timer = window.setInterval(refresh, pollIntervalMs)
@@ -49,7 +57,7 @@ export function FeaturesProvider({ children, pollIntervalMs = 30000 }) {
       window.clearInterval(timer)
       window.removeEventListener('focus', onFocus)
     }
-  }, [refresh, pollIntervalMs])
+  }, [canPoll, refresh, pollIntervalMs])
 
   return (
     <FeaturesContext.Provider value={features}>

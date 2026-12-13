@@ -26,6 +26,8 @@ test('dashboard exposes all 8 Flagsmith module feature keys with safe defaults',
     assert.match(source, new RegExp(`${key}:\\s*true`))
   }
   assert.match(source, /api\('\/api\/v1\/features'\)/)
+  assert.match(source, /useAuth/)
+  assert.match(source, /canPoll\s*=\s*!authLoading\s*&&\s*\(!authEnabled\s*\|\|\s*Boolean\(principal\)\)/)
 })
 
 test('dashboard components wire every Flagsmith module flag', async () => {
