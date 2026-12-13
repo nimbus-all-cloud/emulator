@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, asArray, prettyJSON, providerLabel, resourceId, PROVIDER_DOT } from '../../api.js'
+import { useFeature } from '../../features.jsx'
 import { usePolling } from '../../hooks.js'
 import Dropdown from '../../components/Dropdown.jsx'
 import {
@@ -110,6 +111,8 @@ function QuickCreate({ provider, onCreated }) {
 export default function Resources() {
   const { t, i18n } = useTranslation()
   const { provider } = useDashboard()
+  const quickCreateEnabled = useFeature('dashboard_service_catalog')
+  const selectionEnabled = useFeature('dashboard_resource_selection')
   const [resources, setResources] = useState([])
   const [error, setError] = useState('')
   const [service, setService] = useState('')
@@ -253,7 +256,7 @@ export default function Resources() {
 
   return (
     <div className="space-y-4">
-      <QuickCreate provider={provider} onCreated={load} />
+      {quickCreateEnabled && <QuickCreate provider={provider} onCreated={load} />}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
@@ -279,17 +282,19 @@ export default function Resources() {
           ]}
           onChange={setService}
         />
-        <button
-          type="button"
-          className="btn-danger whitespace-nowrap"
-          disabled={selectedResources.length === 0}
-          onClick={() =>
-            setDeleteDialog({ mode: 'bulk', resources: selectedResources, allVisible: allVisibleSelected })
-          }
-        >
-          <TrashIcon className="h-4 w-4" />
-          {deleteButtonLabel}
-        </button>
+        {selectionEnabled && (
+          <button
+            type="button"
+            className="btn-danger whitespace-nowrap"
+            disabled={selectedResources.length === 0}
+            onClick={() =>
+              setDeleteDialog({ mode: 'bulk', resources: selectedResources, allVisible: allVisibleSelected })
+            }
+          >
+            <TrashIcon className="h-4 w-4" />
+            {deleteButtonLabel}
+          </button>
+        )}
         <button type="button" className="btn-secondary" onClick={load}>
           <RefreshIcon className="h-4 w-4" />
           {t('common.refresh')}
@@ -317,22 +322,24 @@ export default function Resources() {
         <table className="w-full min-w-[640px]">
           <thead className="border-b border-stone-200 dark:border-stone-800">
             <tr>
-              <th className="th w-12">
-                <input
-                  ref={selectAllRef}
-                  type="checkbox"
-                  className="h-4 w-4 cursor-pointer accent-amber-700 disabled:cursor-not-allowed"
-                  checked={allVisibleSelected}
-                  disabled={visible.length === 0}
-                  aria-label={t('resources.selectAll', { count: visible.length })}
-                  onChange={(e) => {
-                    setSelectedIds((current) =>
-                      toggleVisibleResourceSelection(current, visible, e.target.checked)
-                    )
-                    setNotice('')
-                  }}
-                />
-              </th>
+              {selectionEnabled && (
+                <th className="th w-12">
+                  <input
+                    ref={selectAllRef}
+                    type="checkbox"
+                    className="h-4 w-4 cursor-pointer accent-amber-700 disabled:cursor-not-allowed"
+                    checked={allVisibleSelected}
+                    disabled={visible.length === 0}
+                    aria-label={t('resources.selectAll', { count: visible.length })}
+                    onChange={(e) => {
+                      setSelectedIds((current) =>
+                        toggleVisibleResourceSelection(current, visible, e.target.checked)
+                      )
+                      setNotice('')
+                    }}
+                  />
+                </th>
+              )}
               <th className="th">{t('common.name')}</th>
               <th className="th">{t('common.type')}</th>
               <th className="th">{t('common.service')}</th>
@@ -354,20 +361,22 @@ export default function Resources() {
                   }`}
                   onClick={() => openDetail(r)}
                 >
-                  <td className="td w-12" onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 cursor-pointer accent-amber-700"
-                      checked={selected}
-                      aria-label={t('resources.selectOne', { name: r.name })}
-                      onChange={(e) => {
-                        setSelectedIds((current) =>
-                          toggleResourceSelection(current, id, e.target.checked)
-                        )
-                        setNotice('')
-                      }}
-                    />
-                  </td>
+                  {selectionEnabled && (
+                    <td className="td w-12" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 cursor-pointer accent-amber-700"
+                        checked={selected}
+                        aria-label={t('resources.selectOne', { name: r.name })}
+                        onChange={(e) => {
+                          setSelectedIds((current) =>
+                            toggleResourceSelection(current, id, e.target.checked)
+                          )
+                          setNotice('')
+                        }}
+                      />
+                    </td>
+                  )}
                   <td className="td font-medium text-stone-900 dark:text-stone-100">
                     <span className="mr-2 inline-flex items-center gap-2">
                       <span

@@ -1,10 +1,8 @@
-// Package featuregate provides Nimbus's process-local feature delivery seam.
+// Package featuregate provides Nimbus's feature delivery seam.
 //
-// Gates are evaluated once during application startup. Core correctness,
-// authentication, authorization, migrations, licensing, and destructive
-// operations must never depend on a feature gate. A remote evaluator may
-// implement Gate in the future, but the built-in environment evaluator stays
-// deterministic and has no network dependency.
+// The environment evaluator is an immutable startup snapshot. The optional
+// Flagsmith evaluator caches polled values without request-path network calls. Core correctness, authentication, authorization, migrations,
+// licensing, and destructive operations must never depend on a feature gate.
 package featuregate
 
 import (
@@ -20,9 +18,18 @@ const (
 	// Dashboard controls the embedded operational dashboard. It defaults on in
 	// the all-in-one distribution and remains reversible for recovery/testing.
 	Dashboard Key = "dashboard"
+	// Dashboard module presentation gates (default on, Flagsmith-backed).
+	DashboardTopology          Key = "dashboard_topology"
+	DashboardTerraformImport   Key = "dashboard_terraform_import"
+	DashboardSidebar           Key = "dashboard_sidebar"
+	DashboardServiceIcons      Key = "dashboard_service_icons"
+	DashboardServiceCatalog    Key = "dashboard_service_catalog"
+	DashboardResourceSelection Key = "dashboard_resource_selection"
+	DashboardOverviewLayout    Key = "dashboard_overview_layout"
+	DashboardMarketplace       Key = "dashboard_marketplace"
 )
 
-// Gate answers whether a feature is available for this process.
+// Gate answers whether a feature is currently available for this process.
 type Gate interface {
 	Enabled(Key) bool
 }
@@ -33,7 +40,28 @@ type definition struct {
 }
 
 var definitions = map[Key]definition{
-	Dashboard: {env: "NIMBUS_DASHBOARD_ENABLED", defaultOn: true},
+	Dashboard:                  {env: "NIMBUS_DASHBOARD_ENABLED", defaultOn: true},
+	DashboardTopology:          {env: "NIMBUS_FEATURE_TOPOLOGY", defaultOn: true},
+	DashboardTerraformImport:   {env: "NIMBUS_FEATURE_TERRAFORM_IMPORT", defaultOn: true},
+	DashboardSidebar:           {env: "NIMBUS_FEATURE_SIDEBAR", defaultOn: true},
+	DashboardServiceIcons:      {env: "NIMBUS_FEATURE_SERVICE_ICONS", defaultOn: true},
+	DashboardServiceCatalog:    {env: "NIMBUS_FEATURE_SERVICE_CATALOG", defaultOn: true},
+	DashboardResourceSelection: {env: "NIMBUS_FEATURE_RESOURCE_SELECTION", defaultOn: true},
+	DashboardOverviewLayout:    {env: "NIMBUS_FEATURE_OVERVIEW_LAYOUT", defaultOn: true},
+	DashboardMarketplace:       {env: "NIMBUS_FEATURE_MARKETPLACE", defaultOn: true},
+}
+
+// Snapshot returns the current boolean value of every registered feature key.
+// It never performs network I/O or exposes provider credentials.
+func Snapshot(gate Gate) map[string]bool {
+	if gate == nil {
+		gate = Defaults()
+	}
+	out := make(map[string]bool, len(definitions))
+	for key := range definitions {
+		out[string(key)] = gate.Enabled(key)
+	}
+	return out
 }
 
 // Set is an immutable, process-local gate snapshot.

@@ -1,5 +1,25 @@
 # Nimbus Project Status & Execution Milestone Ledger
 
+## Current run — Flagsmith feature delivery (2026-12-10)
+
+### Implemented
+
+- Backend-polled Flagsmith `dashboard` gate with runtime on/off, environment initial/offline fallback, last-known-good outage behavior, and app-owned lifecycle cleanup.
+- Per-request web UI evaluation; auth, provider/admin APIs, licensing, migrations, health, and SDK proxy remain ungated.
+- Pinned Flagsmith/PostgreSQL Compose overlay, persistent storage, loopback UI, private service networking, environment examples, ADR 0002, and operator guide.
+
+### Remaining
+
+- Live Nimbus off/on/off against an operator Flagsmith environment key: NOT-RUN. Automated same-process toggle and failure tests pass; self-host health/API authentication smoke passes.
+- Unrelated full-suite failure: `pkg/marketplace.TestValidationHistoryIsWorkspaceScopedAndRoundTripsEvidence` returns empty history in both runs.
+
+### Next step
+
+Configure `NIMBUS_FLAGSMITH_SERVER_KEY` and the `dashboard` feature per `docs/feature-delivery.md`, then recreate Nimbus and verify one remote toggle.
+
+---
+
+
 **Skill Reference:** `/orunassa-agent-swarm`  
 **Date:** 2026-11-22  
 **Current Branch:** `NB-e02fce`  

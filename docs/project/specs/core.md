@@ -72,7 +72,12 @@ Dialect rule: all SQL must run on BOTH SQLite and Postgres. Use `?` placeholders
 | `NIMBUS_DEFAULT_REGION` | `us-east-1` | default region |
 | `NIMBUS_LOG_LEVEL` | `INFO` | immutable minimum runtime level: `DEBUG`, `INFO`, `WARN`, or `ERROR`; invalid values stop startup |
 | `NIMBUS_SITE_URL` | project docs on GitHub | public landing/docs origin used for `/docs*` redirects |
-| `NIMBUS_DASHBOARD_ENABLED` | `1` | immutable startup presentation gate; set `0` only for recovery/headless operation; invalid booleans stop startup |
+| `NIMBUS_DASHBOARD_ENABLED` | `1` | initial/offline-fallback presentation gate; Flagsmith (default) can update it at runtime; set `0` for recovery/headless operation; invalid booleans stop startup |
+| `NIMBUS_FLAGSMITH_ENABLED` | `1` | Flagsmith OSS backend-polled feature delivery (default); set `0` for env-only fallback |
+| `NIMBUS_FLAGSMITH_SERVER_KEY` | unset | Flagsmith server/environment SDK key; required for remote evaluation (missing key falls back to env gate) |
+| `NIMBUS_FLAGSMITH_URL` | unset | Flagsmith API base URL |
+| `NIMBUS_FLAGSMITH_POLL_INTERVAL` | `30s` | remote feature refresh interval |
+| `NIMBUS_FLAGSMITH_TIMEOUT` | `5s` | maximum remote feature request duration |
 | `NIMBUS_ENABLE_ALL_SERVICES` | `1` | force-enable every catalog service on startup |
 | `NIMBUS_AUTH` | `1` in official image; unset source default | require dashboard/admin/provider authentication; explicit false is local recovery |
 | `NIMBUS_ADMIN_PASSWORD` | unset | initial `admin` password; bootstraps an empty auth database only |
@@ -517,9 +522,11 @@ implementations are not used. Dashboard shell, login, resource-management,
 topology, and core Settings copy is localized; service/API/resource identifiers
 and raw server errors are kept verbatim. The dashboard Vite server proxies to `:1704`; only
 its build output is embedded via `internal/webui`. The public site is deployed independently.
-At runtime, `/` redirects to `/dashboard` only when
-`NIMBUS_DASHBOARD_ENABLED` resolves true; otherwise it reports headless JSON
-and dashboard/login/assets return `404`. `/docs*` redirects to
+At runtime, `/` redirects to `/dashboard` only when the `dashboard` feature is
+enabled. Its initial value comes from `NIMBUS_DASHBOARD_ENABLED`; optional
+Flagsmith polling can change it without a restart, and outages retain the last
+known-good value. When disabled, `/` reports headless JSON and
+dashboard/login/assets return `404`. `/docs*` redirects to
 `NIMBUS_SITE_URL` (with a GitHub docs fallback) in both modes. Feature gates
 must never control auth, authorization, licensing, migrations, deletion, or
 provider correctness.

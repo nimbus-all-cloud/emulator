@@ -631,9 +631,10 @@ following are not delivered claims:
   collectors, customer packs, Kubernetes/air-gap paths, and drift tooling are
   implemented, but a specific tenant/account/cluster/customer contract must
   still pass its own external acceptance gate.
-- **Optional remote feature evaluation.** The safe static dashboard gate is
-  delivered. A future Flipt adapter remains optional and must never become an
-  auth/correctness or offline-startup dependency.
+- **Remote feature evaluation.** Flagsmith provides backend-polled
+  dashboard toggles with deterministic environment and last-known-good outage
+  behavior. It defaults on, safely falls back when unconfigured, and never
+  becomes an auth/correctness or offline-startup dependency.
 - **Commercial operations.** Marketplace listings and approvals,
   billing/private offers, production customer/license/catalog/bundle signing,
   formal disconnected-environment acceptance, staffed support channels, and

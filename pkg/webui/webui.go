@@ -36,10 +36,14 @@ const defaultPublicDocsURL = "https://github.com/nimbus-all-cloud/site/tree/main
 // index.html (SPEC §9).
 var spaPrefixes = []string{"/dashboard", "/login"}
 
-// Options preserves the legacy presentation route contract. Provider and admin
+// Options preserves the presentation route contract. Provider and admin
 // API behavior is intentionally outside this package and cannot be gated here.
 type Options struct {
-	DashboardEnabled bool
+	// DashboardEnabled resolves the current dashboard availability per
+	// request. The owning app supplies it from its feature gate so a
+	// Flagsmith-backed gate can toggle the dashboard without a rebuild or
+	// restart. A nil resolver defaults to enabled.
+	DashboardEnabled func() bool
 }
 
 // Handler returns the web UI handler. Mount it at the root AFTER the admin
@@ -81,8 +85,15 @@ func normalizePublicSiteURL(raw string) string {
 type handler struct {
 	dist             fs.FS
 	built            bool
-	dashboardEnabled bool
+	dashboardEnabled func() bool
 	publicSiteURL    string
+}
+
+// dashboardOn reports whether the embedded dashboard should serve. A nil
+// resolver defaults to enabled so static source builds keep the historical
+// behavior until the owning app supplies a live gate.
+func (h *handler) dashboardOn() bool {
+	return h.dashboardEnabled == nil || h.dashboardEnabled()
 }
 
 func spaBuilt(dist fs.FS) bool {
@@ -97,7 +108,7 @@ func spaBuilt(dist fs.FS) bool {
 }
 
 func (h *handler) serveRoot(w http.ResponseWriter, r *http.Request) {
-	if h.dashboardEnabled {
+	if h.dashboardOn() {
 		http.Redirect(w, r, "/dashboard", http.StatusTemporaryRedirect)
 		return
 	}
@@ -124,7 +135,7 @@ func (h *handler) redirectDocs(w http.ResponseWriter, r *http.Request) {
 // serveSPA serves the embedded route or explains that frontend assets have not
 // yet been built in this source checkout.
 func (h *handler) serveSPA(w http.ResponseWriter, r *http.Request) {
-	if !h.dashboardEnabled {
+	if !h.dashboardOn() {
 		writeJSONError(w, http.StatusNotFound, "dashboard disabled")
 		return
 	}
@@ -146,7 +157,7 @@ func (h *handler) serveSPA(w http.ResponseWriter, r *http.Request) {
 // and 404s everything else so provider routing and the admin API are never
 // shadowed by this handler.
 func (h *handler) serveStaticOr404(w http.ResponseWriter, r *http.Request) {
-	if !h.dashboardEnabled {
+	if !h.dashboardOn() {
 		writeJSONError(w, http.StatusNotFound, "dashboard disabled")
 		return
 	}

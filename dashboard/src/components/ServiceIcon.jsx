@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useFeature } from '../features.jsx'
 import { CloudIcon } from '../icons.jsx'
 import { serviceIconPath } from '../serviceIcons.js'
 
 export default function ServiceIcon({ provider, service, className = '' }) {
-  const src = serviceIconPath(provider, service)
+  const iconsEnabled = useFeature('dashboard_service_icons')
+  const src = iconsEnabled ? serviceIconPath(provider, service) : null
   const [failedSrc, setFailedSrc] = useState(null)
   const showOfficialIcon = Boolean(src && failedSrc !== src)
 

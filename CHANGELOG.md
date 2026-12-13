@@ -5,6 +5,10 @@ maintainer's release date.
 
 ## Unreleased
 
+### Changed
+
+- Aligned dashboard feature delivery to ADR 0002: Flagsmith OSS is the default provider (`NIMBUS_FLAGSMITH_ENABLED=1`), with `NIMBUS_DASHBOARD_ENABLED` retained as the offline fallback/initial value and emergency recovery path. Added bounded backend polling, per-request runtime toggles, last-known-good outage behavior, a pinned self-host Compose overlay, tests, and operator documentation; a missing environment key safely falls back without breaking startup. Verification: focused race tests, `go vet ./...`, `go build ./...`, base/overlay Compose checks, and disposable Flagsmith health/authentication smoke PASS. The full suite remains red only at unrelated `TestValidationHistoryIsWorkspaceScopedAndRoundTripsEvidence`; a live Nimbus toggle with an operator environment key remains NOT-RUN.
+
 ### Fixed
 
 - Added `COPY serverkit/ ./serverkit/` to `apps/emulator/Dockerfile` (in the `server` builder stage), fixing container image and `docker build --target test` test stage failures caused by `nimbus/terratest` failing to resolve `nimbus/serverkit` inside container builds.

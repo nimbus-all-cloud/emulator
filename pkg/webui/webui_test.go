@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
+	"sync/atomic"
 	"testing"
 	"testing/fstest"
 )
@@ -11,7 +13,7 @@ import (
 func TestRootRedirectsToEmbeddedDashboard(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "http://nimbus.local/", nil)
 	res := httptest.NewRecorder()
-	Handler(Options{DashboardEnabled: true}).ServeHTTP(res, req)
+	Handler(Options{DashboardEnabled: func() bool { return true }}).ServeHTTP(res, req)
 
 	if res.Code != http.StatusTemporaryRedirect {
 		t.Fatalf("status = %d, want %d", res.Code, http.StatusTemporaryRedirect)
@@ -22,7 +24,7 @@ func TestRootRedirectsToEmbeddedDashboard(t *testing.T) {
 }
 
 func TestHeadlessModeDoesNotServeDashboardOrAssets(t *testing.T) {
-	h := Handler(Options{DashboardEnabled: false})
+	h := Handler(Options{DashboardEnabled: func() bool { return false }})
 
 	root := httptest.NewRecorder()
 	h.ServeHTTP(root, httptest.NewRequest(http.MethodGet, "http://nimbus.local/", nil))
@@ -61,7 +63,7 @@ func TestDocsRedirectUsesRuntimePublicSiteURL(t *testing.T) {
 	t.Setenv("NIMBUS_SITE_URL", "https://www.nimbus.example/")
 	req := httptest.NewRequest(http.MethodGet, "http://nimbus.local/docs/quickstart", nil)
 	res := httptest.NewRecorder()
-	Handler(Options{DashboardEnabled: false}).ServeHTTP(res, req)
+	Handler(Options{DashboardEnabled: func() bool { return false }}).ServeHTTP(res, req)
 
 	if res.Code != http.StatusTemporaryRedirect {
 		t.Fatalf("status = %d, want %d", res.Code, http.StatusTemporaryRedirect)
@@ -79,6 +81,38 @@ func TestPublicSiteURLRequiresHTTPOrigin(t *testing.T) {
 	}
 	if got := normalizePublicSiteURL("https://example.com/base/?ignored=1#fragment"); got != "https://example.com/base" {
 		t.Fatalf("normalized URL = %q", got)
+	}
+}
+
+func TestDashboardEnabledEvaluatedOnEveryRequest(t *testing.T) {
+	var enabled atomic.Bool
+	enabled.Store(true)
+	h := Handler(Options{DashboardEnabled: enabled.Load})
+
+	root := httptest.NewRecorder()
+	h.ServeHTTP(root, httptest.NewRequest(http.MethodGet, "http://nimbus.local/", nil))
+	if root.Code != http.StatusTemporaryRedirect {
+		t.Fatalf("enabled root status = %d", root.Code)
+	}
+
+	enabled.Store(false)
+	root = httptest.NewRecorder()
+	h.ServeHTTP(root, httptest.NewRequest(http.MethodGet, "http://nimbus.local/", nil))
+	if root.Code != http.StatusOK || !strings.Contains(root.Body.String(), `"mode":"headless"`) {
+		t.Fatalf("disabled root response = %d %q", root.Code, root.Body.String())
+	}
+	dashboard := httptest.NewRecorder()
+	h.ServeHTTP(dashboard, httptest.NewRequest(http.MethodGet, "http://nimbus.local/dashboard", nil))
+	if dashboard.Code != http.StatusNotFound {
+		t.Fatalf("disabled dashboard status = %d", dashboard.Code)
+	}
+}
+
+func TestNilDashboardEnabledDefaultsToEnabled(t *testing.T) {
+	res := httptest.NewRecorder()
+	Handler(Options{}).ServeHTTP(res, httptest.NewRequest(http.MethodGet, "http://nimbus.local/", nil))
+	if res.Code != http.StatusTemporaryRedirect {
+		t.Fatalf("status = %d, want %d", res.Code, http.StatusTemporaryRedirect)
 	}
 }
 

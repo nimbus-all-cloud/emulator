@@ -63,7 +63,7 @@ func TestBannerReportsHeadlessDashboardGate(t *testing.T) {
 
 	banner := a.Banner()
 	for _, want := range []string{
-		"Dashboard  disabled (set NIMBUS_DASHBOARD_ENABLED=1)",
+		"Dashboard  disabled (enable dashboard in Flagsmith, or set NIMBUS_FLAGSMITH_ENABLED=0 and NIMBUS_DASHBOARD_ENABLED=1)",
 		"Auth         enabled → admin API protected (headless mode)",
 		"SDK proxy    http://localhost:1705",
 	} {

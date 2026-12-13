@@ -30,7 +30,9 @@ help:
 	@echo "  verify                	Run full emulator verification suite"
 	@echo "  release               	Verify and publish multi-arch images to GHCR via Nx"
 	@echo "  release-hardening 		Run race-detector and container hardening checks"
+	@echo "  publish-emulator  build and publish only the emulator multi-arch image to GHCR"
 
+NX := npx nx
 setup:
 	npm ci --no-audit --no-fund
 	npm --prefix dashboard ci --no-audit --no-fund
@@ -115,3 +117,6 @@ release: nx-verify
 release-hardening: test-race docker-build docker-verify
 
 release-harderning: release-hardening
+
+publish-emulator:
+	$(NX) run emulator:publish

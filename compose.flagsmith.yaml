@@ -1,0 +1,86 @@
+name: nimbus
+
+x-flagsmith-environment: &flagsmith-environment
+  DATABASE_URL: "postgresql://flagsmith:${FLAGSMITH_DB_PASSWORD:?Set FLAGSMITH_DB_PASSWORD}@flagsmith-postgres:5432/flagsmith"
+  USE_POSTGRES_FOR_ANALYTICS: "true"
+  ENVIRONMENT: production
+  DJANGO_ALLOWED_HOSTS: "*"
+  FLAGSMITH_DOMAIN: "localhost:${FLAGSMITH_PORT:-8000}"
+  DJANGO_SECRET_KEY: "${FLAGSMITH_DJANGO_SECRET_KEY:?Set FLAGSMITH_DJANGO_SECRET_KEY}"
+  TASK_RUN_METHOD: TASK_PROCESSOR
+
+services:
+  emulator:
+    environment:
+      NIMBUS_FLAGSMITH_ENABLED: "1"
+      NIMBUS_FLAGSMITH_SERVER_KEY: "${NIMBUS_FLAGSMITH_SERVER_KEY:-}"
+      NIMBUS_FLAGSMITH_URL: "http://flagsmith:8000/api/v1"
+    networks:
+      - flagsmith-internal
+
+  flagsmith-postgres:
+    image: postgres:15.5-alpine
+    environment:
+      POSTGRES_USER: flagsmith
+      POSTGRES_PASSWORD: "${FLAGSMITH_DB_PASSWORD:?Set FLAGSMITH_DB_PASSWORD}"
+      POSTGRES_DB: flagsmith
+    volumes:
+      - flagsmith-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flagsmith -d flagsmith"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - flagsmith-internal
+
+  migrate-db:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.297.1
+    command: ["migrate"]
+    environment: *flagsmith-environment
+    healthcheck:
+      disable: true
+    depends_on:
+      flagsmith-postgres:
+        condition: service_healthy
+    networks:
+      - flagsmith-internal
+
+  flagsmith:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.297.1
+    command: ["serve"]
+    environment: *flagsmith-environment
+    ports:
+      - "${FLAGSMITH_BIND:-127.0.0.1}:${FLAGSMITH_PORT:-8000}:8000"
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - flagsmith-internal
+
+  flagsmith-task-processor:
+    image: docker.flagsmith.com/flagsmith/flagsmith:2.297.1
+    command: ["run-task-processor"]
+    environment: *flagsmith-environment
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks:
+      - flagsmith-internal
+
+networks:
+  flagsmith-internal:
+    driver: bridge
+
+volumes:
+  flagsmith-postgres-data:

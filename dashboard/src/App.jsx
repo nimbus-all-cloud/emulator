@@ -1,5 +1,6 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth.jsx'
+import { FeatureDisabled, FeaturesProvider, useFeature } from './features.jsx'
 import Login from './pages/Login.jsx'
 import DashboardLayout from './pages/dashboard/DashboardLayout.jsx'
 import Overview from './pages/dashboard/Overview.jsx'
@@ -49,40 +50,69 @@ function RequireAuth({ children }) {
   return children
 }
 
+function FeatureGateRoute({ flag, name, children }) {
+  const enabled = useFeature(flag)
+  if (!enabled) return <FeatureDisabled name={name} />
+  return children
+}
+
 export default function App() {
   return (
     <AuthProvider>
-      <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/login" element={<Login />} />
-        <Route
-          path="/dashboard"
-          element={
-            <RequireAuth>
-              <DashboardLayout />
-            </RequireAuth>
-          }
-        >
-          <Route index element={<Navigate to="overview" replace />} />
-          <Route path="overview" element={<Overview />} />
-          <Route path="resources" element={<Resources />} />
-          <Route path="topology" element={<Topology />} />
-          <Route path="services" element={<Services />} />
-          <Route path="requests" element={<Requests />} />
-          <Route path="observability" element={<Observability />} />
-          <Route path="governance" element={<Governance />} />
-          <Route path="fidelity" element={<Fidelity />} />
-          <Route path="sessions" element={<Sessions />} />
-          <Route path="sessions/:sessionId" element={<Sessions />} />
-          <Route path="cost" element={<Cost />} />
-          <Route path="terraform" element={<Terraform />} />
-          <Route path="marketplace" element={<Marketplace />} />
-          <Route path="chaos" element={<Chaos />} />
-          <Route path="workspaces" element={<Workspaces />} />
-          <Route path="settings" element={<Settings />} />
-        </Route>
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <FeaturesProvider>
+        <Routes>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route
+            path="/dashboard"
+            element={
+              <RequireAuth>
+                <DashboardLayout />
+              </RequireAuth>
+            }
+          >
+            <Route index element={<Navigate to="overview" replace />} />
+            <Route path="overview" element={<Overview />} />
+            <Route path="resources" element={<Resources />} />
+            <Route
+              path="topology"
+              element={
+                <FeatureGateRoute flag="dashboard_topology" name="Topology">
+                  <Topology />
+                </FeatureGateRoute>
+              }
+            />
+            <Route path="services" element={<Services />} />
+            <Route path="requests" element={<Requests />} />
+            <Route path="observability" element={<Observability />} />
+            <Route path="governance" element={<Governance />} />
+            <Route path="fidelity" element={<Fidelity />} />
+            <Route path="sessions" element={<Sessions />} />
+            <Route path="sessions/:sessionId" element={<Sessions />} />
+            <Route path="cost" element={<Cost />} />
+            <Route
+              path="terraform"
+              element={
+                <FeatureGateRoute flag="dashboard_terraform_import" name="Terraform">
+                  <Terraform />
+                </FeatureGateRoute>
+              }
+            />
+            <Route
+              path="marketplace"
+              element={
+                <FeatureGateRoute flag="dashboard_marketplace" name="Module Marketplace">
+                  <Marketplace />
+                </FeatureGateRoute>
+              }
+            />
+            <Route path="chaos" element={<Chaos />} />
+            <Route path="workspaces" element={<Workspaces />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </FeaturesProvider>
     </AuthProvider>
   )
 }

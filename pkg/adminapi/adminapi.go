@@ -21,6 +21,7 @@ import (
 
 	"github.com/nimbus-all-cloud/emulator/pkg/db"
 	"github.com/nimbus-all-cloud/emulator/pkg/dockerx"
+	"github.com/nimbus-all-cloud/emulator/pkg/featuregate"
 	"github.com/nimbus-all-cloud/emulator/pkg/licensing"
 	buildversion "github.com/nimbus-all-cloud/emulator/pkg/version"
 )
@@ -40,6 +41,8 @@ type Deps struct {
 	// License centralizes commercial entitlement policy. Nil preserves the
 	// historical open behavior for package-level/unit harnesses.
 	License *licensing.Enforcer
+	// Features evaluates presentation feature flags (Flagsmith-backed when configured).
+	Features featuregate.Gate
 
 	Version   string    // overrides package Version when set
 	StartedAt time.Time // process start, for uptime_s; zero = now
@@ -80,6 +83,7 @@ func Router(d Deps) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", d.handleHealth)
 	mux.HandleFunc("GET /ready", d.handleReady)
+	mux.HandleFunc("GET /features", d.handleFeatures)
 	mux.HandleFunc("GET /resources", d.handleListResources)
 	mux.HandleFunc("DELETE /resources", d.handleDeleteResources)
 	mux.HandleFunc("GET /resources/{id...}", d.handleGetResource)

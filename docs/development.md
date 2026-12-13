@@ -70,8 +70,8 @@ docker compose --profile postgres up -d --build
 
 Compose defaults `NIMBUS_DASHBOARD_ENABLED=1`. Use `0` only to test emergency
 recovery/headless behavior. See [Feature Delivery and Dashboard Recovery](feature-delivery.md)
-for route behavior, the future optional Flipt boundary, and the two-mode test
-matrix.
+for route behavior, optional Flagsmith runtime toggles and outage fallback, and
+the two-mode test matrix.
 
 Runtime logging defaults to `NIMBUS_LOG_LEVEL=INFO`. Use DEBUG while diagnosing
 request routing and ERROR when validating low-noise production output. Logging

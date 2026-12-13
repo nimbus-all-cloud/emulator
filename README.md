@@ -1,9 +1,32 @@
-# Nimbus emulator
+# Nimbus Emulator
 
-The emulator is Nimbus's server runtime: one image contains the Go cloud
-gateway, authenticated operational dashboard, automatic SDK proxy, and
-Marketplace Terraform/OpenTofu/Terragrunt execution support. Terratest suites
-run on their own CI runner against the emulator service.
+[![CI](https://github.com/nimbus-all-cloud/emulator/actions/workflows/ci.yml/badge.svg)](https://github.com/nimbus-all-cloud/emulator/actions/workflows/ci.yml)
+[![Security](https://github.com/nimbus-all-cloud/emulator/actions/workflows/security.yml/badge.svg)](https://github.com/nimbus-all-cloud/emulator/actions/workflows/security.yml)
+[![Release](https://img.shields.io/github/v/release/nimbus-all-cloud/emulator)](https://github.com/nimbus-all-cloud/emulator/releases)
+[![License: MIT](https://img.shields.io/github/license/nimbus-all-cloud/emulator)](LICENSE)
+
+![Nimbus dashboard overview](docs/dashboard.png)
+
+Nimbus is an all-in-one local AWS, Azure, and GCP emulator. This repository is
+again the single source of truth for the gateway, operational dashboard,
+public site, testing tools, Kubernetes delivery, and release packaging.
+
+The main emulator image (`ghcr.io/nimbus-all-cloud/emulator`) includes:
+
+- 77 emulated services: 63 AWS, 7 Azure, and 7 GCP;
+- the authenticated operational dashboard on port `1704`;
+- an automatic provider SDK proxy on host-loopback port `1705`;
+- the `nimbus` CLI and built-in Terraform/Terratest runner;
+- an AWS/Azure/GCP Terraform module marketplace with a curated official
+  catalog, signed private/offline catalogs, user-supplied Registry links,
+  immutable source digests, validation history, automated plan-only
+  compatibility validation, and cost prediction;
+- plan-only Terragrunt orchestration, review-gated Terratest generation,
+  customer conformance packs, official-cloud inventory normalization, and
+  reviewed-cassette drift calibration;
+- SQLite persistence by default and optional PostgreSQL;
+- Terraform state validation/import/export, workspaces, snapshots, chaos,
+  cost, observability, governance, fidelity, and identity features.
 
 See the [full emulator overview and emulator comparison](docs/emulator-overview-and-comparison.md)
 for architecture, operations, limitations, and a sourced comparison with
@@ -41,7 +64,7 @@ aws configure set aws_access_key_id nimbus --profile nimbus
 aws configure set aws_secret_access_key nimbus --profile nimbus
 aws configure set region us-east-1 --profile nimbus
 aws --profile nimbus --endpoint-url http://127.0.0.1:1705 \
-  s3 mb s3://demo
+  s3 mb s3://nimbus
 ```
 
 To update the profile later, re-run the same `aws configure set` command (or

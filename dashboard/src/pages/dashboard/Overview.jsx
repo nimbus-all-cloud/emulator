@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, asArray, asProviderMap, formatMoney } from '../../api.js'
+import { useFeatures } from '../../features.jsx'
 import { usePolling } from '../../hooks.js'
 import { loadOrder, moveCard, saveOrder } from '../../overviewLayout.js'
 import {
@@ -144,20 +145,20 @@ const CARDS = [
   },
 ]
 
-function OverviewCard({ card, envelope, provider, dragProps, isDropTarget }) {
+function OverviewCard({ card, envelope, provider, dragProps, isDropTarget, draggable = true }) {
   const { t } = useTranslation()
   const value = card.primary ? card.primary(envelope) : undefined
   const secondary = card.secondary ? card.secondary(envelope) : undefined
   const available = card.static || value !== undefined
   return (
     <div
-      draggable
-      {...dragProps}
+      draggable={draggable}
+      {...(draggable ? dragProps : undefined)}
       className={`rounded-xl transition ${isDropTarget ? 'ring-2 ring-sky-500 ring-offset-2 dark:ring-offset-stone-950' : ''}`}
     >
     <Link
       to={`/dashboard/${card.to}`}
-      className="group flex h-full cursor-grab flex-col rounded-xl border border-stone-200/90 bg-white/90 p-5 shadow-xs backdrop-blur-xs transition-all duration-200 hover:border-cyan-500/40 hover:shadow-md active:cursor-grabbing dark:border-stone-800 dark:bg-stone-900/80 dark:hover:border-cyan-500/40 dark:hover:shadow-[0_0_20px_-5px_rgba(6,182,212,0.15)]"
+      className={`group flex h-full ${draggable ? 'cursor-grab active:cursor-grabbing' : ''} flex-col rounded-xl border border-stone-200/90 bg-white/90 p-5 shadow-xs backdrop-blur-xs transition-all duration-200 hover:border-cyan-500/40 hover:shadow-md dark:border-stone-800 dark:bg-stone-900/80 dark:hover:border-cyan-500/40 dark:hover:shadow-[0_0_20px_-5px_rgba(6,182,212,0.15)]`}
     >
       <div className="flex items-start justify-between gap-4">
         <div className={`flex h-9 w-9 items-center justify-center rounded-lg bg-stone-100 dark:bg-stone-800 ${card.accent}`}>
@@ -182,8 +183,16 @@ function OverviewCard({ card, envelope, provider, dragProps, isDropTarget }) {
   )
 }
 
+const CARD_FEATURES = {
+  topology: 'dashboard_topology',
+  terraform: 'dashboard_terraform_import',
+  marketplace: 'dashboard_marketplace',
+}
+
 export default function Overview() {
   const { t } = useTranslation()
+  const features = useFeatures()
+  const layoutEnabled = features.dashboard_overview_layout !== false
   const [stats, setStats] = useState({})
   const [lastUpdated, setLastUpdated] = useState(null)
   const [order, setOrder] = useState(() =>
@@ -238,12 +247,15 @@ export default function Overview() {
         {order.map((key) => {
           const card = cardsByKey[key]
           if (!card) return null
+          const featureKey = CARD_FEATURES[card.to]
+          if (featureKey && features[featureKey] === false) return null
           return (
             <OverviewCard
               key={card.to}
               card={card}
               envelope={stats[card.to]}
-              isDropTarget={dropTarget === card.to && dragKey !== card.to}
+              draggable={layoutEnabled}
+              isDropTarget={layoutEnabled && dropTarget === card.to && dragKey !== card.to}
               dragProps={{
                 onDragStart: (event) => {
                   setDragKey(card.to)

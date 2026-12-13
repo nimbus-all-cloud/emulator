@@ -34,12 +34,16 @@ plugins, and Pub/Sub/Firestore/KMS gRPC compatibility APIs. The public landing
 and documentation SPA is built independently from `apps/site/` and is never copied
 into the emulator image.
 
-`internal/featuregate` owns the immutable startup decision for reversible product
-surfaces. Its initial `dashboard` gate changes presentation routing only; it
-sits outside provider dispatch, authentication, authorization, persistence,
-and licensing. The image, source, Compose, Helm, and raw manifests select the
-dashboard by default; headless mode is an emergency recovery option. See
-[Feature Delivery and Dashboard Recovery](feature-delivery.md).
+`pkg/featuregate` owns reversible product-surface decisions. Its initial
+`dashboard` gate changes presentation routing only and is evaluated per request.
+Flagsmith OSS is the default remote provider (`NIMBUS_FLAGSMITH_ENABLED=1`):
+backend polling updates the cached value at runtime, with
+`NIMBUS_DASHBOARD_ENABLED` as the initial/offline fallback and the last
+successful value retained during outages (or when the server key is missing).
+The gate sits outside provider dispatch, authentication, authorization,
+persistence, and licensing. The image, source, Compose, Helm, and raw manifests
+select the dashboard by default; headless mode is an emergency recovery option.
+See [Feature Delivery and Dashboard Recovery](feature-delivery.md).
 
 `internal/logging` owns the independent runtime verbosity contract. The server
 constructs one structured logger from `NIMBUS_LOG_LEVEL` and passes it through

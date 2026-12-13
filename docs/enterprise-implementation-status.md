@@ -1057,10 +1057,10 @@ external launch decision; see [Beta program](beta-program.md).
 - Banner/container diagnostics report the effective mode and do not advertise
   a disabled URL. The runtime smoke accepts an explicit expected mode and runs
   the same backend/enterprise assertions in each.
-- Flipt is not a dependency and no Flipt adapter is claimed delivered. The
-  post-premiere option, backend-only evaluation rules, outage fallback,
-  authentication/telemetry/license review, and confidentiality limit are
-  recorded in `docs/feature-delivery.md`.
+- Flagsmith is an optional backend-polled dependency with environment fallback
+  and last-known-good outage behavior. Backend-only evaluation, environment-key
+  handling, security boundaries, and self-host operations are recorded in
+  `docs/feature-delivery.md`.
 
 ### Completed 1.0.1 verification gate
 
@@ -1121,10 +1121,10 @@ external launch decision; see [Beta program](beta-program.md).
 
 ### Repository roadmap items still open after 1.0
 
-- A remote feature-delivery control plane remains optional and unimplemented.
-  If adopted later, the proposed Flipt adapter must be
-  separately designed, pinned, secured, license-reviewed, and tested with
-  deterministic cached/static outage behavior. It cannot replace auth,
+- Flagsmith remote feature delivery is implemented with pinned self-host
+  Compose resources, backend-only evaluation, and deterministic cached/static
+  outage behavior. Production operation still requires the operator to secure
+  and back up Flagsmith and validate restoration. It cannot replace auth,
   licensing, migrations, or correctness policy.
 - All 77 services remain explicitly documented supported subsets rather than
   complete cloud APIs. Deeper operations/data planes and broader fuzz/drift

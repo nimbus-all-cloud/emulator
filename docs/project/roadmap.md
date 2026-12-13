@@ -179,14 +179,12 @@ Terraform-compatible CLI, isolated module/state directories, JUnit/evidence,
 and a final-runtime packaging gate; the dashboard advertises the command but
 does not expose remote arbitrary-code execution.
 
-Dashboard delivery is implemented without a remote dependency. The flagship
-image builds the dashboard and embeds it directly in the same-origin Go
-gateway; Compose, Helm, and raw Kubernetes default to that image. A static
-environment switch remains for emergency headless rollback. APIs, auth,
-licensing, migrations, the proxy, and
-`nimbus test` remain presentation-independent. An
-optional Flipt adapter is deferred until after the dashboard premiere and must
-preserve static outage fallbacks and server-side evaluation; see
+Dashboard delivery embeds the dashboard directly in the same-origin Go gateway;
+Compose, Helm, and raw Kubernetes default to that image. An environment switch
+provides the initial value and emergency headless rollback. Optional Flagsmith
+polling adds backend-only runtime toggles with environment and last-known-good
+outage fallbacks. APIs, auth, licensing, migrations, the proxy, and `nimbus test`
+remain presentation-independent; see
 [`docs/feature-delivery.md`](../feature-delivery.md).
 
 The post-1.0 engineering hardening is now source-delivered. Nimbus has durable
@@ -383,7 +381,7 @@ repository.
 | Feature | Status | Description | Why it matters | Effort | Tier |
 |---------|--------|-------------|----------------|--------|------|
 | Helm chart + Kubernetes operator | **Delivered** | First-class Kubernetes install, HPA/security configuration, and an operator with instance, workspace, fixture, and chaos-rule CRDs | Enterprise standard delivery; LocalStack gates this at Enterprise tier | L | Enterprise |
-| Feature delivery | **Local gate delivered; Flipt adapter planned** | The all-in-one image embeds and enables the dashboard; an environment switch provides emergency headless rollback. A remote evaluator remains optional and cannot gate security or correctness | Supports controlled recovery without making offline startup depend on another service | S core / M adapter | Shared platform |
+| Feature delivery | **Flagsmith delivered; environment fallback retained** | The all-in-one image embeds and enables the dashboard; optional backend-polled Flagsmith toggles take effect without restart, with deterministic initial/offline fallback and last-known-good outage behavior | Supports controlled recovery without making offline startup depend on another service | S core / M adapter | Shared platform |
 | Horizontal scaling with shared Postgres | **Delivered** | Stateless replicas over PostgreSQL with durable cache invalidation, request feeds, database leases, and once-only schedules | Serves hundreds of concurrent CI namespaces from one cluster | M | Enterprise |
 | Multi-region simulation | **Delivered** | Region- and partition-qualified state, signed-region inference, commercial regions, and isolated AWS partition semantics | Completeness for DR and multi-region testing scenarios | M | Team |
 | GovCloud / sovereign mode | **Delivered** | Emulated GovCloud/China partitions are isolated location semantics with signed-region inference and no public-cloud dependency | Regulated-industry differentiator; LocalStack charges Enterprise for this | M | Enterprise |

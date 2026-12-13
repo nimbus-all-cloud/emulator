@@ -41,7 +41,7 @@ func TestFromLookupAcceptsDocumentedBooleanValues(t *testing.T) {
 		t.Run(tt.value, func(t *testing.T) {
 			set, err := FromLookup(func(name string) (string, bool) {
 				if name != EnvName(Dashboard) {
-					t.Fatalf("lookup name = %q", name)
+					return "", false
 				}
 				return tt.value, true
 			})
@@ -56,7 +56,12 @@ func TestFromLookupAcceptsDocumentedBooleanValues(t *testing.T) {
 }
 
 func TestFromLookupRejectsInvalidValues(t *testing.T) {
-	_, err := FromLookup(func(string) (string, bool) { return "sometimes", true })
+	_, err := FromLookup(func(name string) (string, bool) {
+		if name == EnvName(Dashboard) {
+			return "sometimes", true
+		}
+		return "", false
+	})
 	if err == nil {
 		t.Fatal("FromLookup() error = nil, want invalid-value error")
 	}
@@ -72,5 +77,36 @@ func TestStaticOverride(t *testing.T) {
 	}
 	if set.Enabled(Key("unknown")) {
 		t.Fatal("unknown static override = enabled, want fail-closed")
+	}
+}
+
+func TestSnapshotIncludesAllDashboardFeatureKeys(t *testing.T) {
+	snap := Snapshot(Static(map[Key]bool{
+		DashboardTopology:    false,
+		DashboardMarketplace: false,
+	}))
+	wantKeys := []Key{
+		Dashboard,
+		DashboardTopology,
+		DashboardTerraformImport,
+		DashboardSidebar,
+		DashboardServiceIcons,
+		DashboardServiceCatalog,
+		DashboardResourceSelection,
+		DashboardOverviewLayout,
+		DashboardMarketplace,
+	}
+	if len(snap) != len(wantKeys) {
+		t.Fatalf("len(Snapshot) = %d, want %d", len(snap), len(wantKeys))
+	}
+	for _, key := range wantKeys {
+		got, ok := snap[string(key)]
+		if !ok {
+			t.Fatalf("Snapshot missing key %q", key)
+		}
+		want := key != DashboardTopology && key != DashboardMarketplace
+		if got != want {
+			t.Fatalf("Snapshot[%q] = %v, want %v", key, got, want)
+		}
 	}
 }

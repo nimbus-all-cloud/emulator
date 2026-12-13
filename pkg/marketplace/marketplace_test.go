@@ -454,6 +454,7 @@ func TestValidationHistoryIsWorkspaceScopedAndRoundTripsEvidence(t *testing.T) {
 		t.Fatal(err)
 	}
 	service := NewService(store, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	service.historyRetention = time.Duration(1<<63 - 1)
 	report := ValidationReport{
 		ID: "mkt_history", Status: "passed", Module: ModuleSummary{Address: "aws-ia/vpc/aws", Version: "4.9.0"},
 		ExecutionEngine: EngineOpenTofu, ExecutionEngineVersion: "1.12.6",

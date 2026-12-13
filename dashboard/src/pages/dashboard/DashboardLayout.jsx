@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, asArray, getWorkspace, setWorkspace as persistWorkspace } from '../../api.js'
 import { useAuth } from '../../auth.jsx'
+import { useFeatures } from '../../features.jsx'
 import Dropdown from '../../components/Dropdown.jsx'
 import LanguageSwitcher from '../../components/LanguageSwitcher.jsx'
 import ThemeToggle from '../../components/ThemeToggle.jsx'
@@ -33,7 +34,7 @@ import {
 const NAV = [
   { to: 'overview', labelKey: 'nav.overview', icon: GaugeIcon },
   { to: 'resources', labelKey: 'nav.resources', icon: ListIcon },
-  { to: 'topology', labelKey: 'nav.topology', icon: TopologyIcon },
+  { to: 'topology', labelKey: 'nav.topology', icon: TopologyIcon, feature: 'dashboard_topology' },
   { to: 'services', labelKey: 'nav.services', icon: GridIcon },
   { to: 'requests', labelKey: 'nav.requests', icon: ActivityIcon },
   { to: 'observability', labelKey: 'nav.observability', icon: ActivityIcon },
@@ -41,8 +42,8 @@ const NAV = [
   { to: 'fidelity', labelKey: 'nav.fidelity', icon: CodeIcon },
   { to: 'sessions', labelKey: 'nav.sessions', icon: ActivityIcon },
   { to: 'cost', labelKey: 'nav.cost', icon: CostIcon },
-  { to: 'terraform', labelKey: 'nav.terraform', icon: CodeIcon },
-  { to: 'marketplace', labelKey: 'nav.marketplace', icon: BlocksIcon },
+  { to: 'terraform', labelKey: 'nav.terraform', icon: CodeIcon, feature: 'dashboard_terraform_import' },
+  { to: 'marketplace', labelKey: 'nav.marketplace', icon: BlocksIcon, feature: 'dashboard_marketplace' },
   { to: 'chaos', labelKey: 'nav.chaos', icon: ActivityIcon },
   { to: 'workspaces', labelKey: 'nav.workspaces', icon: BlocksIcon },
   { to: 'settings', labelKey: 'nav.settings', icon: SettingsIcon },
@@ -62,6 +63,9 @@ export function useDashboard() {
 export default function DashboardLayout() {
   const { t } = useTranslation()
   const { enabled, principal } = useAuth()
+  const features = useFeatures()
+  const sidebarToggleEnabled = features.dashboard_sidebar !== false
+  const visibleNav = NAV.filter((item) => !item.feature || features[item.feature] !== false)
   const [provider, setProvider] = useState('all')
   const [workspace, setWorkspace] = useState(getWorkspace)
   const [workspaces, setWorkspaces] = useState([{ name: 'default' }])
@@ -107,7 +111,7 @@ export default function DashboardLayout() {
         setSidebarOpen(false)
         return
       }
-      if (!isSidebarToggleShortcut(event) || isEditableShortcutTarget(event.target)) return
+      if (!sidebarToggleEnabled || !isSidebarToggleShortcut(event) || isEditableShortcutTarget(event.target)) return
       event.preventDefault()
       if (isDesktopSidebarViewport()) {
         setSidebarHidden(!sidebarHidden)
@@ -117,7 +121,7 @@ export default function DashboardLayout() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [setSidebarHidden, sidebarHidden])
+  }, [setSidebarHidden, sidebarHidden, sidebarToggleEnabled])
 
   const changeWorkspace = (next) => {
     persistWorkspace(next)
@@ -202,7 +206,7 @@ export default function DashboardLayout() {
           </div>
 
           <nav className="scroll-slim mt-4 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3 pb-3">
-            {NAV.map(({ to, labelKey, icon: Icon }) => (
+            {visibleNav.map(({ to, labelKey, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -260,20 +264,22 @@ export default function DashboardLayout() {
           >
             <MenuIcon className="h-5 w-5" />
           </button>
-          <button
-            type="button"
-            className="hidden items-center gap-2 rounded-lg p-2 text-stone-500 hover:bg-stone-200/60 dark:text-[#869397] dark:hover:bg-[#1d1f27] dark:hover:text-[#e1e2ec] lg:inline-flex"
-            onClick={() => setSidebarHidden(!sidebarHidden)}
-            aria-label={sidebarHidden ? t('shell.showMenu') : t('shell.hideMenu')}
-            aria-controls="dashboard-sidebar"
-            aria-expanded={!sidebarHidden}
-            aria-keyshortcuts="Control+B Meta+B"
-            title={sidebarHidden
-              ? t('shell.showTitle', { shortcut: SIDEBAR_SHORTCUT_LABEL })
-              : t('shell.hideTitle', { shortcut: SIDEBAR_SHORTCUT_LABEL })}
-          >
-            <MenuIcon className="h-5 w-5" />
-          </button>
+          {sidebarToggleEnabled && (
+            <button
+              type="button"
+              className="hidden items-center gap-2 rounded-lg p-2 text-stone-500 hover:bg-stone-200/60 dark:text-[#869397] dark:hover:bg-[#1d1f27] dark:hover:text-[#e1e2ec] lg:inline-flex"
+              onClick={() => setSidebarHidden(!sidebarHidden)}
+              aria-label={sidebarHidden ? t('shell.showMenu') : t('shell.hideMenu')}
+              aria-controls="dashboard-sidebar"
+              aria-expanded={!sidebarHidden}
+              aria-keyshortcuts="Control+B Meta+B"
+              title={sidebarHidden
+                ? t('shell.showTitle', { shortcut: SIDEBAR_SHORTCUT_LABEL })
+                : t('shell.hideTitle', { shortcut: SIDEBAR_SHORTCUT_LABEL })}
+            >
+              <MenuIcon className="h-5 w-5" />
+            </button>
+          )}
           <h1 className="hidden text-base font-semibold capitalize text-stone-900 dark:text-stone-100 sm:block">
             {provider === 'all' ? t('shell.allProviders') : provider}
           </h1>

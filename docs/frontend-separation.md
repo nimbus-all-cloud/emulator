@@ -32,10 +32,14 @@ The emulator owns these browser-facing routes:
 
 ### Dashboard recovery gate
 
-`NIMBUS_DASHBOARD_ENABLED` is evaluated once at process startup. The published
-image, source builds, Compose, Helm, and raw manifests default it to `1` so the
-flagship artifact always contains its operational dashboard. Operators may set
-it to `0` for an emergency recovery/headless run.
+`NIMBUS_DASHBOARD_ENABLED` supplies the initial and offline fallback value. The
+published image, source builds, Compose, Helm, and raw manifests default it to
+`1` so the flagship artifact always contains its operational dashboard.
+Operators may set it to `0` for an emergency recovery/headless run. Flagsmith
+OSS is the default remote provider (`NIMBUS_FLAGSMITH_ENABLED=1`) and can
+toggle the dashboard on subsequent requests without a restart; missing key,
+failures, or outages retain the last known-good/fallback value. See
+[Feature delivery](feature-delivery.md).
 
 Accepted values are `1/true/yes/on` and `0/false/no/off` (case-insensitive).
 An invalid explicit value stops startup rather than selecting an accidental

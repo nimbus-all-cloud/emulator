@@ -48,7 +48,7 @@ type Options struct {
 	Gateway  gateway.Config   // zero → gateway.ConfigFromEnv()
 	DB       db.Config        // zero → db.ConfigFromEnv()
 	Logger   *slog.Logger     // nil → slog.Default()
-	Features featuregate.Gate // nil → immutable environment snapshot
+	Features featuregate.Gate // nil → environment snapshot, optionally refreshed by owned Flagsmith polling
 }
 
 // App is a fully composed Nimbus server, not yet listening.
@@ -71,6 +71,7 @@ type App struct {
 	plugins    *plugins.Manager
 	telemetry  *producttelemetry.Manager
 	features   featuregate.Gate
+	flagsmith  *featuregate.FlagsmithGate // owned Flagsmith poller; nil when the env gate is used
 	startedAt  time.Time
 	bootStart  time.Time
 }
@@ -117,14 +118,16 @@ func New(opts Options) (*App, error) {
 	if dbCfg.DatabaseURL == "" && dbCfg.SQLitePath == "" {
 		dbCfg = db.ConfigFromEnv()
 	}
-	features := opts.Features
-	if features == nil {
-		configured, err := featuregate.FromEnv()
-		if err != nil {
-			return nil, fmt.Errorf("feature configuration: %w", err)
-		}
-		features = configured
+	features, flagsmithGate, err := resolveFeatures(opts, logger)
+	if err != nil {
+		return nil, err
 	}
+	flagsmithOwned := flagsmithGate != nil
+	defer func() {
+		if flagsmithOwned {
+			_ = flagsmithGate.Close()
+		}
+	}()
 
 	store, err := db.Open(dbCfg)
 	if err != nil {
@@ -247,6 +250,7 @@ func New(opts Options) (*App, error) {
 		Logger:           logger,
 		ResourceDeleters: resourceDeleters,
 		License:          licenseEnforcer,
+		Features:         features,
 		StartedAt:        bootStart,
 		ServiceCounts:    serviceCounts,
 		ServiceCatalog:   catalog,
@@ -377,9 +381,7 @@ func New(opts Options) (*App, error) {
 		background = append(background, lifecycle)
 	}
 
-	ui := webui.Handler(webui.Options{
-		DashboardEnabled: features.Enabled(featuregate.Dashboard),
-	})
+	var ui http.Handler
 	root.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// GET / is shared by the browser presentation response and the S3
 		// ListBuckets API. An AWS routing signal wins; an ordinary browser
@@ -437,9 +439,13 @@ func New(opts Options) (*App, error) {
 		plugins:    pluginRuntime,
 		telemetry:  usageTelemetry,
 		features:   features,
+		flagsmith:  flagsmithGate,
 		startedAt:  bootStart,
 		bootStart:  bootStart,
 	}
+	ui = webui.Handler(webui.Options{
+		DashboardEnabled: func() bool { return result.FeatureEnabled(featuregate.Dashboard) },
+	})
 	if _, err := eventBus.Publish(context.Background(), events.Event{
 		Type: "server.ready", Data: json.RawMessage(`{"status":"ready"}`),
 	}); err != nil {
@@ -449,7 +455,34 @@ func New(opts Options) (*App, error) {
 	usageTelemetry.Start()
 	eventOwned = false
 	pluginOwned = false
+	if flagsmithGate != nil {
+		if err := flagsmithGate.Start(context.Background()); err != nil {
+			return nil, fmt.Errorf("feature flagsmith start: %w", err)
+		}
+	}
+	flagsmithOwned = false
 	return result, nil
+}
+
+// resolveFeatures selects the feature gate. An injected gate remains
+// caller-owned; otherwise the app owns any Flagsmith gate it constructs.
+func resolveFeatures(opts Options, logger *slog.Logger) (featuregate.Gate, *featuregate.FlagsmithGate, error) {
+	if opts.Features != nil {
+		return opts.Features, nil, nil
+	}
+	fallback, err := featuregate.FromEnv()
+	if err != nil {
+		return nil, nil, fmt.Errorf("feature configuration: %w", err)
+	}
+	cfg, err := featuregate.ConfigFromOsEnv()
+	if err != nil {
+		return nil, nil, fmt.Errorf("feature configuration: %w", err)
+	}
+	if cfg.Enabled && cfg.ServerKey != "" {
+		flagsmithGate := featuregate.NewFlagsmithGate(cfg, fallback, logger)
+		return flagsmithGate, flagsmithGate, nil
+	}
+	return fallback, nil, nil
 }
 
 // Store returns the underlying state store.
@@ -458,9 +491,11 @@ func (a *App) Store() *db.Store { return a.store }
 // Config returns the effective gateway configuration.
 func (a *App) Config() gateway.Config { return a.cfg }
 
-// FeatureEnabled reports the immutable feature-delivery decision made during
-// startup. It is intended for process-owned presentation such as the startup
-// banner; authorization and correctness must never depend on it.
+// FeatureEnabled reports the current feature-delivery decision. It is
+// intended for process-owned presentation such as the startup banner and the
+// per-request dashboard gate; authorization and correctness must never depend
+// on it. A Flagsmith-backed gate evaluates the cached remote value per request
+// with the environment fallback before the first successful remote value.
 func (a *App) FeatureEnabled(key featuregate.Key) bool {
 	if a.features == nil {
 		return featuregate.Defaults().Enabled(key)
@@ -516,6 +551,11 @@ func (a *App) Shutdown(ctx context.Context) error {
 	}
 	if a.plugins != nil {
 		a.plugins.Close()
+	}
+	if a.flagsmith != nil {
+		if cerr := a.flagsmith.Close(); cerr != nil && err == nil {
+			err = cerr
+		}
 	}
 	if cerr := a.store.Close(); err == nil {
 		err = cerr

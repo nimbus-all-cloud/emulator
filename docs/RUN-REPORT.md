@@ -1,5 +1,25 @@
 # Nimbus v1.2.0-beta.1 Release Execution Report
 
+## Current run — Flagsmith migration (2026-12-10)
+
+**Outcome:** Flagsmith backend polling and self-host delivery are implemented and focused-verified; no security/correctness blocker was found by the read-only review.
+
+| Check | Result |
+|---|---|
+| `go test -race -count=1 ./pkg/featuregate ./pkg/webui ./pkg/app` | PASS (final run) |
+| `go vet ./...`; `go build ./...` | PASS |
+| `make compose-check`; base/overlay `docker compose config --quiet` | PASS |
+| Disposable Flagsmith `/health`; invalid environment key | PASS: 200 / 403 |
+| `make test` twice | FAIL only at unrelated marketplace history test; Flagsmith/app/webui pass both runs |
+| Live Nimbus remote toggle | NOT-RUN (operator environment key/setup required) |
+
+Task ledger: backend implementation/tests by backend agent (~45m reported); Compose implementation/config validation by infra agent; integration smoke, ADR 0002 reconciliation, review fixes, and final verification by orchestrator.
+
+Security: environment key is never logged or exposed to browser code; HTTP responses are bounded to 1 MiB; requests have timeouts; only presentation is gated; database has no published port; Flagsmith UI defaults to loopback; placeholder-only secrets are documented.
+
+---
+
+
 **Conducted by:** `/orunassa-agent-swarm` (PM & Release Agents)  
 **Date:** 2026-11-22  
 **Branch:** `NB-e02fce`  

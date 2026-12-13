@@ -44,7 +44,7 @@ func (a *App) Banner() string {
 	if a.FeatureEnabled(featuregate.Dashboard) {
 		fmt.Fprintf(&b, "  ▶ Dashboard  %s/dashboard\n", base)
 	} else {
-		fmt.Fprintln(&b, "  ▶ Dashboard  disabled (set NIMBUS_DASHBOARD_ENABLED=1)")
+		fmt.Fprintln(&b, "  ▶ Dashboard  disabled (enable dashboard in Flagsmith, or set NIMBUS_FLAGSMITH_ENABLED=0 and NIMBUS_DASHBOARD_ENABLED=1)")
 	}
 	fmt.Fprintf(&b, "  ▶ Docs       %s/docs\n", base)
 	fmt.Fprintf(&b, "  ▶ Swagger    %s/swagger\n", base)

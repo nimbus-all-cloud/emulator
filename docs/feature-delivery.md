@@ -1,100 +1,120 @@
 # Feature delivery and dashboard recovery
 
-This repository-private decision record defines the dashboard startup gate and
-the boundary for a possible future Flipt integration.
+Nimbus ships its operational dashboard in the emulator image. The `dashboard`
+feature is controlled at runtime with open-source Flagsmith OSS by default
+(ADR 0002). Nimbus still works without Flagsmith: the environment gate remains
+the deterministic offline fallback, initial value, and emergency recovery path.
 
-## Decision — updated 2026-09-07
+## Decision — updated 2026-12-05 (ADR 0002)
 
-Nimbus again ships one flagship emulator image with its operational dashboard
-compiled into the Go binary. The dashboard is a product advantage, not a
-separate derived artifact.
+Flagsmith OSS is the default remote feature-delivery provider. It is evaluated
+by the Go backend only, never by browser JavaScript. Feature delivery controls
+presentation only: authentication, authorization, licensing, migrations,
+health, destructive-operation safety, provider correctness, and the SDK proxy
+must never depend on a feature flag.
 
-| Runtime | Dashboard default |
-|---------|-------------------|
-| `ghcr.io/nimbus-emulator/emulator:<version>` | On |
-| Direct source execution | On when unset |
-| `apps/emulator/compose.yaml` | On |
-| Helm chart and raw Kubernetes manifests | On |
+`NIMBUS_DASHBOARD_ENABLED` remains the offline fallback and preserves its
+existing boolean contract. Accepted values are case-insensitive `1`, `true`,
+`yes`, `on`, `0`, `false`, `no`, and `off`. An invalid explicit value stops
+startup with the variable name and invalid value.
 
-`NIMBUS_DASHBOARD_ENABLED=0` remains an emergency recovery/headless switch.
-It is not an authorization, confidentiality, license, or correctness boundary.
+## Configuration
 
-## Runtime contract
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `NIMBUS_DASHBOARD_ENABLED` | `1` | Initial value and emergency offline fallback |
+| `NIMBUS_FLAGSMITH_ENABLED` | `1` | Enable Flagsmith-backed dashboard delivery (default) |
+| `NIMBUS_FLAGSMITH_SERVER_KEY` | empty | Flagsmith **server/environment SDK key**; required for remote evaluation |
+| `NIMBUS_FLAGSMITH_URL` | `https://edge.api.flagsmith.com/api/v1` | Flagsmith API base URL (self-hosted: e.g. `http://flagsmith:8000/api/v1`) |
+| `NIMBUS_FLAGSMITH_POLL_INTERVAL` | `30s` | Delay between refreshes |
+| `NIMBUS_FLAGSMITH_TIMEOUT` | `5s` | Maximum duration of each Flagsmith request |
 
-`apps/emulator/internal/featuregate` evaluates values once during `app.New`.
-Accepted values are case-insensitive `1`, `true`, `yes`, `on`, `0`, `false`,
-`no`, and `off`. An invalid explicit value stops startup with the variable
-name and invalid value.
+The server key is not a Flagsmith administrative API token. Keep it in runtime
+configuration, do not embed it in the dashboard, and do not print it in logs.
+If Flagsmith is enabled but the server key is empty, Nimbus falls back to the
+environment gate so startup and operation are not broken.
 
-When the dashboard is on:
+### Evaluation and outage behavior
 
-- `GET /` redirects to `/dashboard`;
-- `/dashboard*`, `/login`, and embedded content-hashed assets serve the SPA;
-- authentication and RBAC protect dashboard/admin/provider operations.
+- Before the first successful Flagsmith response, Nimbus uses
+  `NIMBUS_DASHBOARD_ENABLED`.
+- A successful response replaces the cached value. The next browser request
+  uses it; no Nimbus rebuild or restart is required. Allow one poll interval
+  plus the request timeout for a toggle to take effect.
+- If a refresh times out, returns an error, or returns malformed data, Nimbus
+  retains the last known-good value. A missing `dashboard` flag leaves the
+  cached value unchanged.
+- If Flagsmith is enabled but unreachable/misconfigured (for example missing
+  server key), Nimbus uses the environment fallback rather than failing startup.
+- Disabling Flagsmith (`NIMBUS_FLAGSMITH_ENABLED=0`) returns control to
+  `NIMBUS_DASHBOARD_ENABLED` after a Nimbus restart/recreate.
 
-When the dashboard is off:
+When the dashboard is on, `GET /` redirects to `/dashboard`, and
+`/dashboard*`, `/login`, and embedded assets serve the SPA. When off, `/`
+returns headless JSON and those dashboard routes return `404`. `/docs/*`,
+health/readiness, metrics, OpenAPI, admin/provider APIs, and the SDK proxy
+remain available in both modes. Existing browser sessions may retain loaded
+client assets; route availability is not a security boundary.
 
-- `GET /` returns JSON with `mode: "headless"` and
-  `dashboard_enabled: false`;
-- `/dashboard*`, `/login*`, and `/assets/*` return a dashboard-disabled `404`;
-- `/docs/*` still redirects to `NIMBUS_SITE_URL` or the repository user guides;
-- health, readiness, metrics, Swagger/OpenAPI, admin/provider APIs, automatic
-  SDK proxy, migrations, and licensing continue normally.
+## Self-host with Docker Compose
 
-Feature delivery must never control authentication, authorization, license
-enforcement, database migrations, destructive-operation safety, or provider
-correctness.
-
-## Local development
+From this directory:
 
 ```bash
-cd apps/emulator
 cp .env.example .env
-docker compose --profile postgres up -d --build
+# Set FLAGSMITH_DB_PASSWORD and FLAGSMITH_DJANGO_SECRET_KEY to strong,
+# independent local secrets in .env.
+docker compose -f compose.yaml -f compose.flagsmith.yaml up -d
 ```
 
-For hot reload:
+Open the Flagsmith administration UI at `http://127.0.0.1:8000` (or the
+configured `FLAGSMITH_PORT`) and create the initial administrator, a project,
+and an environment. Create a boolean feature named exactly `dashboard`, then
+copy that environment's **Server-side Environment Key** into
+`NIMBUS_FLAGSMITH_SERVER_KEY` in `.env`. This is an SDK environment key, not an
+admin API token.
+
+Recreate Nimbus after changing its environment:
 
 ```bash
-cd apps/emulator
-NIMBUS_AUTH=0 go run ./cmd/server
-npm --prefix dashboard run dev
+docker compose -f compose.yaml -f compose.flagsmith.yaml up -d --force-recreate --no-deps emulator
 ```
 
-## Release verification
+Toggle `dashboard` in Flagsmith and wait for the next poll. The base
+`compose.yaml` does not start or require Flagsmith; omit the overlay for an
+environment-only installation.
 
-Every release must test both presentation paths against the same backend:
+For internet-exposed deployments, put Flagsmith behind TLS and appropriate
+network access controls, restrict its administration UI, back up its
+PostgreSQL volume, and test restoration. Keep Nimbus-to-Flagsmith traffic on a
+private network or TLS endpoint. Review Flagsmith upgrades before deploying
+them; the supplied images are pinned rather than tracking `latest`.
 
-1. Build the final emulator image and verify the default root redirect,
-   dashboard deep link, login flow, API health, and automatic SDK proxy.
-2. Restart the same image with `NIMBUS_DASHBOARD_ENABLED=0` and verify the
-   headless JSON/route contract while backend tests continue to pass.
-3. Verify the image contains no public landing-page source or documentation;
-   those belong only to `apps/site`.
+## Emergency recovery
 
-The recovery path exists so an operator can isolate a presentation regression
-without losing state or provider APIs. It does not justify publishing an
-untested dashboard.
+To bypass Flagsmith and force headless mode:
 
-## Flipt position
+```dotenv
+NIMBUS_FLAGSMITH_ENABLED=0
+NIMBUS_DASHBOARD_ENABLED=0
+```
 
-Flipt is not a runtime dependency. A mandatory flag service would add another
-container, startup dependency, persistence choice, authentication surface,
-upgrade path, and failure mode to a self-contained emulator, especially for
-offline installs.
+Recreate/restart Nimbus. To restore the dashboard without Flagsmith, use
+`NIMBUS_DASHBOARD_ENABLED=1` instead. Nimbus state and provider/admin APIs do
+not depend on the Flagsmith containers.
 
-A future optional adapter may implement the existing `featuregate.Gate`
-interface after a separate design/security/license review. Requirements:
+## Verification
 
-1. Run Flipt as a separately pinned Compose/Helm service, never in browser
-   JavaScript or the Nimbus process.
-2. Evaluate flags in the backend and never expose an administrative token to
-   the dashboard.
-3. Keep a bounded cache and deterministic local fallback for outages.
-4. Never place authentication, data safety, migrations, licensing, or provider
-   correctness behind a remote flag.
-5. Protect Flipt with TLS/authentication, back up its storage, review telemetry,
-   and revalidate its current server/SDK licenses before adoption.
+Test the same running Nimbus process in all three states:
 
-Until that review is approved, environment-backed gates are the only supported
-implementation.
+1. Start with Flagsmith unavailable and verify the environment fallback.
+2. Toggle `dashboard` off and on and verify `/` changes after polling, without
+   restarting Nimbus; verify health and an authenticated API route throughout.
+3. Stop Flagsmith after a successful refresh and verify the last known-good
+   value remains effective.
+
+Run the focused concurrency tests with:
+
+```bash
+go test -race ./pkg/featuregate ./pkg/webui ./pkg/app
+```
