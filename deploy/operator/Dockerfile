@@ -7,7 +7,7 @@ COPY cmd/ ./cmd/
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" \
     -o /out/nimbus-operator ./cmd/nimbus-operator
 
-FROM alpine:3.24
+FROM alpine:3.25
 RUN apk upgrade --no-cache && \
     apk add --no-cache ca-certificates && \
     adduser -D -u 10001 nimbus
