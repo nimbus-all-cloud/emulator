@@ -1,11 +1,11 @@
 # Nimbus 1.2.1 Design Partner Onboarding Guide
 
 **Target Release:** `1.2.1`
-**Program Status:** Internal validation; no active enrollment
+**Program Status:** Beta cohort active; enrollment open
 **Artifact Status:** Signed emulator image and verified multi-platform CLI archives published
 
-Cohort activation remains gated by RR-5 through RR-7. The commands below use
-immutable release artifacts; do not substitute mutable registry tags.
+RR-1 through RR-7 passed on 2026-12-17. The commands below use immutable
+release artifacts; do not substitute mutable registry tags.
 
 ## 1. Pinned release quickstart
 

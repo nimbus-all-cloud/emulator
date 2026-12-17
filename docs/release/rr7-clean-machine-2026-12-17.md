@@ -8,4 +8,4 @@ PASS: real Chrome dashboard sign-in as admin reached `/dashboard/overview` with 
 
 PASS: AWS CLI through `http://127.0.0.1:1715` created `rr7-clean-bucket`, listed it, deleted it, and listed an empty final result.
 
-FAIL / BLOCKED: unauthenticated requests to both documented issue intake URLs return HTTP 404. The required `beta_feedback.yml` and `compatibility_report.yml` forms are present locally but are not published on the remote default branch. No external participant was enrolled and cohort activation remains off.
+PASS: after source publication, unauthenticated requests to both documented issue intake URLs return HTTP 200 and both YAML forms resolve on the remote default branch. RR-7 passed and the documented beta cohort is active; no external participant has been enrolled yet.

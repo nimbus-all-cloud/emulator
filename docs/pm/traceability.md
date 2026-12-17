@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-17
 **Source:** `features.md` Backlog release-readiness items 1→7
-**Status:** RR-1 through RR-6 PASS; RR-7 blocked on unpublished public intake forms.
+**Status:** RR-1 through RR-7 PASS; beta cohort active.
 
 | ID | Criterion | Surface | Evidence | Status |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@
 | RR-4 | Pinned artifacts | CLI release and signed GHCR digest | Corrected executable archives/checksums; immutable digest | PASS |
 | RR-5 | Security triage | Go/npm/image scans and release signature | Clean patched source scans; verified Cosign signature; explicit residual-risk record | PASS |
 | RR-6 | Distribution decisions | Homebrew, provider mirror/GPG, container registry | Homebrew audit/install/test PASS; provider run 50098061635 and GPG verify PASS; GHCR-only docs | PASS |
-| RR-7 | Clean beta journey and activation | Pinned container, dashboard, SDK proxy, issue forms | Runtime smoke PASS; browser login PASS; S3 lifecycle PASS; both intake URLs HTTP 404 | BLOCKED |
+| RR-7 | Clean beta journey and activation | Pinned container, dashboard, SDK proxy, issue forms | Runtime smoke PASS; browser login PASS; S3 lifecycle PASS; both intake URLs HTTP 200 | PASS |
 
 ## RR-6 closure boundary
 
@@ -24,6 +24,5 @@ interactive GitHub verification remains. The canonical source address is
 ## RR-7 closure boundary
 
 Fresh evidence covers pinned startup, full packaged smoke, real browser login,
-and S3 create/list/delete. Activation requires both documented intake forms to
-resolve without authentication. They exist locally but are not on the remote
-default branch. No participants were enrolled.
+S3 create/list/delete, and HTTP 200 responses for both public intake forms.
+The cohort is active; no external participants have been enrolled yet.

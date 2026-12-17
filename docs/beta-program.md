@@ -1,14 +1,13 @@
 # Nimbus external beta program
 
 **Target Release:** `1.2.1`
-**Status:** Internal validation; no active enrollment
-**Activation:** Blocked by RR-3 through RR-6; RR-7 is NOT-RUN
+**Status:** Beta cohort active; enrollment open
+**Activation:** RR-1 through RR-7 passed on 2026-12-17
 
-This private operating guide defines the process for a future cohort after the
-protected release workflow produces approved, signed `1.2.1` artifacts. Until
-then, all quickstart activity is local source-based validation, not pinned
-release testing. No immutable `1.2.1` image digest or installation commands are
-available before RR-4.
+This private operating guide defines the 5–10 participant design-partner cohort
+for signed `1.2.1` artifacts. Clean pinned-image startup, full runtime smoke,
+browser dashboard login, SDK S3 lifecycle, and both public intake forms passed
+before activation. No external participants have been enrolled yet.
 
 ## Goal and scope
 
@@ -50,8 +49,9 @@ RR-6 pass and all of the following are true:
    the image behavior.
 5. A named release owner and a secure escalation path are available.
 
-Until every condition is met, work remains **internal validation** and
-enrollment remains closed.
+All activation conditions passed on 2026-12-17. Evidence is recorded in
+`docs/release/rr7-clean-machine-2026-12-17.md`; enrollment is open for the
+approved cohort.
 
 ## Participant onboarding after activation
 
@@ -132,15 +132,15 @@ known limits, and a go/no-go decision is recorded.
 
 ## Release-manager checklist
 
-- [ ] Complete RR-2 through RR-6.
-- [ ] Pin the exact verified image digest; do not ask participants to use a mutable tag.
-- [ ] Re-run current packaged-image tests against that digest.
-- [ ] Confirm signature/provenance and protected-workflow approvals.
-- [ ] Reproduce the quickstart on a clean machine.
-- [ ] Confirm no internal-only document is linked from the public site.
-- [ ] Confirm issue forms, security reporting, and triage ownership are live.
-- [ ] Record cohort size, allowed workflows, known limitations, and end date in
-      a private release record.
+- [x] Complete RR-2 through RR-6.
+- [x] Pin the exact verified image digest; do not ask participants to use a mutable tag.
+- [x] Re-run current packaged-image tests against that digest.
+- [x] Confirm signature/provenance and protected-workflow approvals.
+- [x] Reproduce the quickstart on a clean machine.
+- [x] Confirm no internal-only document is linked from the public site.
+- [x] Confirm issue forms, security reporting, and triage ownership are live.
+- [ ] Record actual participants, allowed workflows, known limitations, and end
+      date in a private release record as enrollment proceeds.
 
 ## Participant checklist after activation
 

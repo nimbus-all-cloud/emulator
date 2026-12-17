@@ -2,7 +2,7 @@
 
 **Agent:** Orunassa Agent Swarm v1.20.0
 **Date:** 2026-12-17
-**Active Gate:** RR-7 BLOCKED — public intake forms return 404
+**Active Gate:** Complete — RR-1 through RR-7 PASS; beta cohort active
 
 ## Outcome and task ledger
 
@@ -14,7 +14,7 @@
 | RR-4 publish pinned artifacts | Release engineer | PASS — executable CLI archives/checksums and signed immutable image |
 | RR-5 security triage | Security/release engineer | PASS — source remediated, patched image signed/scanned, residual risk recorded |
 | RR-6 distribution decisions | Release/distribution maintainer | PASS — GHCR-only policy, Homebrew tap, signed provider release |
-| RR-7 activate beta cohort | Release/beta owner | BLOCKED — runtime journey passed; public intake forms unavailable |
+| RR-7 activate beta cohort | Release/beta owner | PASS — runtime journey and public intake forms verified; enrollment open |
 
 ## Verification evidence
 
@@ -26,8 +26,8 @@ The patched emulator image is `ghcr.io/nimbus-all-cloud/emulator@sha256:53cb1f97
 
 Homebrew formula generation was corrected for archive names, versions, checksum validation, Homebrew style, and staged executable installation. `brew audit --strict`, clean installation, and `brew test` pass. Provider `v0.1.1` workflow run 50098061635 passed and its GPG signature verifies. Registry indexing remains unclaimed pending interactive GitHub verification. Details: `docs/release/rr6-distribution-2026-12-17.md`.
 
-RR-7 pulled the pinned image into a fresh container/volume, passed full runtime smoke, real browser dashboard login, and AWS CLI S3 create/list/delete. Both public intake URLs return 404 because the forms are not published on the remote default branch. No participants were enrolled. Details: `docs/release/rr7-clean-machine-2026-12-17.md`.
+RR-7 pulled the pinned image into a fresh container/volume, passed full runtime smoke, real browser dashboard login, and AWS CLI S3 create/list/delete. After source publication, both public intake URLs returned HTTP 200 and both forms resolved remotely. The documented cohort is active; no external participants have been enrolled yet. Details: `docs/release/rr7-clean-machine-2026-12-17.md`.
 
 ## Next step
 
-Approve and publish the source changes containing both issue forms, verify both URLs without authentication, then activate the documented cohort.
+Enroll approved design partners and record non-sensitive cohort details in the private release record.

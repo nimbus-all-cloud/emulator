@@ -24,15 +24,6 @@ Contains a list of features that depends of other features so cannot be implemen
 
 * Backlog
 
-- [ ] **Release-readiness (user-testing gate, do in order).**
-  - [x] 1. Reconcile release truth/docs: aligned `VERSION`, `docs/STATUS.md`, `docs/RUN-REPORT.md`, `README.md`, `docs/BETA-COHORT-ONBOARDING.md`, and `docs/beta-program.md` to target `1.2.1`; removed stale artifact/activation claims and recorded RR-2 through RR-7 explicitly as NOT-RUN or blocked.
-  - [x] 2. Run full verification twice (`make test` twice, plus existing CI gates) and record evidence; fixed the OpenTelemetry semconv schema conflict and completed full-suite Docker/final-image verification on 2026-12-17.
-  - [x] 3. Performed live Flagsmith operator E2E on 2026-12-17: Development `dashboard` off/on/off without restart passed full packaged-runtime smoke in every state; direct SDK-proxy health and S3 ListBuckets passed. Disposable container removed.
-  - [x] 4. Published four CLI 1.2.1 tarballs + `SHA256SUMS`; RR-6 detected missing executables and all archives were rebuilt/reuploaded with binaries and fresh checksums. Signed emulator digest `sha256:53cb1f974133bb6e7e7d259dc4124cd8803cce0ae7d5facd3332c554b3f7ad9a`; pinned onboarding commands added.
-  - [x] 5. Security triage: historical archived-repo alerts superseded by fresh candidate scans; main/example dependencies patched and source scans zero. Patched multi-arch image published and keyless signature verified; residual amd64 BusyBox High/Medium risk explicitly accepted for internal beta pending upstream `r34`.
-  - [x] 6. Distribution decisions closed: `nimbus-all-cloud` provider mirror with verified GPG-signed `v0.1.1`; public Homebrew tap passes audit/install/test; explicit GHCR-only container policy. Registry indexing is not claimed pending interactive authorization.
-  - [ ] 7. Beta activation (BLOCKED): fresh pinned-image runtime smoke, real dashboard login, and SDK S3 create/list/delete passed. Both intake URLs return 404 because their forms are not published on the remote default branch; no external participants enrolled.
-
 - [ ] **Marketplace runner hardening (post-release hardening).**
   - [ ] Network-egress filtering for module runs (bubblewrap sandbox currently shares container network).
   - [ ] cgroup CPU/memory limits for module runs.
@@ -48,9 +39,11 @@ Contains a list of features that depends of other features so cannot be implemen
 
 * To-Do
 
-- [ ] (Release gate sequence) Execute Backlog "Release-readiness" items 1→7 in order; move each to Implemented only after validation evidence is recorded (tests/logs/digests/docs updated).
+- [ ] Enroll approved design partners into the active beta cohort and record non-sensitive participant/workflow details in the private release record.
 
 * Implemented
+
+- RR-7: Passed clean pinned-container runtime smoke, real browser dashboard login, SDK S3 create/list/delete, and public HTTP 200 checks for both intake forms after source publication. Activated the documented 5–10 participant cohort; no external participants enrolled yet. (2026-12-17)
 
 - RR-6: Established GHCR-only distribution, public Homebrew tap with passing audit/install/test, and `nimbus-all-cloud/terraform-provider-nimbus` with a verified GPG-signed `v0.1.1` release. Corrected the RR-4 CLI archives to include executables. Registry indexing remains unclaimed pending interactive authorization. (2026-12-17)
 
@@ -60,7 +53,7 @@ Contains a list of features that depends of other features so cannot be implemen
 
 - RR-3: Passed live Flagsmith off/on/off without restart, full packaged smoke in every state, and direct SDK-proxy S3 checks. (2026-12-17)
 
-- RR-2: Passed `make test` twice including Marketplace, all listed CI/build gates, shell syntax, operator image build, focused OTel packages, rebuilt full-suite Docker test target, final Docker build, and `verify-emulator.sh`; resolved the initial Docker failure by updating `pkg/observability/tracing.go` to semconv `v1.43.0` and formatting `features_test.go`. RR-3 through RR-6 subsequently passed; RR-7 remains blocked only by unpublished public intake forms. (2026-12-17)
+- RR-2: Passed `make test` twice including Marketplace, all listed CI/build gates, shell syntax, operator image build, focused OTel packages, rebuilt full-suite Docker test target, final Docker build, and `verify-emulator.sh`; resolved the initial Docker failure by updating `pkg/observability/tracing.go` to semconv `v1.43.0` and formatting `features_test.go`. RR-3 through RR-7 subsequently passed and the beta cohort is active. (2026-12-17)
 
 - RR-1: Reconciled all six release sources to `1.2.1` internal validation, removed stale artifact and active-enrollment claims, recorded RR-2 through RR-7 as NOT-RUN or blocked, and verified the owned documents with read-back, targeted searches, and `git diff --check`. (2026-12-17)
 
@@ -97,7 +90,6 @@ Contains a list of features that depends of other features so cannot be implemen
 
 * Blocked
 
-- [ ] **Beta cohort public activation** — RR-7 runtime, browser login, and S3 lifecycle passed; blocked because Beta Feedback and Compatibility Report public URLs return 404 until the local issue forms are published. No participants enrolled.
 - [ ] **Terraform Registry indexing** — provider mirror and verified GPG-signed release are ready; Registry publication requires interactive GitHub verification and must not be claimed yet.
 - [ ] **Marketplace hardening: kernel-level runner (gVisor/Kata) & strong isolation claims** — blocked by runtime/platform support decision and security design; current bubblewrap sandbox shares network and lacks cgroup limits (cannot claim untrusted-module isolation).
 - [ ] **MiroFish go-to-market validation gate (GO/REVISE/STOP)** — blocked by missing MiroFish credentials/runtime (`LLM_*`, `ZEP_API_KEY`) and an actual simulation run; existing `docs/validation` is evidence-only/NOT-RUN (do not cite as market proof).
