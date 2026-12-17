@@ -4,7 +4,7 @@
 # server binary that exposes the cloud and admin APIs.
 
 # ── Stage 1: embedded dashboard build ────────────────────────────────────────
-FROM node:22-alpine3.24 AS dashboard
+FROM node:26-alpine3.24 AS dashboard
 WORKDIR /build/dashboard
 COPY dashboard/ ./
 RUN npm ci --no-audit --no-fund && npm test && npm run build
