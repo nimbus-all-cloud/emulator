@@ -1,0 +1,77 @@
+
+Report Summary
+
+┌─────────────────────────────────────┬───────┬─────────────────┐
+│               Target                │ Type  │ Vulnerabilities │
+├─────────────────────────────────────┼───────┼─────────────────┤
+│ dashboard/package-lock.json         │  npm  │        0        │
+├─────────────────────────────────────┼───────┼─────────────────┤
+│ deploy/operator/go.mod              │ gomod │        0        │
+├─────────────────────────────────────┼───────┼─────────────────┤
+│ examples/terratest/s3-module/go.mod │ gomod │        6        │
+├─────────────────────────────────────┼───────┼─────────────────┤
+│ go.mod                              │ gomod │        5        │
+└─────────────────────────────────────┴───────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+examples/terratest/s3-module/go.mod (gomod)
+===========================================
+Total: 6 (UNKNOWN: 1, LOW: 0, MEDIUM: 3, HIGH: 2, CRITICAL: 0)
+
+┌───────────────────────────────┬─────────────────┬──────────┬────────┬───────────────────┬──────────────────────────────────────┬──────────────────────────────────────────────────────────────┐
+│            Library            │  Vulnerability  │ Severity │ Status │ Installed Version │            Fixed Version             │                            Title                             │
+├───────────────────────────────┼─────────────────┼──────────┼────────┼───────────────────┼──────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ github.com/klauspost/compress │ CVE-2026-116591 │ HIGH     │ fixed  │ v1.16.5           │ 1.20.2                               │ github.com/klauspost/compress/zstd: klauspost/compress:      │
+│                               │                 │          │        │                   │                                      │ Denial of Service via crafted zstd compressed input          │
+│                               │                 │          │        │                   │                                      │ https://avd.aquasec.com/nvd/cve-2026-116591                  │
+│                               ├─────────────────┤          │        │                   ├──────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                               │ CVE-2026-63209  │          │        │                   │ 1.18.7                               │ github.com/klauspost/compress: klauspost/compress: Denial of │
+│                               │                 │          │        │                   │                                      │ Service via integer overflow in dictionary processing        │
+│                               │                 │          │        │                   │                                      │ https://avd.aquasec.com/nvd/cve-2026-63209                   │
+├───────────────────────────────┼─────────────────┼──────────┤        ├───────────────────┼──────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ github.com/ulikunitz/xz       │ CVE-2025-58058  │ MEDIUM   │        │ v0.5.10           │ 0.5.15                               │ github.com/ulikunitz/xz: github.com/ulikunitz/xz leaks       │
+│                               │                 │          │        │                   │                                      │ memory                                                       │
+│                               │                 │          │        │                   │                                      │ https://avd.aquasec.com/nvd/cve-2025-58058                   │
+├───────────────────────────────┼─────────────────┤          │        ├───────────────────┼──────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│ golang.org/x/crypto           │ CVE-2026-56855  │          │        │ v0.55.0           │ 0.56.0                               │ golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of  │
+│                               │                 │          │        │                   │                                      │ Service via crafted messages                                 │
+│                               │                 │          │        │                   │                                      │ https://avd.aquasec.com/nvd/cve-2026-56855                   │
+│                               ├─────────────────┤          │        │                   │                                      ├──────────────────────────────────────────────────────────────┤
+│                               │ CVE-2026-78662  │          │        │                   │                                      │ golang.org/x/crypto/ssh: golang.org/x/crypto/ssh: Denial of  │
+│                               │                 │          │        │                   │                                      │ Service via channel request flooding                         │
+│                               │                 │          │        │                   │                                      │ https://avd.aquasec.com/nvd/cve-2026-78662                   │
+│                               ├─────────────────┼──────────┤        │                   ├──────────────────────────────────────┼──────────────────────────────────────────────────────────────┤
+│                               │ GO-2026-5932    │ UNKNOWN  │        │                   │ 0.58.1-0.20261009181718-2f1f834330b2 │ The golang.org/x/crypto/openpgp package is unmaintained,     │
+│                               │                 │          │        │                   │                                      │ unsafe by design, and has known security...                  │
+└───────────────────────────────┴─────────────────┴──────────┴────────┴───────────────────┴──────────────────────────────────────┴──────────────────────────────────────────────────────────────┘
+
+go.mod (gomod)
+==============
+Total: 5 (UNKNOWN: 1, LOW: 0, MEDIUM: 1, HIGH: 3, CRITICAL: 0)
+
+┌─────────────────────┬────────────────┬──────────┬────────┬───────────────────┬──────────────────────────────────────┬────────────────────────────────────────────────────────────┐
+│       Library       │ Vulnerability  │ Severity │ Status │ Installed Version │            Fixed Version             │                           Title                            │
+├─────────────────────┼────────────────┼──────────┼────────┼───────────────────┼──────────────────────────────────────┼────────────────────────────────────────────────────────────┤
+│ golang.org/x/crypto │ GO-2026-5932   │ UNKNOWN  │ fixed  │ v0.58.0           │ 0.58.1-0.20261009181718-2f1f834330b2 │ The golang.org/x/crypto/openpgp package is unmaintained,   │
+│                     │                │          │        │                   │                                      │ unsafe by design, and has known security...                │
+├─────────────────────┼────────────────┼──────────┤        ├───────────────────┼──────────────────────────────────────┼────────────────────────────────────────────────────────────┤
+│ golang.org/x/net    │ CVE-2026-78661 │ HIGH     │        │ v0.61.0           │ 0.62.0                               │ golang.org/x/net/html: golang.org/x/net/html: Denial of    │
+│                     │                │          │        │                   │                                      │ Service via crafted HTML input                             │
+│                     │                │          │        │                   │                                      │ https://avd.aquasec.com/nvd/cve-2026-78661                 │
+│                     ├────────────────┤          │        │                   ├──────────────────────────────────────┼────────────────────────────────────────────────────────────┤
+│                     │ CVE-2026-97044 │          │        │                   │ 0.64.0                               │ Conversion of Unicode hostnames to ASCII did not limit the │
+│                     │                │          │        │                   │                                      │ maximum siz...                                             │
+│                     │                │          │        │                   │                                      │ https://avd.aquasec.com/nvd/cve-2026-97044                 │
+│                     ├────────────────┤          │        │                   │                                      ├────────────────────────────────────────────────────────────┤
+│                     │ CVE-2026-97047 │          │        │                   │                                      │ A malicious backend returning a very large number of       │
+│                     │                │          │        │                   │                                      │ trailers could ca...                                       │
+│                     │                │          │        │                   │                                      │ https://avd.aquasec.com/nvd/cve-2026-97047                 │
+│                     ├────────────────┼──────────┤        │                   ├──────────────────────────────────────┼────────────────────────────────────────────────────────────┤
+│                     │ CVE-2026-97045 │ MEDIUM   │        │                   │ 0.62.0                               │ golang.org/x/net/html: golang.org/x/net/html: Cross-Site   │
+│                     │                │          │        │                   │                                      │ Scripting via improper namespace handling during HTML      │
+│                     │                │          │        │                   │                                      │ rendering                                                  │
+│                     │                │          │        │                   │                                      │ https://avd.aquasec.com/nvd/cve-2026-97045                 │
+└─────────────────────┴────────────────┴──────────┴────────┴───────────────────┴──────────────────────────────────────┴────────────────────────────────────────────────────────────┘

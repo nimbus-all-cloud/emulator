@@ -11,9 +11,9 @@ the GitHub Container Registry (GHCR):
 
 | Image | Build context | Purpose |
 |-------|---------------|---------|
-| `ghcr.io/nimbus-emulator/emulator` | `apps/emulator/` | Gateway, provider emulators, dashboard, and Marketplace validation tools |
-| `ghcr.io/nimbus-emulator/site` | `apps/site/` | Static landing page and public usage documentation |
-| `ghcr.io/nimbus-emulator/operator` | `deploy/operator/` | Kubernetes reconciliation controller |
+| `ghcr.io/nimbus-all-cloud/emulator` | `apps/emulator/` | Gateway, provider emulators, dashboard, and Marketplace validation tools |
+| `ghcr.io/nimbus-all-cloud/site` | `apps/site/` | Static landing page and public usage documentation |
+| `ghcr.io/nimbus-all-cloud/operator` | `deploy/operator/` | Kubernetes reconciliation controller |
 
 The dashboard is not a separate image. It is compiled from
 `apps/emulator/dashboard/` and embedded into the emulator image.
@@ -21,7 +21,7 @@ The dashboard is not a separate image. It is compiled from
 ## Registry strategy
 
 GHCR is the primary public registry: it needs no paid organization, the
-packages attach to the `nimbus-emulator/nimbus` repository, anonymous pulls
+packages attach to the `nimbus-all-cloud/nimbus` repository, anonymous pulls
 work once each package is public, and the keyless Cosign flow is unchanged.
 
 ## One-time GitHub setup
@@ -52,7 +52,7 @@ it to the repository (Packages → package settings, or with a maintainer PAT):
 
 ```bash
 for pkg in emulator site operator; do
-  gh api -X PATCH "/orgs/nimbus-emulator/packages/container/${pkg}" \
+  gh api -X PATCH "/orgs/nimbus-all-cloud/packages/container/${pkg}" \
     -f visibility=public
 done
 ```
@@ -94,7 +94,7 @@ apps/emulator/scripts/verify-terratest-example.sh nimbus/emulator:1.1.0-candidat
 ```
 
 The local `-candidate`/`-tests` tags are throwaway and never pushed; the
-published coordinates are always the `ghcr.io/nimbus-emulator/*` names.
+published coordinates are always the `ghcr.io/nimbus-all-cloud/*` names.
 
 ## Publish workflow
 
@@ -157,18 +157,18 @@ The workflow serializes per ref (`emulator-release-${{ github.ref }}`,
 Replace `1.1.0` below with the released version:
 
 ```bash
-docker pull ghcr.io/nimbus-emulator/emulator:1.1.0
-docker pull ghcr.io/nimbus-emulator/site:1.1.0
-docker pull ghcr.io/nimbus-emulator/operator:1.1.0
+docker pull ghcr.io/nimbus-all-cloud/emulator:1.1.0
+docker pull ghcr.io/nimbus-all-cloud/site:1.1.0
+docker pull ghcr.io/nimbus-all-cloud/operator:1.1.0
 
-docker image inspect ghcr.io/nimbus-emulator/emulator:1.1.0 --format '{{.RepoDigests}}'
+docker image inspect ghcr.io/nimbus-all-cloud/emulator:1.1.0 --format '{{.RepoDigests}}'
 ```
 
 Verify the keyless signature on the immutable digest:
 
 ```bash
-cosign verify ghcr.io/nimbus-emulator/emulator@<digest> \
-  --certificate-identity-regexp "^https://github.com/nimbus-emulator/nimbus/.github/workflows/release.yml@" \
+cosign verify ghcr.io/nimbus-all-cloud/emulator@<digest> \
+  --certificate-identity-regexp "^https://github.com/nimbus-all-cloud/nimbus/.github/workflows/release.yml@" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 

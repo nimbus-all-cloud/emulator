@@ -1,58 +1,114 @@
-# Feature migration plan: Flagsmith OSS default delivery
+# Release-readiness execution plan
 
-**Date:** 2026-12-04 (updated 2026-12-10)
-**Status:** Implemented; focused race tests, build/vet, Compose validation, and self-host health smoke passed.
-**Scope:** Replace process-local-only dashboard flag delivery with open-source Flagsmith OSS (default) while preserving the dashboard default-on, environment recovery behavior, and all non-presentation functionality.
+**Date:** 2026-12-17
+**Scope:** `FEATURES.md` Backlog release-readiness items 1→7 only
+**Target release:** `1.2.1` (the target stated by the backlog and validation evidence)
+**Execution rule:** one gate at a time; a gate opens only after every preceding gate has passed and its evidence is recorded.
 
-## Decision record / assumptions
+## Idea-validation handoff
 
-`docs/feature-delivery.md` is the operator guide; ADR 0002 (`docs/adr/0002-flagsmith-default-feature-delivery.md`) is the decision record.
+On 2026-12-17 the user explicitly approved **BYPASSED** for the idea-validation gate for this implementation-only release-readiness continuation. The recorded repository decision was `REVISE` and MiroFish was `NOT-RUN`; the bypass authorizes execution only. It is **not** market validation, simulated-user evidence, demand proof, pricing validation, or approval of acquisition claims. Provisional recommendations V1–V8 remain provisional. Release claims must be limited to verified product behavior.
 
-- `featuregate.Dashboard` remains the sole key and its wire name is exactly `dashboard`; no auth, authorization, licensing, migrations, destructive safety, provider correctness, health, readiness, or SDK proxy behavior may depend on it.
-- Flagsmith OSS is the default provider (`NIMBUS_FLAGSMITH_ENABLED` default `1`). Backend-only server-side evaluation uses a server/environment SDK key, never a browser/client key or an admin API token.
-- `NIMBUS_DASHBOARD_ENABLED` remains the deterministic local fallback/initial value and defaults to `1`. Its existing boolean parsing and invalid-value startup error remain unchanged; environment edits themselves remain restart-scoped.
-- If Flagsmith is enabled but the server key is empty, Nimbus falls back to the env gate (graceful, no broken startup).
-- A successful remote evaluation overrides the environment fallback without rebuild/restart. Before the first success, use the parsed environment value. After a success, timeouts, HTTP/client errors, malformed responses, and Flagsmith outages retain the last known-good value; never reset to `true` or `false` merely because polling failed.
-- Polling is eventually consistent (default 30 seconds, bounded/configurable). There is no identity targeting, percentage rollout, entitlement, or per-request remote network call in this migration.
-- Self-host image pinned in `compose.flagsmith.yaml`; confirm version/license from official Flagsmith sources before claiming externally.
+## Gate decomposition
 
-## Configuration and interfaces
+### 1. Reconcile release truth and documentation
 
-- Retain `featuregate.Gate` with `Enabled(Key) bool` and `app.Options.Features` injection so existing static tests/consumers remain valid.
-- Add a backend `FlagsmithGate` implementing `Gate`, constructed by `NewFlagsmithGate(Config, *slog.Logger)`. Keep its HTTP evaluator behind a small unexported interface such as `Evaluator.Evaluate(context.Context, Key) (bool, error)` for deterministic fake-client tests.
-- Give `FlagsmithGate` bounded lifecycle methods `Start(context.Context)` and `Close() error`; cache immutable key/value snapshots atomically and have `app` stop only the gate it owns during graceful shutdown. Injected test gates are not closed by `app`.
-- Introduce env-backed `Config`: `NIMBUS_FLAGSMITH_ENABLED` (default `1` per ADR 0002), `NIMBUS_FLAGSMITH_SERVER_KEY` (environment SDK key; empty uses the environment fallback), `NIMBUS_FLAGSMITH_URL` (default hosted API base, overridable for self-host), `NIMBUS_FLAGSMITH_POLL_INTERVAL` (default `30s`), and `NIMBUS_FLAGSMITH_TIMEOUT` (default `5s`). Reject malformed intervals/timeouts clearly; missing key and remote network failure must not reject startup.
-- Change `webui.Options.DashboardEnabled` from a startup boolean to a per-request callback such as `DashboardEnabled func() bool`, supplied by `features.Enabled(featuregate.Dashboard)`. Keep `/` provider-request precedence and existing enabled/disabled route contracts. Update `App.FeatureEnabled` comments/banner wording so they describe the current value and startup banner respectively.
+- **Owner:** Release manager with documentation maintainer.
+- **Dependencies:** BYPASSED continuation approval; no other release gate.
+- **Work:** Reconcile `VERSION`, `docs/STATUS.md`, `docs/RUN-REPORT.md`, `README.md`, `docs/BETA-COHORT-ONBOARDING.md`, and `docs/beta-program.md` to `1.2.1`; reconcile image/artifact namespaces; remove mixed or stale readiness claims; label every unexecuted check `NOT-RUN`.
+- **DoD:** All six named documents identify one target and consistent artifact namespace; historical `1.2.0`/`1.1.0` readiness language is corrected or clearly historical; live Flagsmith, full-suite confirmation, publishing, security, distribution, and cohort checks have truthful states; dated evidence is attached.
 
-## Delivery waves
+### 2. Run full verification twice
 
-### Wave 1 — backend
+- **Owner:** QA/release engineer; component owners fix confirmed regressions.
+- **Dependencies:** Gate 1 complete.
+- **Work:** Run `make test` twice and all existing CI gates; retain commands, timestamps, logs, and commit identity; investigate any failure before proceeding.
+- **DoD:** Both complete `make test` runs and existing CI gates pass on the same release candidate; specifically confirm `pkg/marketplace.TestValidationHistoryIsWorkspaceScopedAndRoundTripsEvidence`; any regression is fixed and the affected full sequence rerun. An isolated passing test cannot substitute for full-suite evidence.
 
-1. Preserve `Set`, `Static`, `Defaults`, `FromEnv`, and `Gate`; add environment configuration parsing plus the cached/polling `FlagsmithGate` using the official supported Go integration or bounded HTTP API client selected after source review. Avoid a mandatory runtime dependency when disabled.
-2. Compose the default gate in `app.New`: parse env first, return static gate when Flagsmith is disabled, otherwise start the remote poller from that fallback. Wire shutdown without goroutine leaks.
-3. Evaluate the dashboard gate on each UI request rather than capturing `features.Enabled` once. Do not add flags around auth middleware, APIs, migrations, provider routing, or data operations.
-4. Update stale package/app comments from immutable-startup behavior to static-env versus polled-remote behavior.
+### 3. Perform live Flagsmith operator E2E
 
-### Wave 2 — self-host infrastructure
+- **Owner:** Runtime/dashboard owner with a Flagsmith operator.
+- **Dependencies:** Gate 2 complete; operator-provided `NIMBUS_FLAGSMITH_SERVER_KEY`; boolean `dashboard` in the same environment.
+- **Work:** Recreate Nimbus, remotely toggle `dashboard` off→on→off, observe each transition after polling without restart, and exercise health, authentication, admin, licensing, and SDK proxy during toggles.
+- **DoD:** Dated live evidence proves all three transitions and unaffected non-dashboard behavior; secrets are excluded from artifacts; failure blocks Gate 4. Existing automated same-process tests support but do not replace this check.
 
-1. Add an opt-in `compose.flagsmith.yaml` overlay with pinned open-source Flagsmith and required database services, health/dependency ordering, persistent volume, private service networking, and no mandatory exposure beyond the local administration port documented for initial setup. Do not make base `compose.yaml` require Flagsmith.
-2. Wire emulator `NIMBUS_FLAGSMITH_*` values in the overlay; keep the server key in the operator's untracked `.env`/secret store and never commit a real key. Preserve base dashboard recovery and existing Compose behavior when the overlay is absent.
-3. Add placeholder-only settings to `.env.example`. Keep this wave Compose-only unless a separate Helm/raw-Kubernetes requirement is approved; do not silently expand deployment scope.
+### 4. Build, pin, and publish release artifacts
 
-### Wave 3 — documentation
+- **Owner:** Release engineer.
+- **Dependencies:** Gates 1–3 complete; signing/publishing credentials and registries available.
+- **Work:** Produce multi-architecture CLI tarballs and `SHA256SUMS`; push and sign the `1.2.1` GHCR image; capture its immutable digest; update onboarding/install documentation with exact digests and checksums.
+- **DoD:** CLI archives and checksums verify; the signed image digest is independently retrievable; published install commands use immutable references; artifact/version/namespace consistency is rechecked. Mutable tags alone are insufficient.
 
-1. Rewrite `docs/feature-delivery.md` with the ADR, architecture, setup, creating the `dashboard` boolean flag, enabling/disabling it, poll delay, exact fallback/outage semantics, backup/TLS/network/authentication guidance, and emergency recovery (`NIMBUS_FLAGSMITH_ENABLED=0` plus `NIMBUS_DASHBOARD_ENABLED` at restart).
-2. Update current architecture/spec documentation that calls the gate immutable (`docs/architecture.md`, `docs/frontend-separation.md`, and relevant `docs/project/specs/core.md` sections) without rewriting historical release notes.
-3. Preserve the user's existing `Makefile` and `README.md` edits; do not modify those files for this feature. Use the canonical feature-delivery guide for operator instructions.
+### 5. Triage Dependabot and security backlog
 
-## Verification
+- **Owner:** Security lead with dependency/component maintainers.
+- **Dependencies:** Gates 1–4 complete; alert inventory and dependency-update access.
+- **Work:** Triage the recorded 157 alerts (9 critical, 59 high, 73 moderate, 16 low), prioritizing critical/high; bump dependencies with regression tests; document accepted risk and false positives with rationale and review/expiry ownership.
+- **DoD:** Every alert has a dated disposition; no unresolved Critical finding remains; High findings are fixed or explicitly risk-accepted; dependency changes pass targeted and full regression verification; the final release candidate is retested if artifacts changed.
 
-- **Unit:** env defaults/overrides/invalid values; disabled mode performs no network calls; missing key/config errors; `dashboard` mapping and unknown-key false; initial env fallback; successful on/off refresh; malformed/timeout/HTTP failures before and after first success; last-known-good retention; poll cancellation/close; concurrent reads/race safety.
-- **App/UI:** two fake-gate states verify root redirect/headless JSON, dashboard/login/assets 404 behavior, `/docs` behavior, and provider-root precedence. A mutable fake gate toggled against the same running app proves no rebuild/restart; auth, health/readiness, admin/provider APIs, and SDK proxy continue in both states.
-- **Commands:** focused `go test ./pkg/featuregate ./pkg/app ./pkg/webui`, then focused `go test -race` for the same packages, the normal full Go suite, and `docker compose -f compose.yaml -f compose.flagsmith.yaml config` (with placeholder secrets) plus existing `make compose-check`.
-- **Self-host smoke:** with a disposable local Flagsmith stack and test key, start with remote unavailable to prove env-fallback startup, toggle `dashboard` off/on and observe each change within the configured poll interval without recreating Nimbus, stop/restart Flagsmith to prove last-known-good behavior, and verify backend/auth/API health throughout. Remove disposable resources afterward.
-- **Scope audit:** review status/diff and confirm no user Makefile/README edits, conformance output, credentials, or unrelated files were changed. No commit under this planning task.
+### 6. Close distribution decisions
 
-## Risks / exit criteria
+- **Owner:** Product maintainer/release owner (maintainer-owned external decisions).
+- **Dependencies:** Gates 1–5 complete; namespace, GPG key, repository, and registry policy decisions.
+- **Work:** Decide and document Terraform Registry namespace plus GPG signing for `terraform-provider-nimbus`; Homebrew tap repository and automation; Docker Hub dual publishing or an explicit GHCR-only policy; update distribution docs/workflows.
+- **DoD:** All three decisions and owners are recorded; applicable workflows/docs match the decisions; required credentials/repositories are confirmed; any deliberately unpublished channel has an explicit supported-install policy.
 
-Avoid stale-cache races, per-request latency, secret logging, polling goroutine leaks, and accidental auth gating. Remote unavailability must never prevent Nimbus startup. Delivery is complete only when dynamic on/off and both outage phases are demonstrated, disabled-mode behavior remains unchanged, deployment/docs are reproducible, and all focused/full checks pass or unrelated failures are explicitly reported.
+### 7. Activate the beta cohort
+
+- **Owner:** Beta program lead with release and support owners.
+- **Dependencies:** Gates 1–6 all pass; pinned artifacts and support/intake routes ready.
+- **Work:** On a clean machine, run quickstart from the pinned digest, log into the dashboard, create/list/delete through the documented SDK proxy, and verify feedback and compatibility intake; only then activate the cohort.
+- **DoD:** Fresh clean-machine evidence covers the full journey and both intake paths; onboarding uses the signed immutable release; the 5–10 participant cohort may be activated only after every check passes; outcomes and failures are recorded without overstating readiness.
+
+## MoSCoW prioritization
+
+- **Must:** Gates 1–7, in order; truthful evidence; security dispositions; immutable signed artifacts; maintainer distribution decisions.
+- **Should:** Rerun artifact-producing gates after release-candidate changes; retain concise logs and independent checksum/digest checks.
+- **Could:** Improve evidence formatting and automation where it does not delay or bypass a gate.
+- **Won't (this continuation):** Marketplace runner hardening, product backlog features, new feature flags, market research, or claims derived from the BYPASSED gate.
+
+## Top risks and controls
+
+| Risk | Impact | Control / stop condition |
+|---|---|---|
+| Version or namespace drift reaches testers | High | Gate 1 consistency review; recheck after Gate 4. |
+| Marketplace history failure or another regression is intermittent | High | Two complete runs plus CI; any failure stops Gate 2. |
+| Live Flagsmith behavior differs from automated tests | High | Operator off/on/off and unaffected-surface evidence mandatory. |
+| Mutable or unsigned artifacts invalidate reproducibility | High | Signed immutable digest and checksum verification mandatory. |
+| Critical/High vulnerabilities remain ambiguous | High | Explicit dispositions; unresolved Critical blocks activation. |
+| External credentials or namespace decisions stall distribution | Medium | Maintainer owner named at Gate 6; record explicit policy where applicable. |
+| Cohort activates before prerequisites pass | High | Gate 7 remains blocked until Gates 1–6 have passing evidence. |
+
+## Sequential wave plan
+
+| Wave | Gate | Entry evidence | Exit / handoff |
+|---|---|---|---|
+| R1 | Release truth | BYPASSED authorization | Consistent `1.2.1` docs and explicit NOT-RUN ledger |
+| R2 | Verification | R1 passed | Two full passes and existing CI passes on one candidate |
+| R3 | Live feature delivery | R2 passed | Remote off/on/off plus unaffected-surface evidence |
+| R4 | Artifacts | R3 passed | Checksums, signed immutable image digest, updated installs |
+| R5 | Security | R4 passed | Complete alert disposition and regression evidence |
+| R6 | Distribution | R5 passed | Maintainer decisions and aligned docs/workflows |
+| R7 | Beta activation | R6 passed | Clean-machine golden path and intake evidence; cohort activation |
+
+No parallel wave may bypass this sequence. If a later gate changes the release candidate, the release owner must identify and rerun affected earlier verification before continuing.
+
+## Flagsmith rollout plan
+
+The only runtime flag in scope is the existing **`dashboard`** boolean gate; **no new flags** are authorized.
+
+- **Owner:** Runtime/dashboard owner; Flagsmith operator supplies and protects the environment server key.
+- **Safe defaults:** Existing `NIMBUS_DASHBOARD_ENABLED` supplies the initial/offline value; after a successful remote evaluation, outages retain the last-known-good value. Missing key/outage must not block startup.
+- **Enabled:** Dashboard presentation is available under existing authentication and routing behavior.
+- **Disabled:** Dashboard presentation is unavailable; health, authentication, admin, licensing, provider behavior, migrations, and SDK proxy remain independent of the flag.
+- **Rollout:** Configure the same environment/key, recreate Nimbus, then remote off→on→off with poll observation and no restart (Gate 3).
+- **Rollback:** Remote disable `dashboard`; for Flagsmith control-plane recovery use the documented existing environment fallback at restart. No security, licensing, payment, audit, or data-integrity control may be flag-gated.
+
+## Scrum-master alignment — 2026-12-17
+
+- **Sprint goal:** Produce a reproducible, secure, supportable `1.2.1` candidate and activate beta only after all release evidence passes.
+- **Daily order:** Review the active gate's evidence, failures, owner action, and external blocker; do not pull later gates forward.
+- **Standup prompts:** What evidence closed since yesterday? What blocks the active gate today? Did the candidate or artifacts change enough to require earlier-gate reruns?
+- **Review:** Demonstrate dated artifacts/logs per gate and inspect traceability rows; partial or isolated checks remain open.
+- **Retrospective:** After Gate 7, capture test determinism, release-doc drift, operator setup, dependency triage, and clean-machine onboarding lessons.
+- **Escalation:** Regressions go to component owners; Flagsmith credentials to its operator; registry/signing/repository policy to maintainers; unresolved Critical security findings block activation.

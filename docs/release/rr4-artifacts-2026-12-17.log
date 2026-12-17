@@ -1,0 +1,10 @@
+2026-12-17T14:14:45Z
+Emulator: ghcr.io/nimbus-all-cloud/emulator@sha256:7e03daf325fb044e9398b2694b644a921354d46a795632103c55d0c0d4b7247b
+Operator: ghcr.io/nimbus-all-cloud/operator@sha256:1e593527079905d9e54cb44f2c3e45b5afe54b0ee840920b8bd3ba64cbec5c81
+Signed release workflow: https://github.com/nimbus-all-cloud/emulator/actions/runs/47240137262
+CLI release: https://github.com/nimbus-all-cloud/cli/releases/tag/v1.2.1
+CLI source: 47dffd319ccca0e379a6907286239f63ecdaecc1
+nimbus_1.2.1_darwin-amd64.tar.gz: OK
+nimbus_1.2.1_darwin-arm64.tar.gz: OK
+nimbus_1.2.1_linux-amd64.tar.gz: OK
+nimbus_1.2.1_linux-arm64.tar.gz: OK

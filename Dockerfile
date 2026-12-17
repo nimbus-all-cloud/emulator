@@ -91,7 +91,7 @@ RUN go test ./...
 
 # ── Stage 3: emulator runtime ────────────────────────────────────────────────
 # alpine:3.24 is a multi-arch official image (linux/amd64 + linux/arm64).
-FROM alpine:3.24
+FROM alpine:3.24 AS runtime
 # Git and the OpenSSH client are required by Terraform Registry modules used
 # during Marketplace validation. The sandbox binds this toolchain read-only.
 RUN apk upgrade --no-cache && \

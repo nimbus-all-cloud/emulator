@@ -11,13 +11,16 @@ mkdir -p "$(dirname "${output_file}")"
 
 get_sha() {
   local pattern="$1"
-  grep "${pattern}" "${shasums_file}" | awk '{print $1}'
+  awk -v pattern="${pattern}" '$2 == pattern || $2 == "*" pattern { print $1; exit }' "${shasums_file}"
 }
 
-sha_darwin_arm64=$(get_sha "nimbus_${version}_darwin_arm64.tar.gz")
-sha_darwin_amd64=$(get_sha "nimbus_${version}_darwin_amd64.tar.gz")
-sha_linux_arm64=$(get_sha "nimbus_${version}_linux_arm64.tar.gz")
-sha_linux_amd64=$(get_sha "nimbus_${version}_linux_amd64.tar.gz")
+sha_darwin_arm64=$(get_sha "nimbus_${version}_darwin-arm64.tar.gz")
+sha_darwin_amd64=$(get_sha "nimbus_${version}_darwin-amd64.tar.gz")
+sha_linux_arm64=$(get_sha "nimbus_${version}_linux-arm64.tar.gz")
+sha_linux_amd64=$(get_sha "nimbus_${version}_linux-amd64.tar.gz")
+for sha in "${sha_darwin_arm64}" "${sha_darwin_amd64}" "${sha_linux_arm64}" "${sha_linux_amd64}"; do
+  [[ ${sha} =~ ^[0-9a-f]{64}$ ]] || { echo "missing or invalid SHA256 in ${shasums_file}" >&2; exit 1; }
+done
 
 cat << FORMULA > "${output_file}"
 # typed: false
@@ -26,49 +29,40 @@ cat << FORMULA > "${output_file}"
 class Nimbus < Formula
   desc "Local AWS, Azure, and GCP multi-cloud emulator and testing toolchain"
   homepage "https://github.com/nimbus-all-cloud/emulator"
-  version "${version}"
   license "Apache-2.0"
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/nimbus-all-cloud/cli/releases/download/v#{version}/nimbus_#{version}_darwin_arm64.tar.gz"
+      url "https://github.com/nimbus-all-cloud/cli/releases/download/v${version}/nimbus_${version}_darwin-arm64.tar.gz"
       sha256 "${sha_darwin_arm64}"
 
-      def install
-        bin.install "nimbus"
-      end
     end
     if Hardware::CPU.intel?
-      url "https://github.com/nimbus-all-cloud/cli/releases/download/v#{version}/nimbus_#{version}_darwin_amd64.tar.gz"
+      url "https://github.com/nimbus-all-cloud/cli/releases/download/v${version}/nimbus_${version}_darwin-amd64.tar.gz"
       sha256 "${sha_darwin_amd64}"
 
-      def install
-        bin.install "nimbus"
-      end
     end
   end
 
   on_linux do
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/nimbus-all-cloud/cli/releases/download/v#{version}/nimbus_#{version}_linux_arm64.tar.gz"
+      url "https://github.com/nimbus-all-cloud/cli/releases/download/v${version}/nimbus_${version}_linux-arm64.tar.gz"
       sha256 "${sha_linux_arm64}"
 
-      def install
-        bin.install "nimbus"
-      end
     end
     if Hardware::CPU.intel?
-      url "https://github.com/nimbus-all-cloud/cli/releases/download/v#{version}/nimbus_#{version}_linux_amd64.tar.gz"
+      url "https://github.com/nimbus-all-cloud/cli/releases/download/v${version}/nimbus_${version}_linux-amd64.tar.gz"
       sha256 "${sha_linux_amd64}"
 
-      def install
-        bin.install "nimbus"
-      end
     end
   end
 
+  def install
+    bin.install "nimbus"
+  end
+
   test do
-    system "#{bin}/nimbus", "version"
+    system bin/"nimbus", "version"
   end
 end
 FORMULA

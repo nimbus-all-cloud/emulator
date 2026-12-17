@@ -1,0 +1,812 @@
+#0 building with "kiri" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 6.54kB 0.0s done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 ...
+
+#3 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 1.2s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 done
+#4 CACHED
+
+#5 [linux/arm64 internal] load metadata for ghcr.io/opentofu/opentofu:1.12.6-minimal
+#5 ...
+
+#6 [auth] opentofu/opentofu:pull token for ghcr.io
+#6 DONE 0.0s
+
+#7 [auth] library/alpine:pull token for registry-1.docker.io
+#7 DONE 0.0s
+
+#8 [auth] library/node:pull token for registry-1.docker.io
+#8 DONE 0.0s
+
+#9 [auth] library/golang:pull token for registry-1.docker.io
+#9 DONE 0.0s
+
+#10 [linux/arm64 internal] load metadata for docker.io/library/golang:1.27.2-alpine
+#10 ...
+
+#11 [linux/amd64 internal] load metadata for docker.io/library/alpine:3.24
+#11 DONE 0.8s
+
+#12 [linux/arm64 internal] load metadata for docker.io/library/alpine:3.24
+#12 DONE 0.8s
+
+#10 [linux/arm64 internal] load metadata for docker.io/library/golang:1.27.2-alpine
+#10 DONE 0.8s
+
+#13 [linux/arm64 internal] load metadata for docker.io/library/node:22-alpine3.24
+#13 DONE 0.9s
+
+#14 [linux/amd64 internal] load metadata for docker.io/library/node:22-alpine3.24
+#14 DONE 0.9s
+
+#15 [linux/amd64 internal] load metadata for docker.io/library/golang:1.27.2-alpine
+#15 DONE 0.9s
+
+#16 [linux/amd64 internal] load metadata for ghcr.io/opentofu/opentofu:1.12.6-minimal
+#16 DONE 1.8s
+
+#5 [linux/arm64 internal] load metadata for ghcr.io/opentofu/opentofu:1.12.6-minimal
+#5 ...
+
+#17 [internal] load .dockerignore
+#17 transferring context: 328B done
+#17 DONE 0.0s
+
+#5 [linux/arm64 internal] load metadata for ghcr.io/opentofu/opentofu:1.12.6-minimal
+#5 DONE 2.1s
+
+#18 [linux/amd64 server  1/14] FROM docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d
+#18 resolve docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d 0.0s done
+#18 DONE 0.0s
+
+#19 [linux/amd64 dashboard 1/4] FROM docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75
+#19 resolve docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75 0.0s done
+#19 DONE 0.0s
+
+#20 [linux/arm64 opentofu 1/1] FROM ghcr.io/opentofu/opentofu:1.12.6-minimal@sha256:2fedbb3e956b083582543dabb76eba17e9f961dfd055311ea054a6191cfae9dd
+#20 resolve ghcr.io/opentofu/opentofu:1.12.6-minimal@sha256:2fedbb3e956b083582543dabb76eba17e9f961dfd055311ea054a6191cfae9dd 0.0s done
+#20 DONE 0.0s
+
+#21 [linux/arm64 dashboard 1/4] FROM docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75
+#21 resolve docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75 0.0s done
+#21 DONE 0.0s
+
+#22 [linux/amd64 terragrunt 1/2] FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#22 resolve docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.0s done
+#22 DONE 0.0s
+
+#23 [linux/amd64 opentofu 1/1] FROM ghcr.io/opentofu/opentofu:1.12.6-minimal@sha256:2fedbb3e956b083582543dabb76eba17e9f961dfd055311ea054a6191cfae9dd
+#23 resolve ghcr.io/opentofu/opentofu:1.12.6-minimal@sha256:2fedbb3e956b083582543dabb76eba17e9f961dfd055311ea054a6191cfae9dd 0.0s done
+#23 DONE 0.1s
+
+#24 [linux/arm64 server  1/14] FROM docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d
+#24 resolve docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d 0.0s done
+#24 DONE 0.0s
+
+#25 [linux/arm64 terragrunt 1/2] FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#25 resolve docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.0s done
+#25 DONE 0.1s
+
+#26 [internal] load build context
+#26 transferring context: 1.23MB 0.0s done
+#26 DONE 0.1s
+
+#27 [linux/amd64 dashboard 2/4] WORKDIR /build/dashboard
+#27 CACHED
+
+#28 [linux/amd64 dashboard 3/4] COPY dashboard/ ./
+#28 CACHED
+
+#29 [linux/arm64 dashboard 2/4] WORKDIR /build/dashboard
+#29 CACHED
+
+#30 [linux/arm64 dashboard 3/4] COPY dashboard/ ./
+#30 CACHED
+
+#31 [linux/arm64 dashboard 4/4] RUN npm ci --no-audit --no-fund && npm test && npm run build
+#31 CACHED
+
+#32 [linux/amd64 server  6/14] COPY VERSION ./VERSION
+#32 CACHED
+
+#33 [linux/amd64 server  3/14] RUN apk add --no-cache upx
+#33 CACHED
+
+#34 [linux/amd64 server  7/14] COPY api/ ./api/
+#34 CACHED
+
+#35 [linux/amd64 server  5/14] RUN go mod download
+#35 CACHED
+
+#36 [linux/amd64 server  2/14] WORKDIR /build
+#36 CACHED
+
+#37 [linux/amd64 server  4/14] COPY go.mod go.sum ./
+#37 CACHED
+
+#38 [linux/amd64 server  8/14] COPY cmd/ ./cmd/
+#38 CACHED
+
+#39 [linux/arm64 server  5/14] RUN go mod download
+#39 CACHED
+
+#40 [linux/arm64 server  4/14] COPY go.mod go.sum ./
+#40 CACHED
+
+#41 [linux/arm64 server  7/14] COPY api/ ./api/
+#41 CACHED
+
+#42 [linux/arm64 server  6/14] COPY VERSION ./VERSION
+#42 CACHED
+
+#43 [linux/arm64 server  2/14] WORKDIR /build
+#43 CACHED
+
+#44 [linux/arm64 server  3/14] RUN apk add --no-cache upx
+#44 CACHED
+
+#45 [linux/arm64 server  8/14] COPY cmd/ ./cmd/
+#45 CACHED
+
+#46 [linux/arm64 server  9/14] COPY pkg/ ./pkg/
+#46 DONE 0.1s
+
+#47 [linux/amd64 dashboard 4/4] RUN npm ci --no-audit --no-fund && npm test && npm run build
+#47 ...
+
+#48 [linux/amd64 server  9/14] COPY pkg/ ./pkg/
+#48 DONE 0.1s
+
+#49 [linux/amd64 server 10/14] COPY sdk/ ./sdk/
+#49 DONE 0.0s
+
+#50 [linux/arm64 server 10/14] COPY sdk/ ./sdk/
+#50 DONE 0.1s
+
+#51 [linux/arm64 server 11/14] COPY serverkit/ ./serverkit/
+#51 DONE 0.0s
+
+#52 [linux/amd64 server 11/14] COPY serverkit/ ./serverkit/
+#52 DONE 0.0s
+
+#53 [linux/arm64 server 12/14] COPY dashboard/embed.go ./dashboard/embed.go
+#53 DONE 0.0s
+
+#54 [linux/amd64 server 12/14] COPY dashboard/embed.go ./dashboard/embed.go
+#54 DONE 0.0s
+
+#55 [linux/arm64 server 13/14] COPY --from=dashboard /build/dashboard/dist ./dashboard/dist
+#55 DONE 0.0s
+
+#56 [linux/arm64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#56 ...
+
+#47 [linux/amd64 dashboard 4/4] RUN npm ci --no-audit --no-fund && npm test && npm run build
+#47 17.61 
+#47 17.61 added 105 packages in 16s
+#47 17.62 npm notice
+#47 17.62 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#47 17.62 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#47 17.62 npm notice To update run: npm install -g npm@12.2.3
+#47 17.62 npm notice
+#47 22.10 
+#47 22.10 > nimbus-dashboard@1.2.1 test
+#47 22.10 > node --test test/*.test.js
+#47 22.10 
+#47 25.04 TAP version 13
+#47 28.10 # Subtest: provider requests carry the signed dashboard session and workspace
+#47 28.12 ok 1 - provider requests carry the signed dashboard session and workspace
+#47 28.12   ---
+#47 28.12   duration_ms: 654.689334
+#47 28.12   type: 'test'
+#47 28.12   ...
+#47 28.12 # Subtest: API errors expose JSON guidance and a correlation request ID
+#47 28.13 ok 2 - API errors expose JSON guidance and a correlation request ID
+#47 28.13   ---
+#47 28.13   duration_ms: 34.727292
+#47 28.13   type: 'test'
+#47 28.13   ...
+#47 28.13 # Subtest: API errors extract provider XML messages instead of showing only 401
+#47 28.14 ok 3 - API errors extract provider XML messages instead of showing only 401
+#47 28.15   ---
+#47 28.15   duration_ms: 24.671292
+#47 28.15   type: 'test'
+#47 28.15   ...
+#47 30.76 # Subtest: chaos dashboard exposes ordered stateful scenario lifecycle
+#47 30.78 ok 4 - chaos dashboard exposes ordered stateful scenario lifecycle
+#47 30.79   ---
+#47 30.79   duration_ms: 284.280709
+#47 30.79   type: 'test'
+#47 30.79   ...
+#47 32.95 # Subtest: dropdown keyboard navigation wraps and supports boundary keys
+#47 32.95 ok 5 - dropdown keyboard navigation wraps and supports boundary keys
+#47 32.95   ---
+#47 32.95   duration_ms: 37.216834
+#47 32.95   type: 'test'
+#47 32.95   ...
+#47 33.20 # Subtest: every dashboard selection menu uses the shared Dropdown component
+#47 33.20 ok 6 - every dashboard selection menu uses the shared Dropdown component
+#47 33.20   ---
+#47 33.20   duration_ms: 469.704
+#47 33.20   type: 'test'
+#47 33.20   ...
+#47 33.29 # Subtest: shared dropdown owns consistent popup, focus, and selection behavior
+#47 33.31 ok 7 - shared dropdown owns consistent popup, focus, and selection behavior
+#47 33.31   ---
+#47 33.31   duration_ms: 96.379125
+#47 33.31   type: 'test'
+#47 33.31   ...
+#47 35.69 # Subtest: dashboard exposes all 8 Flagsmith module feature keys with safe defaults
+#47 35.70 ok 8 - dashboard exposes all 8 Flagsmith module feature keys with safe defaults
+#47 35.70   ---
+#47 35.70   duration_ms: 221.343625
+#47 35.70   type: 'test'
+#47 35.70   ...
+#47 35.72 # Subtest: dashboard components wire every Flagsmith module flag
+#47 35.73 ok 9 - dashboard components wire every Flagsmith module flag
+#47 35.73   ---
+#47 35.73   duration_ms: 31.580667
+#47 35.73   type: 'test'
+#47 35.73   ...
+#47 37.85 # Subtest: dashboard mounts the fidelity workspace
+#47 37.86 ok 10 - dashboard mounts the fidelity workspace
+#47 37.86   ---
+#47 37.86   duration_ms: 184.191916
+#47 37.86   type: 'test'
+#47 37.86   ...
+#47 37.89 # Subtest: fidelity page covers lifecycle, evidence, and replication controls
+#47 37.89 ok 11 - fidelity page covers lifecycle, evidence, and replication controls
+#47 37.89   ---
+#47 37.89   duration_ms: 31.03975
+#47 37.89   type: 'test'
+#47 37.89   ...
+#47 40.51 # Subtest: the embedded operational dashboard contains no public landing or docs renderer
+#47 40.54 ok 12 - the embedded operational dashboard contains no public landing or docs renderer
+#47 40.54   ---
+#47 40.54   duration_ms: 507.249417
+#47 40.54   type: 'test'
+#47 40.54   ...
+#47 43.57 # Subtest: dashboard mounts the governance workspace
+#47 43.57 ok 13 - dashboard mounts the governance workspace
+#47 43.57   ---
+#47 43.57   duration_ms: 196.010042
+#47 43.57   type: 'test'
+#47 43.57   ...
+#47 43.61 # Subtest: governance page covers controls, exports, SIEM, and diagnostics
+#47 43.61 ok 14 - governance page covers controls, exports, SIEM, and diagnostics
+#47 43.61   ---
+#47 43.61   duration_ms: 41.471792
+#47 43.61   type: 'test'
+#47 43.61   ...
+#47 47.53 # Subtest: dashboard ships the nine supported locale catalogs
+#47 47.53 ok 15 - dashboard ships the nine supported locale catalogs
+#47 47.53   ---
+#47 47.53   duration_ms: 52.844125
+#47 47.53   type: 'test'
+#47 47.53   ...
+#47 47.54 # Subtest: dashboard locale detection normalizes variants and prioritizes persisted choice
+#47 47.56 ok 16 - dashboard locale detection normalizes variants and prioritizes persisted choice
+#47 47.56   ---
+#47 47.56   duration_ms: 0.837792
+#47 47.56   type: 'test'
+#47 47.56   ...
+#47 47.58 # Subtest: dashboard translations switch and interpolate without a reload
+#47 47.58 ok 17 - dashboard translations switch and interpolate without a reload
+#47 47.58   ---
+#47 47.58   duration_ms: 118.614084
+#47 47.58   type: 'test'
+#47 47.58   ...
+#47 47.67 # Subtest: dashboard language dropdown uses the shared accessible menu before and after login
+#47 47.67 ok 18 - dashboard language dropdown uses the shared accessible menu before and after login
+#47 47.67   ---
+#47 47.67   duration_ms: 200.981334
+#47 47.67   type: 'test'
+#47 47.67   ...
+#47 47.70 # Subtest: settings exposes read-only product telemetry status without an opt-in mutation
+#47 47.70 ok 19 - settings exposes read-only product telemetry status without an opt-in mutation
+#47 47.70   ---
+#47 47.70   duration_ms: 47.450167
+#47 47.70   type: 'test'
+#47 47.70   ...
+#47 50.15 # Subtest: dashboard exposes configured OIDC and SAML login methods
+#47 50.15 ok 20 - dashboard exposes configured OIDC and SAML login methods
+#47 50.15   ---
+#47 50.15   duration_ms: 219.634375
+#47 50.15   type: 'test'
+#47 50.15   ...
+#47 50.18 # Subtest: settings owns the enterprise group-mapping surface
+#47 50.19 ok 21 - settings owns the enterprise group-mapping surface
+#47 50.19   ---
+#47 50.19   duration_ms: 31.82275
+#47 50.19   type: 'test'
+#47 50.19   ...
+#47 52.58 # Subtest: settings exposes signed license state, grace, caps and feature entitlements
+#47 52.60 ok 22 - settings exposes signed license state, grace, caps and feature entitlements
+#47 52.60   ---
+#47 52.60   duration_ms: 323.776041
+#47 52.60   type: 'test'
+#47 52.60   ...
+#47 55.22 # Subtest: normalizeValidationHistory keeps safe validation entries and numeric summaries
+#47 55.22 ok 23 - normalizeValidationHistory keeps safe validation entries and numeric summaries
+#47 55.22   ---
+#47 55.22   duration_ms: 29.994417
+#47 55.22   type: 'test'
+#47 55.22   ...
+#47 55.25 # Subtest: marketplace catalog fails closed when entries are not official and verified
+#47 55.25 ok 24 - marketplace catalog fails closed when entries are not official and verified
+#47 55.25   ---
+#47 55.25   duration_ms: 83.713166
+#47 55.25   type: 'test'
+#47 55.25   ...
+#47 55.25 # Subtest: module detail normalizes optional Registry arrays
+#47 55.25 ok 25 - module detail normalizes optional Registry arrays
+#47 55.25   ---
+#47 55.25   duration_ms: 0.774
+#47 55.25   type: 'test'
+#47 55.25   ...
+#47 55.25 # Subtest: custom module links are rebuilt as canonical exact Registry URLs
+#47 55.25 ok 26 - custom module links are rebuilt as canonical exact Registry URLs
+#47 55.26   ---
+#47 55.26   duration_ms: 16.402292
+#47 55.26   type: 'test'
+#47 55.26   ...
+#47 55.26 # Subtest: execution engine catalog keeps only supported engine identities and availability
+#47 55.26 ok 27 - execution engine catalog keeps only supported engine identities and availability
+#47 55.26   ---
+#47 55.26   duration_ms: 11.193
+#47 55.26   type: 'test'
+#47 55.26   ...
+#47 55.26 # Subtest: module input conversion preserves Terraform primitive and complex types
+#47 55.26 ok 28 - module input conversion preserves Terraform primitive and complex types
+#47 55.26   ---
+#47 55.26   duration_ms: 22.316083
+#47 55.26   type: 'test'
+#47 55.26   ...
+#47 55.30 # Subtest: validation variables combine required inputs and known optional JSON
+#47 55.32 ok 29 - validation variables combine required inputs and known optional JSON
+#47 55.32   ---
+#47 55.32   duration_ms: 7.880625
+#47 55.32   type: 'test'
+#47 55.32   ...
+#47 55.33 # Subtest: marketplace display helpers are stable
+#47 55.33 ok 30 - marketplace display helpers are stable
+#47 55.33   ---
+#47 55.33   duration_ms: 1.250458
+#47 55.33   type: 'test'
+#47 55.33   ...
+#47 55.52 # Subtest: dashboard wires the marketplace route and automatic workflow
+#47 55.52 ok 31 - dashboard wires the marketplace route and automatic workflow
+#47 55.52   ---
+#47 55.52   duration_ms: 363.063292
+#47 55.52   type: 'test'
+#47 55.52   ...
+#47 58.33 # Subtest: default order starts with cost, services, marketplace, workspaces
+#47 58.33 ok 32 - default order starts with cost, services, marketplace, workspaces
+#47 58.33   ---
+#47 58.33   duration_ms: 25.993459
+#47 58.33   type: 'test'
+#47 58.33   ...
+#47 58.37 # Subtest: default order includes all overview cards
+#47 58.38 ok 33 - default order includes all overview cards
+#47 58.39   ---
+#47 58.39   duration_ms: 0.940708
+#47 58.39   type: 'test'
+#47 58.39   ...
+#47 58.40 # Subtest: sanitizeOrder drops unknown keys and appends missing ones
+#47 58.40 ok 34 - sanitizeOrder drops unknown keys and appends missing ones
+#47 58.40   ---
+#47 58.40   duration_ms: 11.667084
+#47 58.40   type: 'test'
+#47 58.40   ...
+#47 58.40 # Subtest: sanitizeOrder falls back to default when nothing valid
+#47 58.41 ok 35 - sanitizeOrder falls back to default when nothing valid
+#47 58.41   ---
+#47 58.41   duration_ms: 8.146542
+#47 58.41   type: 'test'
+#47 58.41   ...
+#47 58.41 # Subtest: loadOrder reads persisted order from storage
+#47 58.42 ok 36 - loadOrder reads persisted order from storage
+#47 58.42   ---
+#47 58.42   duration_ms: 14.529208
+#47 58.42   type: 'test'
+#47 58.42   ...
+#47 58.44 # Subtest: loadOrder tolerates corrupt JSON
+#47 58.45 ok 37 - loadOrder tolerates corrupt JSON
+#47 58.45   ---
+#47 58.45   duration_ms: 8.976792
+#47 58.45   type: 'test'
+#47 58.45   ...
+#47 58.45 # Subtest: saveOrder persists JSON under the storage key
+#47 58.45 ok 38 - saveOrder persists JSON under the storage key
+#47 58.45   ---
+#47 58.45   duration_ms: 6.343292
+#47 58.45   type: 'test'
+#47 58.45   ...
+#47 58.45 # Subtest: moveCard repositions a card before the drop target
+#47 58.45 ok 39 - moveCard repositions a card before the drop target
+#47 58.45   ---
+#47 58.45   duration_ms: 11.859834
+#47 58.45   type: 'test'
+#47 58.45   ...
+#47 58.51 # Subtest: moveCard is a no-op for same or unknown keys
+#47 58.51 ok 40 - moveCard is a no-op for same or unknown keys
+#47 58.51   ---
+#47 58.51   duration_ms: 1.235583
+#47 58.51   type: 'test'
+#47 58.51   ...
+#47 61.14 # Subtest: select all adds every visible resource without mutating the current selection
+#47 61.14 ok 41 - select all adds every visible resource without mutating the current selection
+#47 61.14   ---
+#47 61.14   duration_ms: 44.340834
+#47 61.14   type: 'test'
+#47 61.14   ...
+#47 61.17 # Subtest: deselect all removes only visible resources
+#47 61.17 ok 42 - deselect all removes only visible resources
+#47 61.17   ---
+#47 61.17   duration_ms: 3.4195
+#47 61.17   type: 'test'
+#47 61.17   ...
+#47 61.18 # Subtest: individual selection and reconciliation retain only live resource ids
+#47 61.18 ok 43 - individual selection and reconciliation retain only live resource ids
+#47 61.18   ---
+#47 61.18   duration_ms: 0.576625
+#47 61.18   type: 'test'
+#47 61.18   ...
+#47 61.19 # Subtest: selection supports canonical resource names containing slashes
+#47 61.19 ok 44 - selection supports canonical resource names containing slashes
+#47 61.20   ---
+#47 61.20   duration_ms: 63.495917
+#47 61.20   type: 'test'
+#47 61.20   ...
+#47 63.38 # Subtest: all dashboard quick-create actions work against Nimbus
+#47 63.40 ok 45 - all dashboard quick-create actions work against Nimbus # SKIP
+#47 63.41   ---
+#47 63.41   duration_ms: 23.8175
+#47 63.41   type: 'test'
+#47 63.41   ...
+#47 66.32 # Subtest: quick create covers the complete 77-service catalog
+#47 66.32 ok 46 - quick create covers the complete 77-service catalog
+#47 66.32   ---
+#47 66.32   duration_ms: 34.589875
+#47 66.32   type: 'test'
+#47 66.32   ...
+#47 66.44 # Subtest: expanded AWS quick-create actions use their native protocols
+#47 66.44 ok 47 - expanded AWS quick-create actions use their native protocols
+#47 66.44   ---
+#47 66.44   duration_ms: 64.73375
+#47 66.44   type: 'test'
+#47 66.44   ...
+#47 66.46 # Subtest: every quick-create entry builds a usable API request
+#47 66.50 ok 48 - every quick-create entry builds a usable API request
+#47 66.50   ---
+#47 66.50   duration_ms: 108.470583
+#47 66.50   type: 'test'
+#47 66.50   ...
+#47 66.51 # Subtest: STS is listed as the catalog stateless action
+#47 66.51 ok 49 - STS is listed as the catalog stateless action
+#47 66.51   ---
+#47 66.51   duration_ms: 13.758208
+#47 66.51   type: 'test'
+#47 66.51   ...
+#47 69.15 # Subtest: every registered service has an explicit DataDef icon mapping
+#47 69.15 ok 50 - every registered service has an explicit DataDef icon mapping
+#47 69.15   ---
+#47 69.15   duration_ms: 169.204625
+#47 69.15   type: 'test'
+#47 69.15   ...
+#47 69.62 # Subtest: all mapped SVG files are bundled locally and contain no active content
+#47 69.62 ok 51 - all mapped SVG files are bundled locally and contain no active content
+#47 69.62   ---
+#47 69.62   duration_ms: 474.616501
+#47 69.62   type: 'test'
+#47 69.62   ...
+#47 69.71 # Subtest: canonical services and runtime aliases resolve to local official assets
+#47 69.72 ok 52 - canonical services and runtime aliases resolve to local official assets
+#47 69.72   ---
+#47 69.72   duration_ms: 43.635875
+#47 69.72   type: 'test'
+#47 69.72   ...
+#47 69.79 # Subtest: Services cards render official images with a safe neutral fallback
+#47 69.79 ok 53 - Services cards render official images with a safe neutral fallback
+#47 69.79   ---
+#47 69.79   duration_ms: 169.615292
+#47 69.79   type: 'test'
+#47 69.79   ...
+#47 73.12 # Subtest: Ctrl+B and Command+B toggle the sidebar without overriding edited fields
+#47 73.19 ok 54 - Ctrl+B and Command+B toggle the sidebar without overriding edited fields
+#47 73.19   ---
+#47 73.19   duration_ms: 25.791917
+#47 73.19   type: 'test'
+#47 73.19   ...
+#47 73.27 # Subtest: dashboard navigation is fixed, independently scrollable, and exposes its shortcut
+#47 73.27 ok 55 - dashboard navigation is fixed, independently scrollable, and exposes its shortcut
+#47 73.27   ---
+#47 73.27   duration_ms: 189.685583
+#47 73.27   type: 'test'
+#47 73.27   ...
+#47 75.78 # Subtest: terraform validation normalizes supported, unsupported, and ignored resources
+#47 75.79 ok 56 - terraform validation normalizes supported, unsupported, and ignored resources
+#47 75.79   ---
+#47 75.79   duration_ms: 50.226833
+#47 75.79   type: 'test'
+#47 75.79   ...
+#47 75.82 # Subtest: terraform import result converts the skipped resource array into a safe numeric count
+#47 75.82 ok 57 - terraform import result converts the skipped resource array into a safe numeric count
+#47 75.82   ---
+#47 75.82   duration_ms: 1.121
+#47 75.82   type: 'test'
+#47 75.82   ...
+#47 75.89 # Subtest: terraform dashboard validates before importing and renders import diagnostics
+#47 75.91 ok 58 - terraform dashboard validates before importing and renders import diagnostics
+#47 75.91   ---
+#47 75.91   duration_ms: 332.620959
+#47 75.91   type: 'test'
+#47 75.91   ...
+#47 78.51 # Subtest: unconnected resources receive stable non-overlapping positions
+#47 78.53 ok 59 - unconnected resources receive stable non-overlapping positions
+#47 78.54   ---
+#47 78.54   duration_ms: 287.31275
+#47 78.54   type: 'test'
+#47 78.54   ...
+#47 78.54 # Subtest: directed dependencies are layered from source to target
+#47 78.55 ok 60 - directed dependencies are layered from source to target
+#47 78.55   ---
+#47 78.55   duration_ms: 0.794542
+#47 78.55   type: 'test'
+#47 78.55   ...
+#47 78.55 # Subtest: normalization removes duplicate and filtered dangling links
+#47 78.56 ok 61 - normalization removes duplicate and filtered dangling links
+#47 78.56   ---
+#47 78.56   duration_ms: 4.534708
+#47 78.56   type: 'test'
+#47 78.56   ...
+#47 78.58 # Subtest: drag clamping, edge clipping, and relationship descriptions are readable
+#47 78.58 ok 62 - drag clamping, edge clipping, and relationship descriptions are readable
+#47 78.58   ---
+#47 78.58   duration_ms: 18.410709
+#47 78.58   type: 'test'
+#47 78.58   ...
+#47 78.73 # Subtest: topology page wires pointer, touch, keyboard, inspection, and reset controls
+#47 78.74 ok 63 - topology page wires pointer, touch, keyboard, inspection, and reset controls
+#47 78.74   ---
+#47 78.74   duration_ms: 239.10175
+#47 78.74   type: 'test'
+#47 78.74   ...
+#47 78.74 # Subtest: normalizePlanGraphTopology converts plan nodes and edges correctly
+#47 78.75 ok 64 - normalizePlanGraphTopology converts plan nodes and edges correctly
+#47 78.75   ---
+#47 78.75   duration_ms: 1.211708
+#47 78.75   type: 'test'
+#47 78.75   ...
+#47 78.82 # Subtest: inferArchitecturalEdges extracts explicit dependencies and resource relationships
+#47 78.83 ok 65 - inferArchitecturalEdges extracts explicit dependencies and resource relationships
+#47 78.83   ---
+#47 78.83   duration_ms: 16.544
+#47 78.83   type: 'test'
+#47 78.83   ...
+#47 78.83 # Subtest: computeBoundContainers generates boundary containers for VPC, AZ, Subnet, and ASG
+#47 78.84 ok 66 - computeBoundContainers generates boundary containers for VPC, AZ, Subnet, and ASG
+#47 78.85   ---
+#47 78.85   duration_ms: 12.061875
+#47 78.85   type: 'test'
+#47 78.85   ...
+#47 78.86 # Subtest: parallel and opposing edges use deterministic separated lanes
+#47 78.86 ok 67 - parallel and opposing edges use deterministic separated lanes
+#47 78.87   ---
+#47 78.87   duration_ms: 51.610667
+#47 78.87   type: 'test'
+#47 78.87   ...
+#47 78.87 # Subtest: vertical edges are clipped to card boundaries and retain visible direction
+#47 78.88 ok 68 - vertical edges are clipped to card boundaries and retain visible direction
+#47 78.88   ---
+#47 78.88   duration_ms: 8.023
+#47 78.88   type: 'test'
+#47 78.88   ...
+#47 78.88 # Subtest: dense edge labels avoid cards, other labels, and container titles
+#47 78.88 ok 69 - dense edge labels avoid cards, other labels, and container titles
+#47 78.88   ---
+#47 78.88   duration_ms: 9.134542
+#47 78.88   type: 'test'
+#47 78.88   ...
+#47 78.89 # Subtest: connection inspector exposes complete wrapped source and target IDs
+#47 78.89 ok 70 - connection inspector exposes complete wrapped source and target IDs
+#47 78.90   ---
+#47 78.90   duration_ms: 145.119583
+#47 78.90   type: 'test'
+#47 78.90   ...
+#47 79.57 1..70
+#47 79.58 # tests 70
+#47 79.59 # suites 0
+#47 79.59 # pass 69
+#47 79.59 # fail 0
+#47 79.59 # cancelled 0
+#47 79.59 # skipped 1
+#47 79.59 # todo 0
+#47 79.59 # duration_ms 56048.190069
+#47 83.83 
+#47 83.83 > nimbus-dashboard@1.2.1 build
+#47 83.83 > vite build
+#47 83.83 
+#47 90.80 vite v8.4.1 building client environment for production...
+#47 91.16 transforming...
+#47 102.0 ✓ 89 modules transformed.
+#47 102.8 rendering chunks...
+#47 103.6 computing gzip size...
+#47 103.7 dist/index.html                   1.41 kB │ gzip:   0.74 kB
+#47 103.7 dist/assets/index-B2hnXe8x.css   58.88 kB │ gzip:  10.21 kB
+#47 103.7 dist/assets/index-DhzjARQN.js   727.55 kB │ gzip: 202.35 kB
+#47 103.7 
+#47 103.7 [plugin builtin:vite-reporter] 
+#47 103.7 (!) Some chunks are larger than 500 kB after minification. Consider:
+#47 103.7 - Using dynamic import() to code-split the application
+#47 103.7 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+#47 103.7 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#47 103.7 ✓ built in 12.92s
+#47 103.8 [PLUGIN_TIMINGS] JavaScript callbacks ran for 9.2s of the 12.7s build (73%).
+#47 103.8 
+#47 103.8   total  %build  calls   avg   max  callback
+#47 103.8    7.8s     61%      1  7.8s  7.8s  plugin vite:css · transform
+#47 103.8 
+#47 103.8 Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+#47 103.8 
+#47 DONE 104.2s
+
+#56 [linux/arm64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#56 ...
+
+#57 [linux/amd64 server 13/14] COPY --from=dashboard /build/dashboard/dist ./dashboard/dist
+#57 DONE 0.0s
+
+#58 [linux/amd64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#58 ...
+
+#56 [linux/arm64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#56 251.7                        Ultimate Packer for eXecutables
+#56 251.7                           Copyright (C) 1996 - 2026
+#56 278.3 UPX 5.2.0       Markus Oberhumer, Laszlo Molnar & John Reiser    Jun 8th 2026
+#56 278.3 
+#56 278.3         File size         Ratio      Format      Name
+#56 278.3    --------------------   ------   -----------   -----------
+#56 278.3   28115104 ->   9735048   34.63%   linux/arm64   nimbus-server
+#56 278.3    6357152 ->   2511364   39.50%   linux/arm64   nimbus-proxy
+#56 278.3    --------------------   ------   -----------   -----------
+#56 278.3   34472256 ->  12246412   35.53%                 [ 2 files ]
+#56 278.3 
+#56 278.3 Packed 2 files.
+#56 DONE 278.4s
+
+#58 [linux/amd64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#58 ...
+
+#59 [linux/arm64 runtime  5/11] COPY --from=opentofu-packed /tofu /usr/local/bin/tofu
+#59 CACHED
+
+#60 [linux/arm64 runtime  2/11] RUN apk upgrade --no-cache &&     apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata &&     git --version &&     adduser -D -u 10001 nimbus
+#60 CACHED
+
+#61 [linux/arm64 terragrunt 2/2] RUN apk add --no-cache ca-certificates wget upx &&     case "arm64" in       amd64) TERRAGRUNT_SHA256=a2640da8455fa5f3671167e6373832b0907b9dc972dd01c2093cc7808934e158 ;;       arm64) TERRAGRUNT_SHA256=c65d1897446590ebb3c695835cc956c12c5374a9add8312517c83c9fd7a1c06b ;;       *) echo "unsupported Terragrunt architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terragrunt "https://github.com/gruntwork-io/terragrunt/releases/download/v1.1.4/terragrunt_linux_arm64" &&     echo "${TERRAGRUNT_SHA256}  /terragrunt" | sha256sum -c - &&     chmod 0755 /terragrunt &&     upx -q /terragrunt
+#61 CACHED
+
+#62 [linux/arm64 runtime  7/11] COPY --from=terragrunt /terragrunt /usr/local/bin/terragrunt
+#62 CACHED
+
+#63 [linux/arm64 runtime  8/11] COPY scripts/docker-entrypoint.sh /app/docker-entrypoint.sh
+#63 CACHED
+
+#64 [linux/arm64 opentofu-packed 2/3] COPY --from=opentofu /usr/local/bin/tofu /tofu
+#64 CACHED
+
+#65 [linux/arm64 runtime  4/11] COPY --from=server /out/nimbus-proxy /app/nimbus-proxy
+#65 CACHED
+
+#66 [linux/arm64 opentofu-packed 3/3] RUN apk add --no-cache upx && upx -q /tofu
+#66 CACHED
+
+#67 [linux/arm64 terraform 2/2] RUN apk add --no-cache ca-certificates wget unzip upx &&     case "arm64" in       amd64) TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8 ;;       arm64) TERRAFORM_SHA256=b6b293550af7a6a7ffd867a04900ce161db86ec9407b234a636c2adbae2ca9f0 ;;       *) echo "unsupported Terraform architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terraform.zip "https://releases.hashicorp.com/terraform/1.16.3/terraform_1.16.3_linux_arm64.zip" &&     echo "${TERRAFORM_SHA256}  /terraform.zip" | sha256sum -c - &&     unzip -o /terraform.zip terraform -d / &&     chmod 0755 /terraform &&     rm /terraform.zip &&     upx -q /terraform
+#67 CACHED
+
+#68 [linux/arm64 runtime  3/11] COPY --from=server /out/nimbus-server /app/nimbus-server
+#68 CACHED
+
+#69 [linux/arm64 runtime  9/11] COPY THIRD_PARTY_NOTICES.md /usr/share/doc/nimbus/THIRD_PARTY_NOTICES.md
+#69 CACHED
+
+#70 [linux/arm64 runtime 10/11] RUN chmod 0755 /app/docker-entrypoint.sh &&     mkdir -p /app/data /workspace &&     chown -R nimbus:nimbus /app/data /workspace
+#70 CACHED
+
+#71 [linux/arm64 runtime  6/11] COPY --from=terraform /terraform /opt/nimbus-tools/terraform
+#71 CACHED
+
+#72 [linux/arm64 runtime 11/11] WORKDIR /workspace
+#72 CACHED
+
+#58 [linux/amd64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#58 667.1                        Ultimate Packer for eXecutables
+#58 667.1                           Copyright (C) 1996 - 2026
+#58 679.2 UPX 5.2.0       Markus Oberhumer, Laszlo Molnar & John Reiser    Jun 8th 2026
+#58 679.2 
+#58 679.2         File size         Ratio      Format      Name
+#58 679.2    --------------------   ------   -----------   -----------
+#58 679.2   30163104 ->  11131800   36.91%   linux/amd64   nimbus-server
+#58 679.2    6807712 ->   2767852   40.66%   linux/amd64   nimbus-proxy
+#58 679.2    --------------------   ------   -----------   -----------
+#58 679.2   36970816 ->  13899652   37.60%                 [ 2 files ]
+#58 679.2 
+#58 679.2 Packed 2 files.
+#58 DONE 679.3s
+
+#73 [linux/amd64 runtime  5/11] COPY --from=opentofu-packed /tofu /usr/local/bin/tofu
+#73 CACHED
+
+#74 [linux/amd64 runtime  2/11] RUN apk upgrade --no-cache &&     apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata &&     git --version &&     adduser -D -u 10001 nimbus
+#74 CACHED
+
+#75 [linux/amd64 runtime  3/11] COPY --from=server /out/nimbus-server /app/nimbus-server
+#75 CACHED
+
+#76 [linux/amd64 opentofu-packed 2/3] COPY --from=opentofu /usr/local/bin/tofu /tofu
+#76 CACHED
+
+#77 [linux/amd64 terraform 2/2] RUN apk add --no-cache ca-certificates wget unzip upx &&     case "amd64" in       amd64) TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8 ;;       arm64) TERRAFORM_SHA256=b6b293550af7a6a7ffd867a04900ce161db86ec9407b234a636c2adbae2ca9f0 ;;       *) echo "unsupported Terraform architecture: amd64" >&2; exit 1 ;;     esac &&     wget -q -O /terraform.zip "https://releases.hashicorp.com/terraform/1.16.3/terraform_1.16.3_linux_amd64.zip" &&     echo "${TERRAFORM_SHA256}  /terraform.zip" | sha256sum -c - &&     unzip -o /terraform.zip terraform -d / &&     chmod 0755 /terraform &&     rm /terraform.zip &&     upx -q /terraform
+#77 CACHED
+
+#78 [linux/amd64 runtime  6/11] COPY --from=terraform /terraform /opt/nimbus-tools/terraform
+#78 CACHED
+
+#79 [linux/amd64 runtime  8/11] COPY scripts/docker-entrypoint.sh /app/docker-entrypoint.sh
+#79 CACHED
+
+#80 [linux/amd64 opentofu-packed 3/3] RUN apk add --no-cache upx && upx -q /tofu
+#80 CACHED
+
+#81 [linux/amd64 runtime  9/11] COPY THIRD_PARTY_NOTICES.md /usr/share/doc/nimbus/THIRD_PARTY_NOTICES.md
+#81 CACHED
+
+#82 [linux/amd64 terragrunt 2/2] RUN apk add --no-cache ca-certificates wget upx &&     case "amd64" in       amd64) TERRAGRUNT_SHA256=a2640da8455fa5f3671167e6373832b0907b9dc972dd01c2093cc7808934e158 ;;       arm64) TERRAGRUNT_SHA256=c65d1897446590ebb3c695835cc956c12c5374a9add8312517c83c9fd7a1c06b ;;       *) echo "unsupported Terragrunt architecture: amd64" >&2; exit 1 ;;     esac &&     wget -q -O /terragrunt "https://github.com/gruntwork-io/terragrunt/releases/download/v1.1.4/terragrunt_linux_amd64" &&     echo "${TERRAGRUNT_SHA256}  /terragrunt" | sha256sum -c - &&     chmod 0755 /terragrunt &&     upx -q /terragrunt
+#82 CACHED
+
+#83 [linux/amd64 runtime  7/11] COPY --from=terragrunt /terragrunt /usr/local/bin/terragrunt
+#83 CACHED
+
+#84 [linux/amd64 runtime 10/11] RUN chmod 0755 /app/docker-entrypoint.sh &&     mkdir -p /app/data /workspace &&     chown -R nimbus:nimbus /app/data /workspace
+#84 CACHED
+
+#85 [linux/amd64 runtime  4/11] COPY --from=server /out/nimbus-proxy /app/nimbus-proxy
+#85 CACHED
+
+#86 [linux/amd64 runtime 11/11] WORKDIR /workspace
+#86 CACHED
+
+#87 exporting to image
+#87 exporting layers done
+#87 exporting manifest sha256:63a9bd9376d1ee468b0d01994d21c02ef2d0a45b1f5d48abc4a9bbc7e20249bc done
+#87 exporting config sha256:60359872101cadaeecee84176cd799ba1a8c49ae2ada4fea971b10441f02760f done
+#87 exporting attestation manifest sha256:d082e170b8be37ad43fa18fd5b0917f36dd13e603618b7d75c15cccd006dceaa done
+#87 exporting manifest sha256:1367e028fe7288bff9f3fb655807c532467dd0ed5e8af2bca57992cc78e56f6c done
+#87 exporting config sha256:40d0e0c1ba00bfcb57abc4f47fcd78bf09003f9682a94f537168bae21ae7dd32 done
+#87 exporting attestation manifest sha256:e1457b4f3c2b528066e71cc3a418e062519b4cac93faf984599eb7682d9ef45b done
+#87 exporting manifest list sha256:53cb1f974133bb6e7e7d259dc4124cd8803cce0ae7d5facd3332c554b3f7ad9a done
+#87 pushing layers
+#87 ...
+
+#88 [auth] nimbus-all-cloud/emulator:pull,push token for ghcr.io
+#88 DONE 0.0s
+
+#87 exporting to image
+#87 pushing layers 38.9s done
+#87 pushing manifest for ghcr.io/nimbus-all-cloud/emulator:1.2.1@sha256:53cb1f974133bb6e7e7d259dc4124cd8803cce0ae7d5facd3332c554b3f7ad9a
+#87 pushing manifest for ghcr.io/nimbus-all-cloud/emulator:1.2.1@sha256:53cb1f974133bb6e7e7d259dc4124cd8803cce0ae7d5facd3332c554b3f7ad9a 5.9s done
+#87 DONE 44.7s
+
+View build details: docker-desktop://dashboard/build/kiri/kiri-build0/d61d0mesl00iebnl2kd2hoj9s

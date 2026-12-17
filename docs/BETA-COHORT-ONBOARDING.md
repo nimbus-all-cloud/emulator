@@ -1,65 +1,67 @@
-# Nimbus Beta Program: Design Partner Onboarding Guide
+# Nimbus 1.2.1 Design Partner Onboarding Guide
 
-**Cohort Target:** 5–10 Design Partner Teams  
-**Target Image Release:** `ghcr.io/nimbus-emulator/emulator:1.2.0`  
-**Immutable Digest:** `ghcr.io/nimbus-emulator/emulator@sha256:bd434e6b2b3b172b198889f0d96a30841cb34794d7d73ba5d9aeeb35b2ae8912`  
-**Program Status:** Active Enrollment & Validation
+**Target Release:** `1.2.1`
+**Program Status:** Internal validation; no active enrollment
+**Artifact Status:** Signed emulator image and verified multi-platform CLI archives published
 
----
+Cohort activation remains gated by RR-5 through RR-7. The commands below use
+immutable release artifacts; do not substitute mutable registry tags.
 
-## 1. Quickstart & Deployment Instructions for Participants
+## 1. Pinned release quickstart
 
-Participants can evaluate Nimbus using Docker, Docker Compose, or prebuilt binaries.
-
-### Option A: Standard Docker Run (Recommended)
-Run the all-in-one emulator container with both the management dashboard (port `1704`) and authenticated SDK proxy (port `1705`):
+Run the signed multi-architecture emulator image by digest:
 
 ```bash
-docker run -d \
-  --name nimbus-beta \
-  -p 1704:1704 \
-  -p 1705:1705 \
-  -e NIMBUS_ADMIN_PASSWORD=change-me-locally \
-  ghcr.io/nimbus-emulator/emulator@sha256:bd434e6b2b3b172b198889f0d96a30841cb34794d7d73ba5d9aeeb35b2ae8912
+export NIMBUS_IMAGE='ghcr.io/nimbus-all-cloud/emulator@sha256:53cb1f974133bb6e7e7d259dc4124cd8803cce0ae7d5facd3332c554b3f7ad9a'
+export NIMBUS_ADMIN_PASSWORD='replace-with-a-local-password'
+docker volume create nimbus-data
+docker run -d --name nimbus --restart unless-stopped \
+  -p 127.0.0.1:1704:1704 -p 127.0.0.1:1705:1705 \
+  -e NIMBUS_ADMIN_PASSWORD -v nimbus-data:/app/data "$NIMBUS_IMAGE"
 ```
 
-- **Dashboard UI:** Open [http://localhost:1704/dashboard/](http://localhost:1704/dashboard/) (Default login: `admin` / `change-me-locally`).
-- **SDK Proxy Endpoint:** Route AWS / Azure / GCP clients to `http://localhost:1705`.
+- **Dashboard:** Open <http://localhost:1704/dashboard> and sign in as `admin`
+  with the configured local password.
+- **SDK proxy:** Route local AWS, Azure, or GCP clients to
+  `http://127.0.0.1:1705` with non-production credentials.
+- **State:** The named volume contains disposable local emulator state.
 
-### Option B: Local CLI Installation
-Download the pinned multi-platform prebuilt binary matching your architecture:
-- **macOS Apple Silicon:** `https://github.com/nimbus-emulator/nimbus/releases/download/v1.2.0/nimbus_1.2.0_darwin_arm64.tar.gz`
-- **macOS Intel:** `https://github.com/nimbus-emulator/nimbus/releases/download/v1.2.0/nimbus_1.2.0_darwin_amd64.tar.gz`
-- **Linux x86_64:** `https://github.com/nimbus-emulator/nimbus/releases/download/v1.2.0/nimbus_1.2.0_linux_amd64.tar.gz`
-- **Linux ARM64:** `https://github.com/nimbus-emulator/nimbus/releases/download/v1.2.0/nimbus_1.2.0_linux_arm64.tar.gz`
+The published emulator release evidence, including its keyless-signing job,
+is at <https://github.com/nimbus-all-cloud/emulator/actions/runs/47240137262>.
+The digest above was independently resolved from the registry on 2026-12-17.
 
-Or via Homebrew:
+## 2. CLI archives and checksums
+
+Download the archive for your platform and `SHA256SUMS` from
+<https://github.com/nimbus-all-cloud/cli/releases/tag/v1.2.1>. Available
+archives are `nimbus_1.2.1_linux-amd64.tar.gz`,
+`nimbus_1.2.1_linux-arm64.tar.gz`, `nimbus_1.2.1_darwin-amd64.tar.gz`, and
+`nimbus_1.2.1_darwin-arm64.tar.gz`.
+
 ```bash
-brew tap nimbus-emulator/tap
-brew install nimbus
+# Run in the directory containing the downloaded archives and SHA256SUMS.
+shasum -a 256 -c SHA256SUMS
+# Linux may use: sha256sum -c SHA256SUMS
+tar -xzf nimbus_1.2.1_darwin-arm64.tar.gz  # select your platform
+./nimbus_1.2.1_darwin-arm64/nimbus --help
 ```
 
----
+## 3. Validation workflows
 
-## 2. Participant Validation Workflows
-
-Each design partner should validate at least one of the following workload tracks:
-
-| Track | Workflow | Commands / Validation |
+| Track | Workflow | Validation guidance |
 | :--- | :--- | :--- |
-| **Track 1: AWS Terraform / OpenTofu** | Test local S3, DynamoDB, Lambda, VPC with AWS Provider | Set `AWS_ENDPOINT_URL=http://localhost:1705`<br>`terraform init && terraform apply` |
-| **Track 2: Azure Infrastructure** | Validate Resource Manager & VNet | Set `ARM_ENDPOINT=http://localhost:1705`<br>`terraform apply` |
-| **Track 3: GCP Cloud Run & Storage** | Validate GCS and Pub/Sub | Set `STORAGE_EMULATOR_HOST=http://localhost:1705` |
-| **Track 4: In-Process Terratest** | In-process test harness in CI pipelines | Use `github.com/nimbus-emulator/nimbus/terratest` in Go tests |
-| **Track 5: Chaos & Resilience** | Latency and packet jitter injection | Inject delay via dashboard or CLI: `nimbus chaos inject --latency=250ms` |
+| AWS Terraform / OpenTofu | Exercise S3, DynamoDB, Lambda, or VPC | Set `AWS_ENDPOINT_URL=http://127.0.0.1:1705`; use disposable test configuration |
+| Azure infrastructure | Exercise Resource Manager or VNet behavior | Use the documented Azure endpoint configuration and non-production settings |
+| GCP Cloud Run / Storage | Exercise GCS or Pub/Sub behavior | Use the documented emulator endpoint configuration |
+| Terratest | Run an isolated test harness | Use `github.com/nimbus-all-cloud/emulator/terratest` at `v1.2.1` |
+| Chaos and resilience | Inject latency or jitter | Use the dashboard or `nimbus chaos inject --latency=250ms` |
 
----
+## 4. Sanitized feedback
 
-## 3. Feedback & Bug Reporting
+- **General feedback:** Use [Beta Feedback](https://github.com/nimbus-all-cloud/emulator/issues/new?template=beta_feedback.yml).
+- **Compatibility discrepancies:** Use [Compatibility Report](https://github.com/nimbus-all-cloud/emulator/issues/new?template=compatibility_report.yml).
+- **Security vulnerabilities:** Follow the private disclosure policy in [SECURITY.md](../SECURITY.md).
 
-Submit reports via GitHub Issues:
-- **General Feedback & Usability:** Use [Beta Feedback](https://github.com/nimbus-emulator/nimbus/issues/new?template=beta_feedback.yml).
-- **Protocol / API Discrepancies:** Use [Compatibility Report](https://github.com/nimbus-emulator/nimbus/issues/new?template=compatibility_report.yml).
-- **Security Vulnerabilities:** Follow the private disclosure policy in [SECURITY.md](../SECURITY.md).
-
-> **Privacy Guardrail:** Never include production passwords, real cloud credentials, unredacted Terraform state files, or customer proprietary data in feedback reports.
+Include the release version and immutable image digest. Never include
+production passwords, real cloud credentials, unredacted Terraform state, or
+customer proprietary data.

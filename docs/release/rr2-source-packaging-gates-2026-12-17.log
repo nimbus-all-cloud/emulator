@@ -1,0 +1,488 @@
+go vet ./...
+cd deploy/operator && go vet ./...
+npm --prefix dashboard run build
+
+> nimbus-dashboard@1.2.1 build
+> vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 89 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.41 kB │ gzip:   0.74 kB
+dist/assets/index-B2hnXe8x.css   58.88 kB │ gzip:  10.21 kB
+dist/assets/index-DhzjARQN.js   727.55 kB │ gzip: 202.35 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 582ms
+go build ./...
+env -u NIMBUS_AUTH go test -race ./pkg/app ./pkg/adminapi ./pkg/terraform ./pkg/dockerx
+ok  	github.com/nimbus-all-cloud/emulator/pkg/app	14.022s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/adminapi	5.704s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/terraform	2.071s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/dockerx	1.026s
+cd deploy/operator && go test -count=1 ./...
+ok  	github.com/nimbus-emulator/nimbus/deploy/operator/cmd/nimbus-operator	0.017s
+cd deploy/operator && go build ./...
+npm --prefix dashboard test
+
+> nimbus-dashboard@1.2.1 test
+> node --test test/*.test.js
+
+TAP version 13
+# Subtest: provider requests carry the signed dashboard session and workspace
+ok 1 - provider requests carry the signed dashboard session and workspace
+  ---
+  duration_ms: 19.882916
+  type: 'test'
+  ...
+# Subtest: API errors expose JSON guidance and a correlation request ID
+ok 2 - API errors expose JSON guidance and a correlation request ID
+  ---
+  duration_ms: 0.679791
+  type: 'test'
+  ...
+# Subtest: API errors extract provider XML messages instead of showing only 401
+ok 3 - API errors extract provider XML messages instead of showing only 401
+  ---
+  duration_ms: 0.608208
+  type: 'test'
+  ...
+# Subtest: chaos dashboard exposes ordered stateful scenario lifecycle
+ok 4 - chaos dashboard exposes ordered stateful scenario lifecycle
+  ---
+  duration_ms: 9.731125
+  type: 'test'
+  ...
+# Subtest: dropdown keyboard navigation wraps and supports boundary keys
+ok 5 - dropdown keyboard navigation wraps and supports boundary keys
+  ---
+  duration_ms: 0.591375
+  type: 'test'
+  ...
+# Subtest: every dashboard selection menu uses the shared Dropdown component
+ok 6 - every dashboard selection menu uses the shared Dropdown component
+  ---
+  duration_ms: 17.853625
+  type: 'test'
+  ...
+# Subtest: shared dropdown owns consistent popup, focus, and selection behavior
+ok 7 - shared dropdown owns consistent popup, focus, and selection behavior
+  ---
+  duration_ms: 2.697
+  type: 'test'
+  ...
+# Subtest: dashboard exposes all 8 Flagsmith module feature keys with safe defaults
+ok 8 - dashboard exposes all 8 Flagsmith module feature keys with safe defaults
+  ---
+  duration_ms: 10.2065
+  type: 'test'
+  ...
+# Subtest: dashboard components wire every Flagsmith module flag
+ok 9 - dashboard components wire every Flagsmith module flag
+  ---
+  duration_ms: 3.945917
+  type: 'test'
+  ...
+# Subtest: dashboard mounts the fidelity workspace
+ok 10 - dashboard mounts the fidelity workspace
+  ---
+  duration_ms: 8.354291
+  type: 'test'
+  ...
+# Subtest: fidelity page covers lifecycle, evidence, and replication controls
+ok 11 - fidelity page covers lifecycle, evidence, and replication controls
+  ---
+  duration_ms: 4.831709
+  type: 'test'
+  ...
+# Subtest: the embedded operational dashboard contains no public landing or docs renderer
+ok 12 - the embedded operational dashboard contains no public landing or docs renderer
+  ---
+  duration_ms: 15.693459
+  type: 'test'
+  ...
+# Subtest: dashboard mounts the governance workspace
+ok 13 - dashboard mounts the governance workspace
+  ---
+  duration_ms: 6.579792
+  type: 'test'
+  ...
+# Subtest: governance page covers controls, exports, SIEM, and diagnostics
+ok 14 - governance page covers controls, exports, SIEM, and diagnostics
+  ---
+  duration_ms: 3.987375
+  type: 'test'
+  ...
+# Subtest: dashboard ships the nine supported locale catalogs
+ok 15 - dashboard ships the nine supported locale catalogs
+  ---
+  duration_ms: 0.971625
+  type: 'test'
+  ...
+# Subtest: dashboard locale detection normalizes variants and prioritizes persisted choice
+ok 16 - dashboard locale detection normalizes variants and prioritizes persisted choice
+  ---
+  duration_ms: 0.224084
+  type: 'test'
+  ...
+# Subtest: dashboard translations switch and interpolate without a reload
+ok 17 - dashboard translations switch and interpolate without a reload
+  ---
+  duration_ms: 10.472917
+  type: 'test'
+  ...
+# Subtest: dashboard language dropdown uses the shared accessible menu before and after login
+ok 18 - dashboard language dropdown uses the shared accessible menu before and after login
+  ---
+  duration_ms: 5.758625
+  type: 'test'
+  ...
+# Subtest: settings exposes read-only product telemetry status without an opt-in mutation
+ok 19 - settings exposes read-only product telemetry status without an opt-in mutation
+  ---
+  duration_ms: 8.097583
+  type: 'test'
+  ...
+# Subtest: dashboard exposes configured OIDC and SAML login methods
+ok 20 - dashboard exposes configured OIDC and SAML login methods
+  ---
+  duration_ms: 6.320042
+  type: 'test'
+  ...
+# Subtest: settings owns the enterprise group-mapping surface
+ok 21 - settings owns the enterprise group-mapping surface
+  ---
+  duration_ms: 1.256792
+  type: 'test'
+  ...
+# Subtest: settings exposes signed license state, grace, caps and feature entitlements
+ok 22 - settings exposes signed license state, grace, caps and feature entitlements
+  ---
+  duration_ms: 9.598042
+  type: 'test'
+  ...
+# Subtest: normalizeValidationHistory keeps safe validation entries and numeric summaries
+ok 23 - normalizeValidationHistory keeps safe validation entries and numeric summaries
+  ---
+  duration_ms: 0.634042
+  type: 'test'
+  ...
+# Subtest: marketplace catalog fails closed when entries are not official and verified
+ok 24 - marketplace catalog fails closed when entries are not official and verified
+  ---
+  duration_ms: 3.422834
+  type: 'test'
+  ...
+# Subtest: module detail normalizes optional Registry arrays
+ok 25 - module detail normalizes optional Registry arrays
+  ---
+  duration_ms: 0.147042
+  type: 'test'
+  ...
+# Subtest: custom module links are rebuilt as canonical exact Registry URLs
+ok 26 - custom module links are rebuilt as canonical exact Registry URLs
+  ---
+  duration_ms: 0.339625
+  type: 'test'
+  ...
+# Subtest: execution engine catalog keeps only supported engine identities and availability
+ok 27 - execution engine catalog keeps only supported engine identities and availability
+  ---
+  duration_ms: 0.217125
+  type: 'test'
+  ...
+# Subtest: module input conversion preserves Terraform primitive and complex types
+ok 28 - module input conversion preserves Terraform primitive and complex types
+  ---
+  duration_ms: 0.145
+  type: 'test'
+  ...
+# Subtest: validation variables combine required inputs and known optional JSON
+ok 29 - validation variables combine required inputs and known optional JSON
+  ---
+  duration_ms: 0.26275
+  type: 'test'
+  ...
+# Subtest: marketplace display helpers are stable
+ok 30 - marketplace display helpers are stable
+  ---
+  duration_ms: 0.083
+  type: 'test'
+  ...
+# Subtest: dashboard wires the marketplace route and automatic workflow
+ok 31 - dashboard wires the marketplace route and automatic workflow
+  ---
+  duration_ms: 8.347417
+  type: 'test'
+  ...
+# Subtest: default order starts with cost, services, marketplace, workspaces
+ok 32 - default order starts with cost, services, marketplace, workspaces
+  ---
+  duration_ms: 1.079209
+  type: 'test'
+  ...
+# Subtest: default order includes all overview cards
+ok 33 - default order includes all overview cards
+  ---
+  duration_ms: 0.159375
+  type: 'test'
+  ...
+# Subtest: sanitizeOrder drops unknown keys and appends missing ones
+ok 34 - sanitizeOrder drops unknown keys and appends missing ones
+  ---
+  duration_ms: 0.719167
+  type: 'test'
+  ...
+# Subtest: sanitizeOrder falls back to default when nothing valid
+ok 35 - sanitizeOrder falls back to default when nothing valid
+  ---
+  duration_ms: 0.193875
+  type: 'test'
+  ...
+# Subtest: loadOrder reads persisted order from storage
+ok 36 - loadOrder reads persisted order from storage
+  ---
+  duration_ms: 0.160833
+  type: 'test'
+  ...
+# Subtest: loadOrder tolerates corrupt JSON
+ok 37 - loadOrder tolerates corrupt JSON
+  ---
+  duration_ms: 0.083084
+  type: 'test'
+  ...
+# Subtest: saveOrder persists JSON under the storage key
+ok 38 - saveOrder persists JSON under the storage key
+  ---
+  duration_ms: 0.180458
+  type: 'test'
+  ...
+# Subtest: moveCard repositions a card before the drop target
+ok 39 - moveCard repositions a card before the drop target
+  ---
+  duration_ms: 0.079208
+  type: 'test'
+  ...
+# Subtest: moveCard is a no-op for same or unknown keys
+ok 40 - moveCard is a no-op for same or unknown keys
+  ---
+  duration_ms: 0.323292
+  type: 'test'
+  ...
+# Subtest: select all adds every visible resource without mutating the current selection
+ok 41 - select all adds every visible resource without mutating the current selection
+  ---
+  duration_ms: 0.815
+  type: 'test'
+  ...
+# Subtest: deselect all removes only visible resources
+ok 42 - deselect all removes only visible resources
+  ---
+  duration_ms: 0.084584
+  type: 'test'
+  ...
+# Subtest: individual selection and reconciliation retain only live resource ids
+ok 43 - individual selection and reconciliation retain only live resource ids
+  ---
+  duration_ms: 2.250583
+  type: 'test'
+  ...
+# Subtest: selection supports canonical resource names containing slashes
+ok 44 - selection supports canonical resource names containing slashes
+  ---
+  duration_ms: 0.145875
+  type: 'test'
+  ...
+# Subtest: all dashboard quick-create actions work against Nimbus
+ok 45 - all dashboard quick-create actions work against Nimbus # SKIP
+  ---
+  duration_ms: 0.386625
+  type: 'test'
+  ...
+# Subtest: quick create covers the complete 77-service catalog
+ok 46 - quick create covers the complete 77-service catalog
+  ---
+  duration_ms: 0.905958
+  type: 'test'
+  ...
+# Subtest: expanded AWS quick-create actions use their native protocols
+ok 47 - expanded AWS quick-create actions use their native protocols
+  ---
+  duration_ms: 1.619
+  type: 'test'
+  ...
+# Subtest: every quick-create entry builds a usable API request
+ok 48 - every quick-create entry builds a usable API request
+  ---
+  duration_ms: 1.492833
+  type: 'test'
+  ...
+# Subtest: STS is listed as the catalog stateless action
+ok 49 - STS is listed as the catalog stateless action
+  ---
+  duration_ms: 0.171792
+  type: 'test'
+  ...
+# Subtest: every registered service has an explicit DataDef icon mapping
+ok 50 - every registered service has an explicit DataDef icon mapping
+  ---
+  duration_ms: 1.209625
+  type: 'test'
+  ...
+# Subtest: all mapped SVG files are bundled locally and contain no active content
+ok 51 - all mapped SVG files are bundled locally and contain no active content
+  ---
+  duration_ms: 29.058834
+  type: 'test'
+  ...
+# Subtest: canonical services and runtime aliases resolve to local official assets
+ok 52 - canonical services and runtime aliases resolve to local official assets
+  ---
+  duration_ms: 0.484583
+  type: 'test'
+  ...
+# Subtest: Services cards render official images with a safe neutral fallback
+ok 53 - Services cards render official images with a safe neutral fallback
+  ---
+  duration_ms: 1.550958
+  type: 'test'
+  ...
+# Subtest: Ctrl+B and Command+B toggle the sidebar without overriding edited fields
+ok 54 - Ctrl+B and Command+B toggle the sidebar without overriding edited fields
+  ---
+  duration_ms: 0.584375
+  type: 'test'
+  ...
+# Subtest: dashboard navigation is fixed, independently scrollable, and exposes its shortcut
+ok 55 - dashboard navigation is fixed, independently scrollable, and exposes its shortcut
+  ---
+  duration_ms: 4.623167
+  type: 'test'
+  ...
+# Subtest: terraform validation normalizes supported, unsupported, and ignored resources
+ok 56 - terraform validation normalizes supported, unsupported, and ignored resources
+  ---
+  duration_ms: 0.962208
+  type: 'test'
+  ...
+# Subtest: terraform import result converts the skipped resource array into a safe numeric count
+ok 57 - terraform import result converts the skipped resource array into a safe numeric count
+  ---
+  duration_ms: 0.135792
+  type: 'test'
+  ...
+# Subtest: terraform dashboard validates before importing and renders import diagnostics
+ok 58 - terraform dashboard validates before importing and renders import diagnostics
+  ---
+  duration_ms: 3.415084
+  type: 'test'
+  ...
+# Subtest: unconnected resources receive stable non-overlapping positions
+ok 59 - unconnected resources receive stable non-overlapping positions
+  ---
+  duration_ms: 9.78625
+  type: 'test'
+  ...
+# Subtest: directed dependencies are layered from source to target
+ok 60 - directed dependencies are layered from source to target
+  ---
+  duration_ms: 0.251709
+  type: 'test'
+  ...
+# Subtest: normalization removes duplicate and filtered dangling links
+ok 61 - normalization removes duplicate and filtered dangling links
+  ---
+  duration_ms: 0.1265
+  type: 'test'
+  ...
+# Subtest: drag clamping, edge clipping, and relationship descriptions are readable
+ok 62 - drag clamping, edge clipping, and relationship descriptions are readable
+  ---
+  duration_ms: 0.438375
+  type: 'test'
+  ...
+# Subtest: topology page wires pointer, touch, keyboard, inspection, and reset controls
+ok 63 - topology page wires pointer, touch, keyboard, inspection, and reset controls
+  ---
+  duration_ms: 4.310542
+  type: 'test'
+  ...
+# Subtest: normalizePlanGraphTopology converts plan nodes and edges correctly
+ok 64 - normalizePlanGraphTopology converts plan nodes and edges correctly
+  ---
+  duration_ms: 0.475
+  type: 'test'
+  ...
+# Subtest: inferArchitecturalEdges extracts explicit dependencies and resource relationships
+ok 65 - inferArchitecturalEdges extracts explicit dependencies and resource relationships
+  ---
+  duration_ms: 0.228416
+  type: 'test'
+  ...
+# Subtest: computeBoundContainers generates boundary containers for VPC, AZ, Subnet, and ASG
+ok 66 - computeBoundContainers generates boundary containers for VPC, AZ, Subnet, and ASG
+  ---
+  duration_ms: 0.409791
+  type: 'test'
+  ...
+# Subtest: parallel and opposing edges use deterministic separated lanes
+ok 67 - parallel and opposing edges use deterministic separated lanes
+  ---
+  duration_ms: 1.6155
+  type: 'test'
+  ...
+# Subtest: vertical edges are clipped to card boundaries and retain visible direction
+ok 68 - vertical edges are clipped to card boundaries and retain visible direction
+  ---
+  duration_ms: 0.497209
+  type: 'test'
+  ...
+# Subtest: dense edge labels avoid cards, other labels, and container titles
+ok 69 - dense edge labels avoid cards, other labels, and container titles
+  ---
+  duration_ms: 0.904834
+  type: 'test'
+  ...
+# Subtest: connection inspector exposes complete wrapped source and target IDs
+ok 70 - connection inspector exposes complete wrapped source and target IDs
+  ---
+  duration_ms: 1.432084
+  type: 'test'
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 248.30475
+make: Nothing to be done for `build-dashboard'.
+bash scripts/release/verify-version.sh
+emulator release version surfaces agree on 1.2.1
+bash scripts/ci/verify-layout.sh
+emulator repository layout matches the canonical ownership contract
+ruby scripts/ci/verify-kubernetes-yaml.rb deploy/k8s/*.yaml deploy/operator/manifests/*.yaml
+Ignoring io-console-0.8.0 because its extensions are not built. Try: gem pristine io-console --version 0.8.0
+Kubernetes YAML structure is valid
+helm lint deploy/helm/nimbus
+==> Linting deploy/helm/nimbus
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+helm template nimbus deploy/helm/nimbus >/dev/null
+docker compose -f compose.yaml --profile postgres config --quiet
+NIMBUS_MARKETPLACE_CATALOG_HOST_DIR=/tmp docker compose -f compose.yaml -f compose.catalog.yaml config --quiet
+NIMBUS_HASHICORP_TERRAFORM_HOST_BIN=/tmp/nimbus-terraform docker compose -f compose.yaml -f compose.terraform.yaml config --quiet
+docker compose -f tests/compose/ha.yaml config --quiet
+docker compose -f deploy/observability/docker-compose.obs.yml config --quiet
+NIMBUS_VERSION=$(tr -d '[:space:]' < VERSION) NIMBUS_LICENSE_FILE=/tmp/nimbus-license.json docker compose -f distribution/airgap/compose.yaml config --quiet
+node scripts/ci/check-markdown-links.mjs
+all local Markdown links resolve

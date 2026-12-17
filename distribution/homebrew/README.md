@@ -1,12 +1,21 @@
-# Homebrew Tap for Nimbus CLI
+# Nimbus Homebrew tap
 
-This directory contains the Homebrew formula template and generation script for
-distributing `nimbus` and `nimbus-server` via `brew install nimbus-emulator/tap/nimbus`.
+The public tap is <https://github.com/nimbus-all-cloud/homebrew-tap>.
 
-## Target Repository
-- Repository: `github.com/nimbus-emulator/homebrew-tap`
-- Formula path in tap: `Formula/nimbus.rb`
+```bash
+brew install nimbus-all-cloud/tap/nimbus
+nimbus version
+```
 
-## Automation
-The release workflow runs `scripts/release/generate-homebrew-formula.sh <version> <shasums-file>`
-to generate the Ruby formula matching the release tarball checksums.
+The formula installs the `nimbus` CLI from the published multi-platform
+archives at <https://github.com/nimbus-all-cloud/cli/releases>.
+
+Maintainers regenerate `Formula/nimbus.rb` from the emulator repository with:
+
+```bash
+scripts/release/generate-homebrew-formula.sh 1.2.1 SHA256SUMS
+```
+
+Copy the result to the tap's `Formula/nimbus.rb`, then verify it with
+`brew audit --strict nimbus-all-cloud/tap/nimbus`, a clean installation, and
+`brew test nimbus-all-cloud/tap/nimbus` before publishing an update.

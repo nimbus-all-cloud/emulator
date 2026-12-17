@@ -1,0 +1,581 @@
+ok  	github.com/nimbus-all-cloud/emulator/pkg/observability	0.022s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/app	6.201s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/auth	10.831s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/chaos	10.928s
+#0 building with "kiri" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 6.53kB done
+#1 DONE 0.0s
+
+#2 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#2 DONE 0.0s
+
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#3 DONE 0.9s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 done
+#4 CACHED
+
+#5 [internal] load metadata for docker.io/library/node:22-alpine3.24
+#5 ...
+
+#6 [auth] library/golang:pull token for registry-1.docker.io
+#6 DONE 0.0s
+
+#7 [auth] library/node:pull token for registry-1.docker.io
+#7 DONE 0.0s
+
+#8 [internal] load metadata for docker.io/library/golang:1.27.2-alpine
+#8 DONE 0.8s
+
+#5 [internal] load metadata for docker.io/library/node:22-alpine3.24
+#5 DONE 0.8s
+
+#9 [internal] load .dockerignore
+#9 transferring context: 328B done
+#9 DONE 0.0s
+
+#10 [internal] load build context
+#10 DONE 0.0s
+
+#11 [server  1/14] FROM docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d
+#11 resolve docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d 0.0s done
+#11 DONE 0.0s
+
+#12 [dashboard 1/4] FROM docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75
+#12 resolve docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75
+#12 resolve docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75 0.0s done
+#12 DONE 0.0s
+
+#10 [internal] load build context
+#10 transferring context: 1.24MB 0.1s done
+#10 DONE 0.1s
+
+#13 [server  3/14] RUN apk add --no-cache upx
+#13 CACHED
+
+#14 [server  4/14] COPY go.mod go.sum ./
+#14 CACHED
+
+#15 [server  6/14] COPY VERSION ./VERSION
+#15 CACHED
+
+#16 [server  2/14] WORKDIR /build
+#16 CACHED
+
+#17 [server  5/14] RUN go mod download
+#17 CACHED
+
+#18 [server  7/14] COPY api/ ./api/
+#18 CACHED
+
+#19 [server  8/14] COPY cmd/ ./cmd/
+#19 CACHED
+
+#20 [dashboard 2/4] WORKDIR /build/dashboard
+#20 CACHED
+
+#21 [dashboard 3/4] COPY dashboard/ ./
+#21 CACHED
+
+#22 [dashboard 4/4] RUN npm ci --no-audit --no-fund && npm test && npm run build
+#22 CACHED
+
+#23 [server  9/14] COPY pkg/ ./pkg/
+#23 DONE 0.1s
+
+#24 [server 10/14] COPY sdk/ ./sdk/
+#24 DONE 0.0s
+
+#25 [server 11/14] COPY serverkit/ ./serverkit/
+#25 DONE 0.0s
+
+#26 [server 12/14] COPY dashboard/embed.go ./dashboard/embed.go
+#26 DONE 0.0s
+
+#27 [server 13/14] COPY --from=dashboard /build/dashboard/dist ./dashboard/dist
+#27 DONE 0.0s
+
+#28 [server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#28 148.2                        Ultimate Packer for eXecutables
+#28 148.2                           Copyright (C) 1996 - 2026
+#28 164.5 UPX 5.2.0       Markus Oberhumer, Laszlo Molnar & John Reiser    Jun 8th 2026
+#28 164.5 
+#28 164.5         File size         Ratio      Format      Name
+#28 164.5    --------------------   ------   -----------   -----------
+#28 164.5   28115104 ->   9735064   34.63%   linux/arm64   nimbus-server
+#28 164.5    6357152 ->   2510004   39.48%   linux/arm64   nimbus-proxy
+#28 164.5    --------------------   ------   -----------   -----------
+#28 164.5   34472256 ->  12245068   35.52%                 [ 2 files ]
+#28 164.5 
+#28 164.5 Packed 2 files.
+#28 DONE 164.7s
+
+#29 [test 1/3] COPY tests/ ./tests/
+#29 DONE 0.1s
+
+#30 [test 2/3] COPY terratest/ ./terratest/
+#30 DONE 0.0s
+
+#31 [test 3/3] RUN go test ./...
+#31 15.51 ?   	github.com/nimbus-all-cloud/emulator/api	[no test files]
+#31 118.6 ok  	github.com/nimbus-all-cloud/emulator/cmd/drift	0.035s
+#31 120.0 ok  	github.com/nimbus-all-cloud/emulator/cmd/proxy	0.008s
+#31 183.0 ?   	github.com/nimbus-all-cloud/emulator/cmd/server	[no test files]
+#31 183.0 ?   	github.com/nimbus-all-cloud/emulator/dashboard	[no test files]
+#31 188.9 ok  	github.com/nimbus-all-cloud/emulator/pkg/adminapi	2.724s
+#31 188.9 ?   	github.com/nimbus-all-cloud/emulator/pkg/admissionctx	[no test files]
+#31 193.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/app	5.932s
+#31 246.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/auth	46.785s
+#31 246.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/aws	4.025s
+#31 246.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/azure	0.414s
+#31 246.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/chaos	4.482s
+#31 246.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/cloudctx	0.004s
+#31 246.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/cluster	0.146s
+#31 246.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/conformancepack	0.022s
+#31 246.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/cost	0.898s
+#31 246.6 ok  	github.com/nimbus-all-cloud/emulator/pkg/db	0.193s
+#31 247.8 ok  	github.com/nimbus-all-cloud/emulator/pkg/distribution	0.097s
+#31 247.9 ok  	github.com/nimbus-all-cloud/emulator/pkg/dockerx	0.023s
+#31 250.4 ok  	github.com/nimbus-all-cloud/emulator/pkg/events	0.330s
+#31 250.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/featuregate	0.121s
+#31 253.6 ok  	github.com/nimbus-all-cloud/emulator/pkg/fidelity	0.392s
+#31 255.1 ok  	github.com/nimbus-all-cloud/emulator/pkg/gateway	0.571s
+#31 260.6 ok  	github.com/nimbus-all-cloud/emulator/pkg/gcp	1.343s
+#31 260.6 ok  	github.com/nimbus-all-cloud/emulator/pkg/governance	0.222s
+#31 260.6 ok  	github.com/nimbus-all-cloud/emulator/pkg/idpkit	0.010s
+#31 260.6 ?   	github.com/nimbus-all-cloud/emulator/pkg/internalcall	[no test files]
+#31 261.8 ok  	github.com/nimbus-all-cloud/emulator/pkg/inventorycollect	0.031s
+#31 262.3 ok  	github.com/nimbus-all-cloud/emulator/pkg/licensing	0.060s
+#31 263.5 ok  	github.com/nimbus-all-cloud/emulator/pkg/logging	0.020s
+#31 267.2 ok  	github.com/nimbus-all-cloud/emulator/pkg/marketplace	0.303s
+#31 267.3 ok  	github.com/nimbus-all-cloud/emulator/pkg/mockapi	0.103s
+#31 268.4 ok  	github.com/nimbus-all-cloud/emulator/pkg/observability	0.021s
+#31 268.4 ok  	github.com/nimbus-all-cloud/emulator/pkg/observability/otlpreceiver	0.016s
+#31 271.0 ok  	github.com/nimbus-all-cloud/emulator/pkg/plugins	0.118s
+#31 273.0 ok  	github.com/nimbus-all-cloud/emulator/pkg/pods	1.286s
+#31 273.0 ok  	github.com/nimbus-all-cloud/emulator/pkg/producttelemetry	0.008s
+#31 273.8 ok  	github.com/nimbus-all-cloud/emulator/pkg/sanitize	0.126s
+#31 276.2 ok  	github.com/nimbus-all-cloud/emulator/pkg/sessions	0.164s
+#31 277.7 ok  	github.com/nimbus-all-cloud/emulator/pkg/terraform	0.241s
+#31 277.7 ok  	github.com/nimbus-all-cloud/emulator/pkg/terragruntadapter	0.017s
+#31 279.9 ok  	github.com/nimbus-all-cloud/emulator/pkg/testgen	0.026s
+#31 279.9 ok  	github.com/nimbus-all-cloud/emulator/pkg/version	0.006s
+#31 280.6 ok  	github.com/nimbus-all-cloud/emulator/pkg/webui	0.016s
+#31 280.7 ok  	github.com/nimbus-all-cloud/emulator/pkg/workspacectx	0.004s
+#31 282.3 ok  	github.com/nimbus-all-cloud/emulator/pkg/workspaces	0.187s
+#31 282.5 ok  	github.com/nimbus-all-cloud/emulator/sdk/plugin/v1	0.017s
+#31 287.3 ok  	github.com/nimbus-all-cloud/emulator/serverkit	0.395s
+#31 293.8 ok  	github.com/nimbus-all-cloud/emulator/terratest	4.803s
+#31 293.8 ok  	github.com/nimbus-all-cloud/emulator/tests/conformance	3.533s
+#31 298.4 ok  	github.com/nimbus-all-cloud/emulator/tests/fuzz	0.361s
+#31 298.5 ok  	github.com/nimbus-all-cloud/emulator/tests/performance	0.020s
+#31 300.3 ok  	github.com/nimbus-all-cloud/emulator/tests/simulation	0.974s
+#31 DONE 300.6s
+
+#32 exporting to docker image format
+#32 exporting layers
+#32 exporting layers 73.6s done
+#32 exporting manifest sha256:d9d743cc3c2a85309969213f933767032e647556fdffea733f8958b0f326f505 done
+#32 exporting config sha256:446b0a55a3c13a4f829a75cf17b4fd7f37ca7177028c8295763b461285e66689 done
+#32 sending tarball
+#32 ...
+
+#33 importing to docker
+#33 DONE 0.0s
+
+#32 exporting to docker image format
+#32 sending tarball 4.9s done
+#32 DONE 78.5s
+
+View build details: docker-desktop://dashboard/build/kiri/kiri-build0/wdweeyzctse6tf9l2bhvhz20d
+#0 building with "kiri" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 6.53kB done
+#1 DONE 0.0s
+
+#2 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#2 DONE 0.0s
+
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#3 DONE 1.4s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 done
+#4 CACHED
+
+#5 [auth] library/node:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#6 [auth] library/golang:pull token for registry-1.docker.io
+#6 DONE 0.0s
+
+#7 [internal] load metadata for docker.io/library/node:22-alpine3.24
+#7 ...
+
+#8 [auth] opentofu/opentofu:pull token for ghcr.io
+#8 DONE 0.0s
+
+#9 [auth] library/alpine:pull token for registry-1.docker.io
+#9 DONE 0.0s
+
+#10 [internal] load metadata for docker.io/library/golang:1.27.2-alpine
+#10 DONE 0.7s
+
+#11 [internal] load metadata for ghcr.io/opentofu/opentofu:1.12.6-minimal
+#11 ...
+
+#7 [internal] load metadata for docker.io/library/node:22-alpine3.24
+#7 DONE 0.7s
+
+#12 [internal] load metadata for docker.io/library/alpine:3.24
+#12 DONE 0.8s
+
+#11 [internal] load metadata for ghcr.io/opentofu/opentofu:1.12.6-minimal
+#11 DONE 2.1s
+
+#13 [internal] load .dockerignore
+#13 transferring context: 328B 0.0s done
+#13 DONE 0.0s
+
+#14 [internal] load build context
+#14 DONE 0.0s
+
+#15 [terragrunt 1/2] FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#15 resolve docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf done
+#15 DONE 0.0s
+
+#16 [server  1/14] FROM docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d
+#16 resolve docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d 0.0s done
+#16 DONE 0.0s
+
+#17 [dashboard 1/4] FROM docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75
+#17 resolve docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75
+#17 resolve docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75 done
+#17 DONE 0.0s
+
+#18 [opentofu 1/1] FROM ghcr.io/opentofu/opentofu:1.12.6-minimal@sha256:2fedbb3e956b083582543dabb76eba17e9f961dfd055311ea054a6191cfae9dd
+#18 resolve ghcr.io/opentofu/opentofu:1.12.6-minimal@sha256:2fedbb3e956b083582543dabb76eba17e9f961dfd055311ea054a6191cfae9dd 0.0s done
+#18 DONE 0.0s
+
+#14 [internal] load build context
+#14 transferring context: 31.78kB 0.0s done
+#14 DONE 0.0s
+
+#19 [server  2/14] WORKDIR /build
+#19 CACHED
+
+#20 [server 13/14] COPY --from=dashboard /build/dashboard/dist ./dashboard/dist
+#20 CACHED
+
+#21 [dashboard 2/4] WORKDIR /build/dashboard
+#21 CACHED
+
+#22 [dashboard 3/4] COPY dashboard/ ./
+#22 CACHED
+
+#23 [server  9/14] COPY pkg/ ./pkg/
+#23 CACHED
+
+#24 [server 10/14] COPY sdk/ ./sdk/
+#24 CACHED
+
+#25 [server 12/14] COPY dashboard/embed.go ./dashboard/embed.go
+#25 CACHED
+
+#26 [server  8/14] COPY cmd/ ./cmd/
+#26 CACHED
+
+#27 [server  3/14] RUN apk add --no-cache upx
+#27 CACHED
+
+#28 [server  7/14] COPY api/ ./api/
+#28 CACHED
+
+#29 [server  5/14] RUN go mod download
+#29 CACHED
+
+#30 [dashboard 4/4] RUN npm ci --no-audit --no-fund && npm test && npm run build
+#30 CACHED
+
+#31 [server 11/14] COPY serverkit/ ./serverkit/
+#31 CACHED
+
+#32 [server  6/14] COPY VERSION ./VERSION
+#32 CACHED
+
+#33 [server  4/14] COPY go.mod go.sum ./
+#33 CACHED
+
+#34 [server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#34 CACHED
+
+#35 [stage-7  2/11] RUN apk upgrade --no-cache &&     apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata &&     git --version &&     adduser -D -u 10001 nimbus
+#35 CACHED
+
+#36 [opentofu-packed 2/3] COPY --from=opentofu /usr/local/bin/tofu /tofu
+#36 CACHED
+
+#37 [stage-7  3/11] COPY --from=server /out/nimbus-server /app/nimbus-server
+#37 DONE 0.0s
+
+#38 [stage-7  4/11] COPY --from=server /out/nimbus-proxy /app/nimbus-proxy
+#38 DONE 0.0s
+
+#39 [opentofu-packed 3/3] RUN apk add --no-cache upx && upx -q /tofu
+#39 ...
+
+#15 [terragrunt 1/2] FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#15 CACHED
+
+#40 [terraform 2/2] RUN apk add --no-cache ca-certificates wget unzip upx &&     case "arm64" in       amd64) TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8 ;;       arm64) TERRAFORM_SHA256=b6b293550af7a6a7ffd867a04900ce161db86ec9407b234a636c2adbae2ca9f0 ;;       *) echo "unsupported Terraform architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terraform.zip "https://releases.hashicorp.com/terraform/1.16.3/terraform_1.16.3_linux_arm64.zip" &&     echo "${TERRAFORM_SHA256}  /terraform.zip" | sha256sum -c - &&     unzip -o /terraform.zip terraform -d / &&     chmod 0755 /terraform &&     rm /terraform.zip &&     upx -q /terraform
+#40 2.104 (1/9) Installing ca-certificates (20261020-r0)
+#40 2.139 (2/9) Installing unzip (6.0-r16)
+#40 2.166 (3/9) Installing libgcc (15.2.0-r5)
+#40 2.270 (4/9) Installing libstdc++ (15.2.0-r5)
+#40 2.419 (5/9) Installing upx (5.2.0-r0)
+#40 2.548 (6/9) Installing libunistring (1.4.2-r0)
+#40 2.631 (7/9) Installing libidn2 (2.3.8-r0)
+#40 2.655 (8/9) Installing pcre2 (10.49-r0)
+#40 2.788 (9/9) Installing wget (1.25.0-r3)
+#40 2.840 Executing busybox-1.37.0-r31.trigger
+#40 2.864 Executing ca-certificates-20261020-r0.trigger
+#40 2.975 OK: 17.8 MiB in 25 packages
+#40 6.810 /terraform.zip: OK
+#40 6.835 Archive:  /terraform.zip
+#40 6.835   inflating: /terraform              
+#40 10.57                        Ultimate Packer for eXecutables
+#40 10.57                           Copyright (C) 1996 - 2026
+#40 ...
+
+#39 [opentofu-packed 3/3] RUN apk add --no-cache upx && upx -q /tofu
+#39 2.147 (1/3) Installing libgcc (15.2.0-r5)
+#39 2.171 (2/3) Installing libstdc++ (15.2.0-r5)
+#39 2.383 (3/3) Installing upx (5.2.0-r0)
+#39 2.532 Executing busybox-1.37.0-r31.trigger
+#39 2.545 OK: 13.9 MiB in 19 packages
+#39 2.653                        Ultimate Packer for eXecutables
+#39 2.653                           Copyright (C) 1996 - 2026
+#39 76.24 UPX 5.2.0       Markus Oberhumer, Laszlo Molnar & John Reiser    Jun 8th 2026
+#39 76.24 
+#39 76.24         File size         Ratio      Format      Name
+#39 76.24    --------------------   ------   -----------   -----------
+#39 76.24  105513122 ->  28331696   26.85%   linux/arm64   tofu
+#39 76.24 
+#39 76.24 Packed 1 file.
+#39 DONE 76.3s
+
+#41 [stage-7  5/11] COPY --from=opentofu-packed /tofu /usr/local/bin/tofu
+#41 DONE 0.1s
+
+#42 [terragrunt 2/2] RUN apk add --no-cache ca-certificates wget upx &&     case "arm64" in       amd64) TERRAGRUNT_SHA256=a2640da8455fa5f3671167e6373832b0907b9dc972dd01c2093cc7808934e158 ;;       arm64) TERRAGRUNT_SHA256=c65d1897446590ebb3c695835cc956c12c5374a9add8312517c83c9fd7a1c06b ;;       *) echo "unsupported Terragrunt architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terragrunt "https://github.com/gruntwork-io/terragrunt/releases/download/v1.1.4/terragrunt_linux_arm64" &&     echo "${TERRAGRUNT_SHA256}  /terragrunt" | sha256sum -c - &&     chmod 0755 /terragrunt &&     upx -q /terragrunt
+#42 1.742 (1/8) Installing ca-certificates (20261020-r0)
+#42 1.775 (2/8) Installing libgcc (15.2.0-r5)
+#42 1.866 (3/8) Installing libstdc++ (15.2.0-r5)
+#42 1.937 (4/8) Installing upx (5.2.0-r0)
+#42 2.026 (5/8) Installing libunistring (1.4.2-r0)
+#42 2.089 (6/8) Installing libidn2 (2.3.8-r0)
+#42 2.104 (7/8) Installing pcre2 (10.49-r0)
+#42 2.147 (8/8) Installing wget (1.25.0-r3)
+#42 2.183 Executing busybox-1.37.0-r31.trigger
+#42 2.206 Executing ca-certificates-20261020-r0.trigger
+#42 2.311 OK: 17.5 MiB in 24 packages
+#42 ...
+
+#40 [terraform 2/2] RUN apk add --no-cache ca-certificates wget unzip upx &&     case "arm64" in       amd64) TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8 ;;       arm64) TERRAFORM_SHA256=b6b293550af7a6a7ffd867a04900ce161db86ec9407b234a636c2adbae2ca9f0 ;;       *) echo "unsupported Terraform architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terraform.zip "https://releases.hashicorp.com/terraform/1.16.3/terraform_1.16.3_linux_arm64.zip" &&     echo "${TERRAFORM_SHA256}  /terraform.zip" | sha256sum -c - &&     unzip -o /terraform.zip terraform -d / &&     chmod 0755 /terraform &&     rm /terraform.zip &&     upx -q /terraform
+#40 82.98 UPX 5.2.0       Markus Oberhumer, Laszlo Molnar & John Reiser    Jun 8th 2026
+#40 82.98 
+#40 82.98         File size         Ratio      Format      Name
+#40 82.98    --------------------   ------   -----------   -----------
+#40 82.98  110624930 ->  29434236   26.61%   linux/arm64   terraform
+#40 82.98 
+#40 82.98 Packed 1 file.
+#40 DONE 83.1s
+
+#43 [stage-7  6/11] COPY --from=terraform /terraform /opt/nimbus-tools/terraform
+#43 DONE 0.0s
+
+#42 [terragrunt 2/2] RUN apk add --no-cache ca-certificates wget upx &&     case "arm64" in       amd64) TERRAGRUNT_SHA256=a2640da8455fa5f3671167e6373832b0907b9dc972dd01c2093cc7808934e158 ;;       arm64) TERRAGRUNT_SHA256=c65d1897446590ebb3c695835cc956c12c5374a9add8312517c83c9fd7a1c06b ;;       *) echo "unsupported Terragrunt architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terragrunt "https://github.com/gruntwork-io/terragrunt/releases/download/v1.1.4/terragrunt_linux_arm64" &&     echo "${TERRAGRUNT_SHA256}  /terragrunt" | sha256sum -c - &&     chmod 0755 /terragrunt &&     upx -q /terragrunt
+#42 13.72 /terragrunt: OK
+#42 13.75                        Ultimate Packer for eXecutables
+#42 13.75                           Copyright (C) 1996 - 2026
+#42 42.30 UPX 5.2.0       Markus Oberhumer, Laszlo Molnar & John Reiser    Jun 8th 2026
+#42 42.30 
+#42 42.30         File size         Ratio      Format      Name
+#42 42.30    --------------------   ------   -----------   -----------
+#42 42.30   83034272 ->  23391512   28.17%   linux/arm64   terragrunt
+#42 42.30 
+#42 42.30 Packed 1 file.
+#42 DONE 42.3s
+
+#44 [stage-7  7/11] COPY --from=terragrunt /terragrunt /usr/local/bin/terragrunt
+#44 DONE 0.0s
+
+#45 [stage-7  8/11] COPY scripts/docker-entrypoint.sh /app/docker-entrypoint.sh
+#45 DONE 0.0s
+
+#46 [stage-7  9/11] COPY THIRD_PARTY_NOTICES.md /usr/share/doc/nimbus/THIRD_PARTY_NOTICES.md
+#46 DONE 0.0s
+
+#47 [stage-7 10/11] RUN chmod 0755 /app/docker-entrypoint.sh &&     mkdir -p /app/data /workspace &&     chown -R nimbus:nimbus /app/data /workspace
+#47 DONE 0.1s
+
+#48 [stage-7 11/11] WORKDIR /workspace
+#48 DONE 0.0s
+
+#49 exporting to docker image format
+#49 exporting layers
+#49 exporting layers 5.1s done
+#49 exporting manifest sha256:90cf071489ce849c1fe3eeae2fb81cf19e0303cf65ff9eff1eb9f47aa8f2e011
+#49 exporting manifest sha256:90cf071489ce849c1fe3eeae2fb81cf19e0303cf65ff9eff1eb9f47aa8f2e011 done
+#49 exporting config sha256:794b7ea3170686388653803a9bd4a4d01f50b00f77c4700091ed18901d4c1da4 done
+#49 sending tarball
+#49 ...
+
+#50 importing to docker
+#50 DONE 0.0s
+
+#49 exporting to docker image format
+#49 sending tarball 1.3s done
+#49 DONE 6.4s
+
+View build details: docker-desktop://dashboard/build/kiri/kiri-build0/lgobp5kyacaouox8xwcqyv5ax
+dashboard default and authenticated quick-create smoke passed for nimbus/emulator:ci
+logging level smoke passed for nimbus/emulator:ci
+=== RUN   TestS3ModuleAgainstNimbus
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:33-03:00 retry.go:159: terraform [init -upgrade=false]
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:33-03:00 logger.go:79: Running command terraform with args [init -upgrade=false]
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:34-03:00 logger.go:79: [0m[1mInitializing the backend...[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:34-03:00 logger.go:79: [0m[1mInitializing provider plugins...[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:34-03:00 logger.go:79: - Finding hashicorp/aws versions matching ">= 5.0.0, < 7.0.0"...
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:34-03:00 logger.go:79: - Installing hashicorp/aws v6.75.0...
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:49-03:00 logger.go:79: - Installed hashicorp/aws v6.75.0 (signed by HashiCorp)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:49-03:00 logger.go:79: Terraform has made some changes to the provider dependency selections recorded
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:49-03:00 logger.go:79: in the .terraform.lock.hcl file. Review those changes and commit them to your
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:49-03:00 logger.go:79: version control system if they represent changes you intended to make.
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:49-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:49-03:00 logger.go:79: [0m[1m[32mTerraform has been successfully initialized![0m[32m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:49-03:00 retry.go:159: terraform [apply -input=false -auto-approve -var bucket_name=nimbus-terratest-1797479793985226000 -var nimbus_aws_endpoint=http://127.0.0.1:60133/aws -lock=false]
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:49-03:00 logger.go:79: Running command terraform with args [apply -input=false -auto-approve -var bucket_name=nimbus-terratest-1797479793985226000 -var nimbus_aws_endpoint=http://127.0.0.1:60133/aws -lock=false]
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: Terraform used the selected providers to generate the following execution
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: plan. Resource actions are indicated with the following symbols:
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:   [32m+[0m create[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: Terraform will perform the following actions:
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: [1m  # aws_s3_bucket.example[0m will be created
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: [0m  [32m+[0m[0m resource "aws_s3_bucket" "example" {
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m acceleration_status         = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m acl                         = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m arn                         = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m bucket                      = "nimbus-terratest-1797479793985226000"
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m bucket_domain_name          = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m bucket_namespace            = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m bucket_prefix               = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m bucket_region               = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m bucket_regional_domain_name = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m force_destroy               = false
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m hosted_zone_id              = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m id                          = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m object_lock_enabled         = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m policy                      = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m region                      = "us-east-1"
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m request_payer               = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m tags_all                    = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m website_domain              = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m website_endpoint            = (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m cors_rule (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m grant (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m lifecycle_rule (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m logging (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m object_lock_configuration (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m replication_configuration (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m server_side_encryption_configuration (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m versioning (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:       [32m+[0m[0m website (known after apply)
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:     }
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: [1mPlan:[0m 1 to add, 0 to change, 0 to destroy.
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: [0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79: Changes to Outputs:
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:54-03:00 logger.go:79:   [32m+[0m[0m bucket_name = "nimbus-terratest-1797479793985226000"
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:55-03:00 logger.go:79: [0m[1maws_s3_bucket.example: Creating...[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 logger.go:79: [0m[1maws_s3_bucket.example: Creation complete after 0s [id=nimbus-terratest-1797479793985226000][0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 logger.go:79: [0m[1m[32m
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 logger.go:79: Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 logger.go:79: [0m[0m[1m[32m
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 logger.go:79: Outputs:
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 logger.go:79: [0mbucket_name = "nimbus-terratest-1797479793985226000"
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 retry.go:159: terraform [output -no-color -json bucket_name]
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 logger.go:79: Running command terraform with args [output -no-color -json bucket_name]
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 logger.go:79: "nimbus-terratest-1797479793985226000"
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 retry.go:159: terraform [destroy -auto-approve -input=false -var bucket_name=nimbus-terratest-1797479793985226000 -var nimbus_aws_endpoint=http://127.0.0.1:60133/aws -lock=false]
+TestS3ModuleAgainstNimbus 2026-12-17T00:56:56-03:00 logger.go:79: Running command terraform with args [destroy -auto-approve -input=false -var bucket_name=nimbus-terratest-1797479793985226000 -var nimbus_aws_endpoint=http://127.0.0.1:60133/aws -lock=false]
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:01-03:00 logger.go:79: [0m[1maws_s3_bucket.example: Refreshing state... [id=nimbus-terratest-1797479793985226000][0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: Terraform used the selected providers to generate the following execution
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: plan. Resource actions are indicated with the following symbols:
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:   [31m-[0m destroy[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: Terraform will perform the following actions:
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: [1m  # aws_s3_bucket.example[0m will be [1m[31mdestroyed[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: [0m  [31m-[0m[0m resource "aws_s3_bucket" "example" {
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m arn                         = "arn:aws:s3:::nimbus-terratest-1797479793985226000" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m bucket                      = "nimbus-terratest-1797479793985226000" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m bucket_domain_name          = "nimbus-terratest-1797479793985226000.s3.amazonaws.com" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m bucket_namespace            = "global" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m bucket_region               = "us-east-1" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m bucket_regional_domain_name = "nimbus-terratest-1797479793985226000.s3.us-east-1.amazonaws.com" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m force_destroy               = false [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m hosted_zone_id              = "Z3AQBSTGFYJSTF" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m id                          = "nimbus-terratest-1797479793985226000" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m object_lock_enabled         = false [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m region                      = "us-east-1" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m request_payer               = "BucketOwner" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m tags                        = {} [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m tags_all                    = {} [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:         [90m# (3 unchanged attributes hidden)[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m grant {
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:           [31m-[0m[0m id          = "35b9ab5a36f3234dd26db357fd4a0dc1" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:           [31m-[0m[0m permissions = [
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:               [31m-[0m[0m "FULL_CONTROL",
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:             ] [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:           [31m-[0m[0m type        = "CanonicalUser" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:             [90m# (1 unchanged attribute hidden)[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:         }
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:       [31m-[0m[0m versioning {
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:           [31m-[0m[0m enabled    = false [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:           [31m-[0m[0m mfa_delete = false [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:         }
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:     }
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: 
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: [1mPlan:[0m 0 to add, 0 to change, 1 to destroy.
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: [0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79: Changes to Outputs:
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:02-03:00 logger.go:79:   [31m-[0m[0m bucket_name = "nimbus-terratest-1797479793985226000" [90m-> null[0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:04-03:00 logger.go:79: [0m[1maws_s3_bucket.example: Destroying... [id=nimbus-terratest-1797479793985226000][0m[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:04-03:00 logger.go:79: [0m[1maws_s3_bucket.example: Destruction complete after 0s[0m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:04-03:00 logger.go:79: [0m[1m[32m
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:04-03:00 logger.go:79: Destroy complete! Resources: 1 destroyed.
+TestS3ModuleAgainstNimbus 2026-12-17T00:57:04-03:00 logger.go:79: [0m
+--- PASS: TestS3ModuleAgainstNimbus (30.26s)
+PASS
+ok  	nimbus.example/terratest-s3/test	31.194s
+Nimbus 1.2.1 packaged-runtime smoke passed at http://127.0.0.1:60168

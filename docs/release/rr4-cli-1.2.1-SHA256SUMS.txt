@@ -1,0 +1,4 @@
+1ccaa2ae125bddbddc04c00b1396ab554aecb869c236fa1eb335a8e4bd0f926c  nimbus_1.2.1_darwin-amd64.tar.gz
+bb435540b6eec372e9a9ac07092ecb2f52adff99b70e24ded89adf1a5d81b064  nimbus_1.2.1_darwin-arm64.tar.gz
+17398f85074f534345360ea8e36520a236777f3d38ebef2458d0637e12cabb83  nimbus_1.2.1_linux-amd64.tar.gz
+fa72e11e8be0055ac31d343efcceac4465bf2b2570044b20b9fa5b2d1d2a75bf  nimbus_1.2.1_linux-arm64.tar.gz

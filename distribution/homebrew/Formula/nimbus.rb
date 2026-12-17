@@ -3,53 +3,40 @@
 
 class Nimbus < Formula
   desc "Local AWS, Azure, and GCP multi-cloud emulator and testing toolchain"
-  homepage "https://github.com/nimbus-emulator/nimbus"
-  version "1.2.0"
+  homepage "https://github.com/nimbus-all-cloud/emulator"
   license "Apache-2.0"
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/nimbus-emulator/nimbus/releases/download/v#{version}/nimbus_#{version}_darwin_arm64.tar.gz"
-      sha256 "6f2e9ca1aba78bff389883a6c68db96379282675a08d04656f8c4a16b793c09d"
+      url "https://github.com/nimbus-all-cloud/cli/releases/download/v1.2.1/nimbus_1.2.1_darwin-arm64.tar.gz"
+      sha256 "4f8953ca4d41aecedd30f0d1a186e96c26aed8eaf9789c9bf86143cdc63ef8ad"
 
-      def install
-        bin.install "nimbus"
-        bin.install "nimbus-server"
-      end
     end
     if Hardware::CPU.intel?
-      url "https://github.com/nimbus-emulator/nimbus/releases/download/v#{version}/nimbus_#{version}_darwin_amd64.tar.gz"
-      sha256 "947d5fb20e2eec22c0df622d1f4af5a3f55f4a91472543dc34619e81d2fd37e1"
+      url "https://github.com/nimbus-all-cloud/cli/releases/download/v1.2.1/nimbus_1.2.1_darwin-amd64.tar.gz"
+      sha256 "5b05f003169c5f1e09508bcaca97f10627236b9b86ffd5654d3ac4f94ce32eac"
 
-      def install
-        bin.install "nimbus"
-        bin.install "nimbus-server"
-      end
     end
   end
 
   on_linux do
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/nimbus-emulator/nimbus/releases/download/v#{version}/nimbus_#{version}_linux_arm64.tar.gz"
-      sha256 "7ae723c510453c84e5dfd0fa15bc2586ded7cef18840c5a892b517e238bce1db"
+      url "https://github.com/nimbus-all-cloud/cli/releases/download/v1.2.1/nimbus_1.2.1_linux-arm64.tar.gz"
+      sha256 "af94cd5129b04deb0d791cd8436a82f713603b1c8607e230b8207c1b4b20b33f"
 
-      def install
-        bin.install "nimbus"
-        bin.install "nimbus-server"
-      end
     end
     if Hardware::CPU.intel?
-      url "https://github.com/nimbus-emulator/nimbus/releases/download/v#{version}/nimbus_#{version}_linux_amd64.tar.gz"
-      sha256 "8abec88a7008fd6f19dedd1ba303e0386b3c00ea5e2be155f481e807620930f8"
+      url "https://github.com/nimbus-all-cloud/cli/releases/download/v1.2.1/nimbus_1.2.1_linux-amd64.tar.gz"
+      sha256 "41eb1c2b547f3f28ed885f21738c2dc831f856be7db5bb2f228253fd8cf997a5"
 
-      def install
-        bin.install "nimbus"
-        bin.install "nimbus-server"
-      end
     end
   end
 
+  def install
+    bin.install "nimbus"
+  end
+
   test do
-    system "#{bin}/nimbus", "version"
+    system bin/"nimbus", "version"
   end
 end

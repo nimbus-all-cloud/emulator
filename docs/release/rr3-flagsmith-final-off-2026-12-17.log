@@ -1,0 +1,7 @@
+2026-12-17T14:10:07Z
+State: dashboard OFF (final); no container restart
+Nimbus 1.2.1 packaged-runtime smoke passed at http://127.0.0.1:63902
+SDK proxy at final OFF
+{"status":"ok","version":"1.2.1"}
+<?xml version="1.0" encoding="UTF-8"?><ListAllMyBucketsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Owner><ID>35b9ab5a36f3234dd26db357fd4a0dc1</ID><DisplayName>nimbus</DisplayName></Owner><
+

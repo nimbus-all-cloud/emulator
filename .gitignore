@@ -18,5 +18,6 @@ dashboard/node_modules/
 *.db-wal
 *.out
 *.log
+!docs/release/*.log
 .DS_Store
 examples/aws

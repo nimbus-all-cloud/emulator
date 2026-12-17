@@ -32,7 +32,7 @@ func TestHandleFeaturesDefaultsAndOverrides(t *testing.T) {
 	t.Run("overrides", func(t *testing.T) {
 		mux := Router(Deps{
 			Features: featuregate.Static(map[featuregate.Key]bool{
-				featuregate.DashboardTopology:    false,
+				featuregate.DashboardTopology:     false,
 				featuregate.DashboardServiceIcons: false,
 			}),
 		})

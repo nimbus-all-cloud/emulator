@@ -1,0 +1,44 @@
+
+Report Summary
+
+┌─────────────────────────────────────────────────────────┬────────┬─────────────────┐
+│                         Target                          │  Type  │ Vulnerabilities │
+├─────────────────────────────────────────────────────────┼────────┼─────────────────┤
+│ ghcr.io/nimbus-all-cloud/emulator:1.2.1 (alpine 3.24.4) │ alpine │        6        │
+└─────────────────────────────────────────────────────────┴────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+ghcr.io/nimbus-all-cloud/emulator:1.2.1 (alpine 3.24.4)
+=======================================================
+Total: 6 (UNKNOWN: 0, LOW: 0, MEDIUM: 3, HIGH: 3, CRITICAL: 0)
+
+┌───────────────┬────────────────┬──────────┬────────┬───────────────────┬───────────────┬────────────────────────────────────────────────────────────┐
+│    Library    │ Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                           Title                            │
+├───────────────┼────────────────┼──────────┼────────┼───────────────────┼───────────────┼────────────────────────────────────────────────────────────┤
+│ busybox       │ CVE-2026-38754 │ HIGH     │ fixed  │ 1.37.0-r32        │ 1.37.0-r33    │ busybox: Busybox: Denial of Service via heap overflow in   │
+│               │                │          │        │                   │               │ ifsbreakup() function                                      │
+│               │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-38754                 │
+│               ├────────────────┼──────────┤        │                   ├───────────────┼────────────────────────────────────────────────────────────┤
+│               │ CVE-2026-38753 │ MEDIUM   │        │                   │ 1.37.0-r34    │ busybox: Busybox: Denial of Service via crafted AWK script │
+│               │                │          │        │                   │               │ in awk_sub() function...                                   │
+│               │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-38753                 │
+├───────────────┼────────────────┼──────────┤        │                   ├───────────────┼────────────────────────────────────────────────────────────┤
+│ busybox-binsh │ CVE-2026-38754 │ HIGH     │        │                   │ 1.37.0-r33    │ busybox: Busybox: Denial of Service via heap overflow in   │
+│               │                │          │        │                   │               │ ifsbreakup() function                                      │
+│               │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-38754                 │
+│               ├────────────────┼──────────┤        │                   ├───────────────┼────────────────────────────────────────────────────────────┤
+│               │ CVE-2026-38753 │ MEDIUM   │        │                   │ 1.37.0-r34    │ busybox: Busybox: Denial of Service via crafted AWK script │
+│               │                │          │        │                   │               │ in awk_sub() function...                                   │
+│               │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-38753                 │
+├───────────────┼────────────────┼──────────┤        │                   ├───────────────┼────────────────────────────────────────────────────────────┤
+│ ssl_client    │ CVE-2026-38754 │ HIGH     │        │                   │ 1.37.0-r33    │ busybox: Busybox: Denial of Service via heap overflow in   │
+│               │                │          │        │                   │               │ ifsbreakup() function                                      │
+│               │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-38754                 │
+│               ├────────────────┼──────────┤        │                   ├───────────────┼────────────────────────────────────────────────────────────┤
+│               │ CVE-2026-38753 │ MEDIUM   │        │                   │ 1.37.0-r34    │ busybox: Busybox: Denial of Service via crafted AWK script │
+│               │                │          │        │                   │               │ in awk_sub() function...                                   │
+│               │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-38753                 │
+└───────────────┴────────────────┴──────────┴────────┴───────────────────┴───────────────┴────────────────────────────────────────────────────────────┘

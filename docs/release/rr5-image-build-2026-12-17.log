@@ -1,0 +1,498 @@
+#0 building with "kiri" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 6.54kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.6s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 done
+#3 CACHED
+
+#4 [auth] opentofu/opentofu:pull token for ghcr.io
+#4 DONE 0.0s
+
+#5 [linux/amd64 internal] load metadata for ghcr.io/opentofu/opentofu:1.12.6-minimal
+#5 ...
+
+#6 [linux/arm64 internal] load metadata for docker.io/library/alpine:3.24
+#6 DONE 0.6s
+
+#7 [linux/amd64 internal] load metadata for docker.io/library/alpine:3.24
+#7 DONE 0.6s
+
+#8 [linux/amd64 internal] load metadata for docker.io/library/node:22-alpine3.24
+#8 DONE 0.6s
+
+#9 [linux/arm64 internal] load metadata for docker.io/library/golang:1.27.2-alpine
+#9 DONE 0.6s
+
+#10 [linux/arm64 internal] load metadata for docker.io/library/node:22-alpine3.24
+#10 DONE 0.6s
+
+#11 [linux/amd64 internal] load metadata for docker.io/library/golang:1.27.2-alpine
+#11 DONE 0.6s
+
+#12 [linux/arm64 internal] load metadata for ghcr.io/opentofu/opentofu:1.12.6-minimal
+#12 DONE 0.9s
+
+#5 [linux/amd64 internal] load metadata for ghcr.io/opentofu/opentofu:1.12.6-minimal
+#5 DONE 0.9s
+
+#13 [internal] load .dockerignore
+#13 transferring context: 328B done
+#13 DONE 0.0s
+
+#14 [internal] load build context
+#14 DONE 0.0s
+
+#15 [linux/amd64 opentofu 1/1] FROM ghcr.io/opentofu/opentofu:1.12.6-minimal@sha256:2fedbb3e956b083582543dabb76eba17e9f961dfd055311ea054a6191cfae9dd
+#15 resolve ghcr.io/opentofu/opentofu:1.12.6-minimal@sha256:2fedbb3e956b083582543dabb76eba17e9f961dfd055311ea054a6191cfae9dd 0.0s done
+#15 DONE 0.0s
+
+#16 [linux/amd64 server  1/14] FROM docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d
+#16 resolve docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d 0.0s done
+#16 DONE 0.0s
+
+#17 [linux/arm64 dashboard 1/4] FROM docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75
+#17 resolve docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75
+#17 resolve docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75 0.0s done
+#17 DONE 0.1s
+
+#18 [linux/amd64 opentofu-packed 2/3] COPY --from=opentofu /usr/local/bin/tofu /tofu
+#18 CACHED
+
+#19 [linux/amd64 opentofu-packed 3/3] RUN apk add --no-cache upx && upx -q /tofu
+#19 CACHED
+
+#20 [linux/amd64 terragrunt 2/2] RUN apk add --no-cache ca-certificates wget upx &&     case "amd64" in       amd64) TERRAGRUNT_SHA256=a2640da8455fa5f3671167e6373832b0907b9dc972dd01c2093cc7808934e158 ;;       arm64) TERRAGRUNT_SHA256=c65d1897446590ebb3c695835cc956c12c5374a9add8312517c83c9fd7a1c06b ;;       *) echo "unsupported Terragrunt architecture: amd64" >&2; exit 1 ;;     esac &&     wget -q -O /terragrunt "https://github.com/gruntwork-io/terragrunt/releases/download/v1.1.4/terragrunt_linux_amd64" &&     echo "${TERRAGRUNT_SHA256}  /terragrunt" | sha256sum -c - &&     chmod 0755 /terragrunt &&     upx -q /terragrunt
+#20 CACHED
+
+#21 [linux/amd64 terraform 2/2] RUN apk add --no-cache ca-certificates wget unzip upx &&     case "amd64" in       amd64) TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8 ;;       arm64) TERRAFORM_SHA256=b6b293550af7a6a7ffd867a04900ce161db86ec9407b234a636c2adbae2ca9f0 ;;       *) echo "unsupported Terraform architecture: amd64" >&2; exit 1 ;;     esac &&     wget -q -O /terraform.zip "https://releases.hashicorp.com/terraform/1.16.3/terraform_1.16.3_linux_amd64.zip" &&     echo "${TERRAFORM_SHA256}  /terraform.zip" | sha256sum -c - &&     unzip -o /terraform.zip terraform -d / &&     chmod 0755 /terraform &&     rm /terraform.zip &&     upx -q /terraform
+#21 CACHED
+
+#22 [linux/amd64 terragrunt 1/2] FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#22 resolve docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.0s done
+#22 CACHED
+
+#23 [linux/arm64 server  1/14] FROM docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d
+#23 resolve docker.io/library/golang:1.27.2-alpine@sha256:f92b6ef800e499660581efdabdf25d9d817a9d124eaf900924f0504e7e27e12d 0.0s done
+#23 DONE 0.0s
+
+#24 [linux/arm64 opentofu 1/1] FROM ghcr.io/opentofu/opentofu:1.12.6-minimal@sha256:2fedbb3e956b083582543dabb76eba17e9f961dfd055311ea054a6191cfae9dd
+#24 resolve ghcr.io/opentofu/opentofu:1.12.6-minimal@sha256:2fedbb3e956b083582543dabb76eba17e9f961dfd055311ea054a6191cfae9dd 0.0s done
+#24 DONE 0.0s
+
+#25 [linux/arm64 opentofu-packed 2/3] COPY --from=opentofu /usr/local/bin/tofu /tofu
+#25 CACHED
+
+#26 [linux/arm64 opentofu-packed 3/3] RUN apk add --no-cache upx && upx -q /tofu
+#26 CACHED
+
+#27 [linux/arm64 terragrunt 1/2] FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+#27 resolve docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf 0.0s done
+#27 CACHED
+
+#28 [linux/amd64 dashboard 1/4] FROM docker.io/library/node:22-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75
+#28 DONE 0.1s
+
+#14 [internal] load build context
+#14 transferring context: 24.97kB 0.0s done
+#14 DONE 0.1s
+
+#29 [linux/amd64 server 11/14] COPY serverkit/ ./serverkit/
+#29 CACHED
+
+#30 [linux/amd64 server  2/14] WORKDIR /build
+#30 CACHED
+
+#31 [linux/amd64 server 10/14] COPY sdk/ ./sdk/
+#31 CACHED
+
+#32 [linux/amd64 server  4/14] COPY go.mod go.sum ./
+#32 CACHED
+
+#33 [linux/amd64 server  5/14] RUN go mod download
+#33 CACHED
+
+#34 [linux/amd64 server  9/14] COPY pkg/ ./pkg/
+#34 CACHED
+
+#35 [linux/amd64 server  3/14] RUN apk add --no-cache upx
+#35 CACHED
+
+#36 [linux/amd64 dashboard 4/4] RUN npm ci --no-audit --no-fund && npm test && npm run build
+#36 CACHED
+
+#37 [linux/amd64 server 12/14] COPY dashboard/embed.go ./dashboard/embed.go
+#37 CACHED
+
+#38 [linux/amd64 dashboard 2/4] WORKDIR /build/dashboard
+#38 CACHED
+
+#39 [linux/amd64 dashboard 3/4] COPY dashboard/ ./
+#39 CACHED
+
+#40 [linux/amd64 server  8/14] COPY cmd/ ./cmd/
+#40 CACHED
+
+#41 [linux/amd64 server  7/14] COPY api/ ./api/
+#41 CACHED
+
+#42 [linux/amd64 server  6/14] COPY VERSION ./VERSION
+#42 CACHED
+
+#43 [linux/amd64 server 13/14] COPY --from=dashboard /build/dashboard/dist ./dashboard/dist
+#43 CACHED
+
+#44 [linux/amd64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#44 ...
+
+#45 [linux/arm64 server 12/14] COPY dashboard/embed.go ./dashboard/embed.go
+#45 CACHED
+
+#46 [linux/arm64 server  9/14] COPY pkg/ ./pkg/
+#46 CACHED
+
+#47 [linux/arm64 server  8/14] COPY cmd/ ./cmd/
+#47 CACHED
+
+#48 [linux/arm64 server  7/14] COPY api/ ./api/
+#48 CACHED
+
+#49 [linux/arm64 server  5/14] RUN go mod download
+#49 CACHED
+
+#50 [linux/arm64 dashboard 4/4] RUN npm ci --no-audit --no-fund && npm test && npm run build
+#50 CACHED
+
+#51 [linux/arm64 server  3/14] RUN apk add --no-cache upx
+#51 CACHED
+
+#52 [linux/arm64 dashboard 2/4] WORKDIR /build/dashboard
+#52 CACHED
+
+#53 [linux/arm64 dashboard 3/4] COPY dashboard/ ./
+#53 CACHED
+
+#54 [linux/arm64 server 11/14] COPY serverkit/ ./serverkit/
+#54 CACHED
+
+#55 [linux/arm64 server  2/14] WORKDIR /build
+#55 CACHED
+
+#56 [linux/arm64 server  4/14] COPY go.mod go.sum ./
+#56 CACHED
+
+#57 [linux/arm64 server 10/14] COPY sdk/ ./sdk/
+#57 CACHED
+
+#58 [linux/arm64 server  6/14] COPY VERSION ./VERSION
+#58 CACHED
+
+#59 [linux/arm64 server 13/14] COPY --from=dashboard /build/dashboard/dist ./dashboard/dist
+#59 CACHED
+
+#60 [linux/arm64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#60 ...
+
+#61 [linux/arm64 terraform 2/2] RUN apk add --no-cache ca-certificates wget unzip upx &&     case "arm64" in       amd64) TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8 ;;       arm64) TERRAFORM_SHA256=b6b293550af7a6a7ffd867a04900ce161db86ec9407b234a636c2adbae2ca9f0 ;;       *) echo "unsupported Terraform architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terraform.zip "https://releases.hashicorp.com/terraform/1.16.3/terraform_1.16.3_linux_arm64.zip" &&     echo "${TERRAFORM_SHA256}  /terraform.zip" | sha256sum -c - &&     unzip -o /terraform.zip terraform -d / &&     chmod 0755 /terraform &&     rm /terraform.zip &&     upx -q /terraform
+#61 3.669 (1/9) Installing ca-certificates (20261020-r0)
+#61 3.699 (2/9) Installing unzip (6.0-r16)
+#61 3.748 (3/9) Installing libgcc (15.2.0-r5)
+#61 3.779 (4/9) Installing libstdc++ (15.2.0-r5)
+#61 3.947 (5/9) Installing upx (5.2.0-r0)
+#61 4.264 (6/9) Installing libunistring (1.4.2-r0)
+#61 4.374 (7/9) Installing libidn2 (2.3.8-r0)
+#61 4.408 (8/9) Installing pcre2 (10.49-r0)
+#61 4.488 (9/9) Installing wget (1.25.0-r3)
+#61 4.538 Executing busybox-1.37.0-r31.trigger
+#61 4.564 Executing ca-certificates-20261020-r0.trigger
+#61 4.779 OK: 17.8 MiB in 25 packages
+#61 ...
+
+#62 [linux/arm64 runtime  2/11] RUN apk upgrade --no-cache &&     apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata &&     git --version &&     adduser -D -u 10001 nimbus
+#62 3.856 Preupgrading:
+#62 3.879 (1/2) Upgrading libapk (3.0.9-r0 -> 3.0.12-r0)
+#62 3.928 (2/2) Upgrading apk-tools (3.0.9-r0 -> 3.0.12-r0)
+#62 3.967 Executing busybox-1.37.0-r31.trigger
+#62 4.240 Continuing with the main upgrade transaction:
+#62 6.522 (1/6) Upgrading busybox (1.37.0-r31 -> 1.37.0-r32)
+#62 6.618   Executing busybox-1.37.0-r32.post-upgrade
+#62 6.709 (2/6) Upgrading busybox-binsh (1.37.0-r31 -> 1.37.0-r32)
+#62 6.724 (3/6) Upgrading libcrypto3 (3.5.9-r0 -> 3.5.10-r0)
+#62 7.262 (4/6) Upgrading libssl3 (3.5.9-r0 -> 3.5.10-r0)
+#62 7.385 (5/6) Upgrading ssl_client (1.37.0-r31 -> 1.37.0-r32)
+#62 7.453 (6/6) Upgrading zlib (1.3.2-r1 -> 1.4-r0)
+#62 7.509 Executing busybox-1.37.0-r32.trigger
+#62 7.565 OK: 8432 KiB in 16 packages
+#62 ...
+
+#61 [linux/arm64 terraform 2/2] RUN apk add --no-cache ca-certificates wget unzip upx &&     case "arm64" in       amd64) TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8 ;;       arm64) TERRAFORM_SHA256=b6b293550af7a6a7ffd867a04900ce161db86ec9407b234a636c2adbae2ca9f0 ;;       *) echo "unsupported Terraform architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terraform.zip "https://releases.hashicorp.com/terraform/1.16.3/terraform_1.16.3_linux_arm64.zip" &&     echo "${TERRAFORM_SHA256}  /terraform.zip" | sha256sum -c - &&     unzip -o /terraform.zip terraform -d / &&     chmod 0755 /terraform &&     rm /terraform.zip &&     upx -q /terraform
+#61 9.469 /terraform.zip: OK
+#61 9.474 Archive:  /terraform.zip
+#61 9.474   inflating: /terraform              
+#61 ...
+
+#63 [linux/amd64 runtime  2/11] RUN apk upgrade --no-cache &&     apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata &&     git --version &&     adduser -D -u 10001 nimbus
+#63 5.496 Preupgrading:
+#63 5.499 (1/2) Upgrading libapk (3.0.9-r0 -> 3.0.12-r0)
+#63 5.550 (2/2) Upgrading apk-tools (3.0.9-r0 -> 3.0.12-r0)
+#63 5.678 Executing busybox-1.37.0-r31.trigger
+#63 6.037 Continuing with the main upgrade transaction:
+#63 ...
+
+#64 [linux/arm64 terragrunt 2/2] RUN apk add --no-cache ca-certificates wget upx &&     case "arm64" in       amd64) TERRAGRUNT_SHA256=a2640da8455fa5f3671167e6373832b0907b9dc972dd01c2093cc7808934e158 ;;       arm64) TERRAGRUNT_SHA256=c65d1897446590ebb3c695835cc956c12c5374a9add8312517c83c9fd7a1c06b ;;       *) echo "unsupported Terragrunt architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terragrunt "https://github.com/gruntwork-io/terragrunt/releases/download/v1.1.4/terragrunt_linux_arm64" &&     echo "${TERRAGRUNT_SHA256}  /terragrunt" | sha256sum -c - &&     chmod 0755 /terragrunt &&     upx -q /terragrunt
+#64 3.878 (1/8) Installing ca-certificates (20261020-r0)
+#64 3.934 (2/8) Installing libgcc (15.2.0-r5)
+#64 3.997 (3/8) Installing libstdc++ (15.2.0-r5)
+#64 4.242 (4/8) Installing upx (5.2.0-r0)
+#64 4.408 (5/8) Installing libunistring (1.4.2-r0)
+#64 4.516 (6/8) Installing libidn2 (2.3.8-r0)
+#64 4.614 (7/8) Installing pcre2 (10.49-r0)
+#64 4.698 (8/8) Installing wget (1.25.0-r3)
+#64 4.744 Executing busybox-1.37.0-r31.trigger
+#64 4.788 Executing ca-certificates-20261020-r0.trigger
+#64 4.892 OK: 17.5 MiB in 24 packages
+#64 ...
+
+#63 [linux/amd64 runtime  2/11] RUN apk upgrade --no-cache &&     apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata &&     git --version &&     adduser -D -u 10001 nimbus
+#63 10.81 (1/6) Upgrading busybox (1.37.0-r31 -> 1.37.0-r34)
+#63 11.05   Executing busybox-1.37.0-r34.post-upgrade
+#63 12.26 (2/6) Upgrading busybox-binsh (1.37.0-r31 -> 1.37.0-r34)
+#63 12.28 (3/6) Upgrading libcrypto3 (3.5.9-r0 -> 3.5.10-r0)
+#63 13.11 (4/6) Upgrading libssl3 (3.5.9-r0 -> 3.5.10-r0)
+#63 13.25 (5/6) Upgrading ssl_client (1.37.0-r31 -> 1.37.0-r34)
+#63 13.27 (6/6) Upgrading zlib (1.3.2-r1 -> 1.4-r0)
+#63 13.29 Executing busybox-1.37.0-r34.trigger
+#63 13.46 OK: 8236 KiB in 16 packages
+#63 ...
+
+#62 [linux/arm64 runtime  2/11] RUN apk upgrade --no-cache &&     apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata &&     git --version &&     adduser -D -u 10001 nimbus
+#62 10.82 ( 1/24) Installing ncurses-terminfo-base (6.6_p20260516-r0)
+#62 10.91 ( 2/24) Installing libncursesw (6.6_p20260516-r0)
+#62 10.95 ( 3/24) Installing readline (8.3.3-r1)
+#62 10.98 ( 4/24) Installing bash (5.3.9-r1)
+#62 11.13   Executing bash-5.3.9-r1.post-install
+#62 11.16 ( 5/24) Installing libcap2 (2.78-r0)
+#62 11.18 ( 6/24) Installing bubblewrap (0.12.0-r0)
+#62 11.52 ( 7/24) Installing ca-certificates (20261020-r0)
+#62 11.62 ( 8/24) Installing brotli-libs (1.2.1-r0)
+#62 11.73 ( 9/24) Installing c-ares (1.34.9-r0)
+#62 11.76 (10/24) Installing libunistring (1.4.2-r0)
+#62 12.20 (11/24) Installing libidn2 (2.3.8-r0)
+#62 12.24 (12/24) Installing nghttp2-libs (1.70.0-r0)
+#62 12.26 (13/24) Installing libpsl (0.21.5-r3)
+#62 12.28 (14/24) Installing zstd-libs (1.6.0-r1)
+#62 12.35 (15/24) Installing libcurl (8.23.0-r0)
+#62 12.51 (16/24) Installing libexpat (2.11.0-r0)
+#62 12.54 (17/24) Installing pcre2 (10.49-r0)
+#62 12.60 (18/24) Installing git (2.54.1-r0)
+#62 13.22 (19/24) Installing git-init-template (2.54.1-r0)
+#62 13.24 (20/24) Installing openssh-keygen (10.3_p1-r2)
+#62 13.28 (21/24) Installing libedit (20260508.3.1-r1)
+#62 13.30 (22/24) Installing openssh-client-common (10.3_p1-r2)
+#62 13.41 (23/24) Installing openssh-client-default (10.3_p1-r2)
+#62 13.55 (24/24) Installing tzdata (2026f-r0)
+#62 13.71 Executing busybox-1.37.0-r32.trigger
+#62 13.72 Executing ca-certificates-20261020-r0.trigger
+#62 13.85 OK: 29.9 MiB in 40 packages
+#62 14.04 git version 2.54.1
+#62 DONE 14.2s
+
+#60 [linux/arm64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#60 ...
+
+#61 [linux/arm64 terraform 2/2] RUN apk add --no-cache ca-certificates wget unzip upx &&     case "arm64" in       amd64) TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8 ;;       arm64) TERRAFORM_SHA256=b6b293550af7a6a7ffd867a04900ce161db86ec9407b234a636c2adbae2ca9f0 ;;       *) echo "unsupported Terraform architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terraform.zip "https://releases.hashicorp.com/terraform/1.16.3/terraform_1.16.3_linux_arm64.zip" &&     echo "${TERRAFORM_SHA256}  /terraform.zip" | sha256sum -c - &&     unzip -o /terraform.zip terraform -d / &&     chmod 0755 /terraform &&     rm /terraform.zip &&     upx -q /terraform
+#61 9.474   inflating: /terraform              
+#61 15.74                        Ultimate Packer for eXecutables
+#61 15.74                           Copyright (C) 1996 - 2026
+#61 ...
+
+#63 [linux/amd64 runtime  2/11] RUN apk upgrade --no-cache &&     apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata &&     git --version &&     adduser -D -u 10001 nimbus
+#63 18.46 ( 1/24) Installing ncurses-terminfo-base (6.6_p20260516-r0)
+#63 18.50 ( 2/24) Installing libncursesw (6.6_p20260516-r0)
+#63 18.58 ( 3/24) Installing readline (8.3.3-r1)
+#63 18.63 ( 4/24) Installing bash (5.3.9-r1)
+#63 18.91   Executing bash-5.3.9-r1.post-install
+#63 19.08 ( 5/24) Installing libcap2 (2.78-r0)
+#63 19.10 ( 6/24) Installing bubblewrap (0.12.0-r0)
+#63 19.11 ( 7/24) Installing ca-certificates (20261020-r0)
+#63 19.20 ( 8/24) Installing brotli-libs (1.2.1-r0)
+#63 19.40 ( 9/24) Installing c-ares (1.34.9-r0)
+#63 19.43 (10/24) Installing libunistring (1.4.2-r0)
+#63 19.60 (11/24) Installing libidn2 (2.3.8-r0)
+#63 19.64 (12/24) Installing nghttp2-libs (1.70.0-r0)
+#63 19.67 (13/24) Installing libpsl (0.21.5-r3)
+#63 19.70 (14/24) Installing zstd-libs (1.6.0-r1)
+#63 19.89 (15/24) Installing libcurl (8.23.0-r0)
+#63 19.97 (16/24) Installing libexpat (2.11.0-r0)
+#63 20.01 (17/24) Installing pcre2 (10.49-r0)
+#63 20.09 (18/24) Installing git (2.54.1-r0)
+#63 20.92 (19/24) Installing git-init-template (2.54.1-r0)
+#63 20.95 (20/24) Installing openssh-keygen (10.3_p1-r2)
+#63 21.00 (21/24) Installing libedit (20260508.3.1-r1)
+#63 21.02 (22/24) Installing openssh-client-common (10.3_p1-r2)
+#63 21.17 (23/24) Installing openssh-client-default (10.3_p1-r2)
+#63 21.24 (24/24) Installing tzdata (2026f-r0)
+#63 21.42 Executing busybox-1.37.0-r34.trigger
+#63 21.58 Executing ca-certificates-20261020-r0.trigger
+#63 22.48 OK: 26.6 MiB in 40 packages
+#63 23.01 git version 2.54.1
+#63 DONE 23.3s
+
+#60 [linux/arm64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#60 ...
+
+#64 [linux/arm64 terragrunt 2/2] RUN apk add --no-cache ca-certificates wget upx &&     case "arm64" in       amd64) TERRAGRUNT_SHA256=a2640da8455fa5f3671167e6373832b0907b9dc972dd01c2093cc7808934e158 ;;       arm64) TERRAGRUNT_SHA256=c65d1897446590ebb3c695835cc956c12c5374a9add8312517c83c9fd7a1c06b ;;       *) echo "unsupported Terragrunt architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terragrunt "https://github.com/gruntwork-io/terragrunt/releases/download/v1.1.4/terragrunt_linux_arm64" &&     echo "${TERRAGRUNT_SHA256}  /terragrunt" | sha256sum -c - &&     chmod 0755 /terragrunt &&     upx -q /terragrunt
+#64 24.13 /terragrunt: OK
+#64 24.17                        Ultimate Packer for eXecutables
+#64 24.17                           Copyright (C) 1996 - 2026
+#64 125.2 UPX 5.2.0       Markus Oberhumer, Laszlo Molnar & John Reiser    Jun 8th 2026
+#64 125.2 
+#64 125.2         File size         Ratio      Format      Name
+#64 125.2    --------------------   ------   -----------   -----------
+#64 125.2   83034272 ->  23391512   28.17%   linux/arm64   terragrunt
+#64 125.2 
+#64 125.2 Packed 1 file.
+#64 DONE 125.3s
+
+#60 [linux/arm64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#60 ...
+
+#61 [linux/arm64 terraform 2/2] RUN apk add --no-cache ca-certificates wget unzip upx &&     case "arm64" in       amd64) TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8 ;;       arm64) TERRAFORM_SHA256=b6b293550af7a6a7ffd867a04900ce161db86ec9407b234a636c2adbae2ca9f0 ;;       *) echo "unsupported Terraform architecture: arm64" >&2; exit 1 ;;     esac &&     wget -q -O /terraform.zip "https://releases.hashicorp.com/terraform/1.16.3/terraform_1.16.3_linux_arm64.zip" &&     echo "${TERRAFORM_SHA256}  /terraform.zip" | sha256sum -c - &&     unzip -o /terraform.zip terraform -d / &&     chmod 0755 /terraform &&     rm /terraform.zip &&     upx -q /terraform
+#61 140.7 UPX 5.2.0       Markus Oberhumer, Laszlo Molnar & John Reiser    Jun 8th 2026
+#61 140.7 
+#61 140.7         File size         Ratio      Format      Name
+#61 140.7    --------------------   ------   -----------   -----------
+#61 140.7  110624930 ->  29434236   26.61%   linux/arm64   terraform
+#61 140.7 
+#61 140.7 Packed 1 file.
+#61 DONE 140.8s
+
+#44 [linux/amd64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#44 ...
+
+#60 [linux/arm64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#60 331.1                        Ultimate Packer for eXecutables
+#60 331.1                           Copyright (C) 1996 - 2026
+#60 359.8 UPX 5.2.0       Markus Oberhumer, Laszlo Molnar & John Reiser    Jun 8th 2026
+#60 359.8 
+#60 359.8         File size         Ratio      Format      Name
+#60 359.8    --------------------   ------   -----------   -----------
+#60 359.8   28115104 ->   9735048   34.63%   linux/arm64   nimbus-server
+#60 359.8    6357152 ->   2511364   39.50%   linux/arm64   nimbus-proxy
+#60 359.8    --------------------   ------   -----------   -----------
+#60 359.8   34472256 ->  12246412   35.53%                 [ 2 files ]
+#60 359.8 
+#60 359.8 Packed 2 files.
+#60 DONE 360.1s
+
+#44 [linux/amd64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#44 ...
+
+#65 [linux/arm64 runtime  3/11] COPY --from=server /out/nimbus-server /app/nimbus-server
+#65 DONE 0.1s
+
+#66 [linux/arm64 runtime  4/11] COPY --from=server /out/nimbus-proxy /app/nimbus-proxy
+#66 DONE 0.0s
+
+#67 [linux/arm64 runtime  5/11] COPY --from=opentofu-packed /tofu /usr/local/bin/tofu
+#67 DONE 0.1s
+
+#44 [linux/amd64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#44 ...
+
+#68 [linux/arm64 runtime  6/11] COPY --from=terraform /terraform /opt/nimbus-tools/terraform
+#68 DONE 0.1s
+
+#69 [linux/arm64 runtime  7/11] COPY --from=terragrunt /terragrunt /usr/local/bin/terragrunt
+#69 DONE 0.2s
+
+#44 [linux/amd64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#44 ...
+
+#70 [linux/arm64 runtime  8/11] COPY scripts/docker-entrypoint.sh /app/docker-entrypoint.sh
+#70 DONE 0.0s
+
+#71 [linux/arm64 runtime  9/11] COPY THIRD_PARTY_NOTICES.md /usr/share/doc/nimbus/THIRD_PARTY_NOTICES.md
+#71 DONE 0.0s
+
+#72 [linux/arm64 runtime 10/11] RUN chmod 0755 /app/docker-entrypoint.sh &&     mkdir -p /app/data /workspace &&     chown -R nimbus:nimbus /app/data /workspace
+#72 DONE 0.2s
+
+#44 [linux/amd64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#44 ...
+
+#73 [linux/arm64 runtime 11/11] WORKDIR /workspace
+#73 DONE 0.0s
+
+#44 [linux/amd64 server 14/14] RUN VERSION="$(cat VERSION)" &&     CGO_ENABLED=0 GOOS=linux go build -trimpath       -ldflags="-s -w -X github.com/nimbus-all-cloud/emulator/pkg/version.Current=${VERSION}"       -o /out/nimbus-server ./cmd/server &&     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"       -o /out/nimbus-proxy ./cmd/proxy &&     upx -q /out/nimbus-server /out/nimbus-proxy
+#44 840.8                        Ultimate Packer for eXecutables
+#44 840.8                           Copyright (C) 1996 - 2026
+#44 854.4 UPX 5.2.0       Markus Oberhumer, Laszlo Molnar & John Reiser    Jun 8th 2026
+#44 854.4 
+#44 854.4         File size         Ratio      Format      Name
+#44 854.4    --------------------   ------   -----------   -----------
+#44 854.4   30163104 ->  11131800   36.91%   linux/amd64   nimbus-server
+#44 854.4    6807712 ->   2767852   40.66%   linux/amd64   nimbus-proxy
+#44 854.4    --------------------   ------   -----------   -----------
+#44 854.4   36970816 ->  13899652   37.60%                 [ 2 files ]
+#44 854.4 
+#44 854.4 Packed 2 files.
+#44 DONE 854.5s
+
+#74 [linux/amd64 runtime  3/11] COPY --from=server /out/nimbus-server /app/nimbus-server
+#74 DONE 0.0s
+
+#75 [linux/amd64 runtime  4/11] COPY --from=server /out/nimbus-proxy /app/nimbus-proxy
+#75 DONE 0.0s
+
+#76 [linux/amd64 runtime  5/11] COPY --from=opentofu-packed /tofu /usr/local/bin/tofu
+#76 DONE 0.1s
+
+#77 [linux/amd64 runtime  6/11] COPY --from=terraform /terraform /opt/nimbus-tools/terraform
+#77 DONE 0.1s
+
+#78 [linux/amd64 runtime  7/11] COPY --from=terragrunt /terragrunt /usr/local/bin/terragrunt
+#78 DONE 0.1s
+
+#79 [linux/amd64 runtime  8/11] COPY scripts/docker-entrypoint.sh /app/docker-entrypoint.sh
+#79 DONE 0.0s
+
+#80 [linux/amd64 runtime  9/11] COPY THIRD_PARTY_NOTICES.md /usr/share/doc/nimbus/THIRD_PARTY_NOTICES.md
+#80 DONE 0.0s
+
+#81 [linux/amd64 runtime 10/11] RUN chmod 0755 /app/docker-entrypoint.sh &&     mkdir -p /app/data /workspace &&     chown -R nimbus:nimbus /app/data /workspace
+#81 DONE 0.1s
+
+#82 [linux/amd64 runtime 11/11] WORKDIR /workspace
+#82 DONE 0.0s
+
+#83 exporting to image
+#83 exporting layers
+#83 exporting layers 12.7s done
+#83 exporting manifest sha256:63a9bd9376d1ee468b0d01994d21c02ef2d0a45b1f5d48abc4a9bbc7e20249bc done
+#83 exporting config sha256:60359872101cadaeecee84176cd799ba1a8c49ae2ada4fea971b10441f02760f done
+#83 exporting attestation manifest sha256:c8be9994e91b226a925522c9a673652f5e746ea8721ae8ad7a95a5a171cb8e7e done
+#83 exporting manifest sha256:1367e028fe7288bff9f3fb655807c532467dd0ed5e8af2bca57992cc78e56f6c done
+#83 exporting config sha256:40d0e0c1ba00bfcb57abc4f47fcd78bf09003f9682a94f537168bae21ae7dd32 done
+#83 exporting attestation manifest sha256:379c3dec20dbed2abc5c7571ca86bcd96c40dbad2f8c9cd2f34879e96730c862 done
+#83 exporting manifest list sha256:21454886357a7336a3db9551fe25ec1e3fac07867ba10a3b8022da8af9fc0437 done
+#83 pushing layers
+#83 ...
+
+#84 [auth] nimbus-all-cloud/emulator:pull,push token for ghcr.io
+#84 DONE 0.0s
+
+#83 exporting to image
+#83 pushing layers 1.2s done
+#83 ERROR: failed to push ghcr.io/nimbus-all-cloud/emulator:1.2.1: denied: permission_denied: The token provided does not match expected scopes.
+------
+ > exporting to image:
+------
+ERROR: failed to build: failed to solve: failed to push ghcr.io/nimbus-all-cloud/emulator:1.2.1: denied: permission_denied: The token provided does not match expected scopes.
+
+View build details: docker-desktop://dashboard/build/kiri/kiri-build0/i5mcfrxlqg4lqbd4ums1v74cf

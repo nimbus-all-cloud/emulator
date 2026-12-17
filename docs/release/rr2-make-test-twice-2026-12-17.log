@@ -1,0 +1,108 @@
+env -u NIMBUS_AUTH go test -count=1 -p 1 -parallel 1 ./...
+?   	github.com/nimbus-all-cloud/emulator/api	[no test files]
+ok  	github.com/nimbus-all-cloud/emulator/cmd/drift	0.022s
+ok  	github.com/nimbus-all-cloud/emulator/cmd/proxy	0.011s
+?   	github.com/nimbus-all-cloud/emulator/cmd/server	[no test files]
+?   	github.com/nimbus-all-cloud/emulator/dashboard	[no test files]
+ok  	github.com/nimbus-all-cloud/emulator/pkg/adminapi	2.193s
+?   	github.com/nimbus-all-cloud/emulator/pkg/admissionctx	[no test files]
+ok  	github.com/nimbus-all-cloud/emulator/pkg/app	0.909s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/auth	10.762s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/aws	0.886s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/azure	0.060s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/chaos	5.888s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/cloudctx	0.007s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/cluster	0.129s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/conformancepack	0.016s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/cost	0.164s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/db	0.053s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/distribution	0.085s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/dockerx	0.012s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/events	0.067s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/featuregate	0.111s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/fidelity	0.126s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/gateway	0.104s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/gcp	1.164s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/governance	0.163s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/idpkit	0.039s
+?   	github.com/nimbus-all-cloud/emulator/pkg/internalcall	[no test files]
+ok  	github.com/nimbus-all-cloud/emulator/pkg/inventorycollect	0.020s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/licensing	0.017s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/logging	0.012s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/marketplace	0.443s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/mockapi	0.037s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/observability	0.091s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/observability/otlpreceiver	0.016s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/plugins	0.125s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/pods	0.618s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/producttelemetry	0.017s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/sanitize	0.026s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/sessions	0.072s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/terraform	0.148s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/terragruntadapter	0.019s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/testgen	0.018s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/version	0.010s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/webui	0.025s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/workspacectx	0.027s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/workspaces	0.053s
+ok  	github.com/nimbus-all-cloud/emulator/sdk/plugin/v1	0.018s
+ok  	github.com/nimbus-all-cloud/emulator/serverkit	0.149s
+ok  	github.com/nimbus-all-cloud/emulator/terratest	1.844s
+ok  	github.com/nimbus-all-cloud/emulator/tests/conformance	0.804s
+ok  	github.com/nimbus-all-cloud/emulator/tests/fuzz	0.110s
+ok  	github.com/nimbus-all-cloud/emulator/tests/performance	0.011s
+ok  	github.com/nimbus-all-cloud/emulator/tests/simulation	0.672s
+env -u NIMBUS_AUTH go test -count=1 -p 1 -parallel 1 ./...
+?   	github.com/nimbus-all-cloud/emulator/api	[no test files]
+ok  	github.com/nimbus-all-cloud/emulator/cmd/drift	0.025s
+ok  	github.com/nimbus-all-cloud/emulator/cmd/proxy	0.011s
+?   	github.com/nimbus-all-cloud/emulator/cmd/server	[no test files]
+?   	github.com/nimbus-all-cloud/emulator/dashboard	[no test files]
+ok  	github.com/nimbus-all-cloud/emulator/pkg/adminapi	2.212s
+?   	github.com/nimbus-all-cloud/emulator/pkg/admissionctx	[no test files]
+ok  	github.com/nimbus-all-cloud/emulator/pkg/app	0.891s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/auth	16.927s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/aws	0.896s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/azure	0.061s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/chaos	10.894s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/cloudctx	0.007s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/cluster	0.127s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/conformancepack	0.017s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/cost	0.157s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/db	0.053s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/distribution	0.075s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/dockerx	0.012s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/events	0.058s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/featuregate	0.094s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/fidelity	0.105s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/gateway	0.107s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/gcp	1.180s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/governance	0.161s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/idpkit	0.014s
+?   	github.com/nimbus-all-cloud/emulator/pkg/internalcall	[no test files]
+ok  	github.com/nimbus-all-cloud/emulator/pkg/inventorycollect	0.016s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/licensing	0.016s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/logging	0.011s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/marketplace	0.405s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/mockapi	0.033s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/observability	0.021s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/observability/otlpreceiver	0.011s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/plugins	0.045s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/pods	0.323s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/producttelemetry	0.013s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/sanitize	0.024s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/sessions	0.041s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/terraform	0.054s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/terragruntadapter	0.010s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/testgen	0.016s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/version	0.007s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/webui	0.012s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/workspacectx	0.008s
+ok  	github.com/nimbus-all-cloud/emulator/pkg/workspaces	0.048s
+ok  	github.com/nimbus-all-cloud/emulator/sdk/plugin/v1	0.017s
+ok  	github.com/nimbus-all-cloud/emulator/serverkit	0.090s
+ok  	github.com/nimbus-all-cloud/emulator/terratest	1.314s
+ok  	github.com/nimbus-all-cloud/emulator/tests/conformance	0.765s
+ok  	github.com/nimbus-all-cloud/emulator/tests/fuzz	0.101s
+ok  	github.com/nimbus-all-cloud/emulator/tests/performance	0.011s
+ok  	github.com/nimbus-all-cloud/emulator/tests/simulation	6.604s

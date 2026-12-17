@@ -11,6 +11,13 @@ Nimbus is an all-in-one local AWS, Azure, and GCP emulator. This repository is
 again the single source of truth for the gateway, operational dashboard,
 public site, testing tools, Kubernetes delivery, and release packaging.
 
+The target release is `1.2.1`, currently in **internal validation** with no
+active beta enrollment. Signed multi-architecture emulator images and verified
+CLI archives are published. Cohort activation remains gated by RR-5 through
+RR-7. Use the immutable release instructions in
+[the onboarding guide](docs/BETA-COHORT-ONBOARDING.md); the quickstart below
+builds from a local source checkout.
+
 The main emulator image (`ghcr.io/nimbus-all-cloud/emulator`) includes:
 
 - 77 emulated services: 63 AWS, 7 Azure, and 7 GCP;
@@ -32,12 +39,15 @@ See the [full emulator overview and emulator comparison](docs/emulator-overview-
 for architecture, operations, limitations, and a sourced comparison with
 LocalStack, MiniStack, miniblue, and floci-gcp.
 
-## Start locally
+## Start locally from source
+
+Use this quickstart only for local source-based validation from a repository
+checkout:
 
 ```bash
 cp .env.example .env
 # Set NIMBUS_ADMIN_PASSWORD in .env.
-docker compose up -d
+docker compose up -d --build
 # Or use shared PostgreSQL:
 docker compose --profile postgres up -d
 ```

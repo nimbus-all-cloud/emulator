@@ -1,22 +1,25 @@
 # Nimbus external beta program
 
-**Status:** Active. Beta cohort enrollment open for verified design partners against validated release image `1.2.0`.
+**Target Release:** `1.2.1`
+**Status:** Internal validation; no active enrollment
+**Activation:** Blocked by RR-3 through RR-6; RR-7 is NOT-RUN
 
-This private operating guide turns the post-1.0 beta recommendation into a
-repeatable process once the protected release workflow has produced an
-approved, signed beta image. It complements the local feature matrix in
-[Local Enterprise Feature Testing](local-enterprise-testing.md) and the
-release boundary in [Repository stabilization](repository-stabilization.md).
+This private operating guide defines the process for a future cohort after the
+protected release workflow produces approved, signed `1.2.1` artifacts. Until
+then, all quickstart activity is local source-based validation, not pinned
+release testing. No immutable `1.2.1` image digest or installation commands are
+available before RR-4.
 
 ## Goal and scope
 
-The beta validates Nimbus as a multi-cloud, testing-first emulator in real
-developer and CI environments. It focuses on the supported service subsets,
-the embedded dashboard, authenticated SDK proxy, Terraform/Terratest and
-Terragrunt flows, and Kubernetes delivery. It does not promise universal AWS,
-Azure, GCP, Terraform-provider, or third-party-module parity.
+The future beta will validate Nimbus as a multi-cloud, testing-first emulator
+in real developer and CI environments. It will focus on supported service
+subsets, the embedded dashboard, authenticated SDK proxy,
+Terraform/Terratest and Terragrunt flows, and Kubernetes delivery. It will not
+promise universal AWS, Azure, GCP, Terraform-provider, or third-party-module
+parity.
 
-The initial cohort should contain 5–10 design partners, selected to cover:
+The proposed cohort is 5–10 design partners covering:
 
 | Coverage need | Example participant workflow |
 |---------------|------------------------------|
@@ -25,19 +28,19 @@ The initial cohort should contain 5–10 design partners, selected to cover:
 | GCP infrastructure tests | Google provider or gRPC resource workflows |
 | Shared team environment | PostgreSQL, workspaces, RBAC, pods, and evidence archives |
 | Kubernetes delivery | Helm/operator deployment, readiness, and recovery procedures |
-| CI and module validation | GitHub Actions/GitLab/Jenkins plus official or user-supplied Terraform modules |
+| CI and module validation | CI templates plus official or user-supplied Terraform modules |
 
-Recruit for reproducible use cases, not logos. A participant must be able to
-share sanitized commands, version/digest, expected behavior, and a minimal
-reproduction. Never request cloud credentials, customer state, production
-data, or proprietary module source.
+Recruit for reproducible use cases only after activation. A participant must
+be able to share sanitized commands, the verified version/digest, expected
+behavior, and a minimal reproduction. Never request cloud credentials,
+customer state, production data, or proprietary module source.
 
 ## Activation gate
 
-The release manager may open enrollment only after all of the following are
-true:
+The release manager may open enrollment under RR-7 only after RR-2 through
+RR-6 pass and all of the following are true:
 
-1. A specific immutable beta image digest has passed the current source,
+1. A specific immutable `1.2.1` image digest has passed source,
    packaged-runtime, proxy, dashboard, and bundled-test runner gates.
 2. The protected publication workflow has approved and signed that digest.
 3. A clean-machine tester can follow the published quickstart, sign in to the
@@ -47,21 +50,20 @@ true:
    the image behavior.
 5. A named release owner and a secure escalation path are available.
 
-Until every condition is met, label work as **internal validation** rather
-than beta.
+Until every condition is met, work remains **internal validation** and
+enrollment remains closed.
 
-## Participant onboarding
+## Participant onboarding after activation
 
 For each approved participant, record only a non-sensitive cohort identifier,
-the image digest, operating system/architecture, deployment shape, and the
-workflow being evaluated.
+the verified image digest, operating system/architecture, deployment shape,
+and workflow being evaluated.
 
 1. Send the exact pinned image digest and public quickstart link.
-2. Ask the participant to use a disposable local state directory or an
-   isolated PostgreSQL database and a non-production workspace.
+2. Ask the participant to use disposable local state or an isolated PostgreSQL
+   database and a non-production workspace.
 3. Confirm that the dashboard is reachable at `/dashboard`, authentication is
-   enabled, and provider tooling uses the published `nimbus proxy`/loopback
-   port rather than an unprotected admin endpoint.
+   enabled, and provider tooling uses the documented loopback SDK proxy.
 4. Run one create/list/delete flow for each provider in scope, then a
    Terraform/Terratest or Terragrunt validation flow if applicable.
 5. Capture feedback using the issue forms below. For security concerns, use
@@ -77,10 +79,12 @@ Use the two repository issue forms:
   for a supported cloud operation whose Nimbus behavior differs from the
   applicable official contract.
 
-Every report should include the image digest, Nimbus version, provider/service
-and operation, runtime shape, sanitized expected/actual result, and a minimal
-reproduction. Logs must be redacted: no API tokens, session cookies, private
-Terraform state, customer paths, or cloud credentials.
+Every report should include the verified image digest, Nimbus version,
+provider/service and operation, runtime shape, sanitized expected/actual
+result, and a minimal reproduction. Internal source-validation reports should
+instead identify the source revision and must not invent a release digest.
+Logs must be redacted: no API tokens, session cookies, private Terraform state,
+customer paths, or cloud credentials.
 
 | Severity | Definition | Initial handling target |
 |----------|------------|-------------------------|
@@ -93,10 +97,10 @@ These are operational targets, not customer support SLAs.
 
 ## Evidence and privacy policy
 
-The beta accepts only minimized, sanitized evidence:
+Accept only minimized, sanitized evidence:
 
-- image digest/version, OS/architecture, deployment mode, and non-secret
-  configuration names;
+- verified image digest/version, or source revision for internal validation;
+- OS/architecture, deployment mode, and non-secret configuration names;
 - command lines with values removed or replaced by placeholders;
 - redacted request/response status, headers, and body excerpts;
 - Nimbus request IDs, session evidence manifests, JUnit/SARIF summaries, and
@@ -110,8 +114,8 @@ Use the security process for suspected sensitive-data exposure.
 
 ## Measures and exit decision
 
-Track the cohort in a private release record using aggregated, non-sensitive
-numbers:
+Track an activated cohort in a private release record using aggregated,
+non-sensitive numbers:
 
 - successful clean-machine onboarding rate;
 - time from image pull to first authenticated resource lifecycle;
@@ -128,16 +132,17 @@ known limits, and a go/no-go decision is recorded.
 
 ## Release-manager checklist
 
-- [ ] Pin the exact image digest; do not ask participants to use a mutable tag.
-- [ ] Re-run the current packaged-image tests against that digest.
+- [ ] Complete RR-2 through RR-6.
+- [ ] Pin the exact verified image digest; do not ask participants to use a mutable tag.
+- [ ] Re-run current packaged-image tests against that digest.
 - [ ] Confirm signature/provenance and protected-workflow approvals.
 - [ ] Reproduce the quickstart on a clean machine.
 - [ ] Confirm no internal-only document is linked from the public site.
 - [ ] Confirm issue forms, security reporting, and triage ownership are live.
-- [ ] Record the cohort size, allowed workflows, known limitations, and end
-      date in a private release record.
+- [ ] Record cohort size, allowed workflows, known limitations, and end date in
+      a private release record.
 
-## Participant checklist
+## Participant checklist after activation
 
 - [ ] Use the supplied immutable digest and a disposable local deployment.
 - [ ] Keep the dashboard/admin route authenticated; use the SDK proxy for
