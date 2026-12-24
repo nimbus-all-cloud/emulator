@@ -62,7 +62,7 @@ CREATE INDEX IF NOT EXISTS idx_marketplace_validations_module
   ON marketplace_validations(workspace,module_address,started_at);
 CREATE INDEX IF NOT EXISTS idx_marketplace_validations_started
   ON marketplace_validations(workspace,started_at);`,
-	}}
+	}, comparisonMigrations()}
 }
 
 type ValidationHistoryItem struct {

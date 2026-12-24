@@ -112,3 +112,177 @@ The only runtime flag in scope is the existing **`dashboard`** boolean gate; **n
 - **Review:** Demonstrate dated artifacts/logs per gate and inspect traceability rows; partial or isolated checks remain open.
 - **Retrospective:** After Gate 7, capture test determinism, release-doc drift, operator setup, dependency triage, and clean-machine onboarding lessons.
 - **Escalation:** Regressions go to component owners; Flagsmith credentials to its operator; registry/signing/repository policy to maintainers; unresolved Critical security findings block activation.
+
+---
+
+# Marketplace runner hardening execution plan
+
+**Date:** 2026-12-17
+**Scope:** `FEATURES.md` Backlog, “Marketplace runner hardening (post-release hardening),” all six acceptance criteria.
+**Execution rule:** M1→M6 strictly sequential; a milestone opens only after its predecessor's DoD is met. Live kernel/runtime evidence may remain `NOT-RUN` without blocking deployment-support work, but it blocks strong-isolation claims.
+
+## Idea-validation handoff
+
+The user explicitly approved **BYPASSED** on 2026-12-17 for this exact implementation-only continuation. Existing evidence records `REVISE` and MiroFish `NOT-RUN`; this bypass supplies no market-validation evidence and does not validate demand, acquisition, pricing, or security claims.
+
+## Milestones, owners, dependencies, and DoD
+
+### M1 — Network-egress filtering for module runs
+
+- **Owner/wave:** Runner/security engineer / H1.
+- **Dependencies:** BYPASSED handoff; inspection of current Bubblewrap networking and module-run policy; no runtime flag.
+- **DoD:** Default-deny egress policy with explicit, auditable allow rules is applied to every module run; allowed/denied cases and fail-closed behavior have automated tests; configuration and audit events are documented; existing Bubblewrap behavior remains conservative.
+
+### M2 — cgroup CPU/memory limits
+
+- **Owner/wave:** Runner/runtime engineer / H2.
+- **Dependencies:** M1 complete; inspect cgroup v1/v2 and container/Kubernetes delegation support; limits and accounting policy available.
+- **DoD:** Configurable CPU and memory ceilings are enforced for module runs where supported; unsupported host modes fail safely and report capability accurately; enforcement, limit rejection, and out-of-resource behavior have tests; no disable flag for resource controls.
+
+### M3 — Kubernetes-safe gVisor/Kata-class isolation and RuntimeDefault seccomp
+
+- **Owner/wave:** Runtime security + Kubernetes engineers / H3.
+- **Dependencies:** M2 complete; inspection-driven selection of gVisor/Kata configuration based on target cluster RuntimeClass, privileges, and seccomp support.
+- **DoD:** Deployment manifests and operator guidance support a compatible gVisor/Kata-class runtime and `RuntimeDefault` without fallback warnings; unsupported configurations are diagnosed explicitly; automated configuration/static tests pass; live kernel checks are recorded `PASS` or `NOT-RUN`. Conservative Bubblewrap behavior remains until runtime evidence verifies the stronger path; no untrusted-module or strong-isolation claim without that evidence.
+
+### M4 — Provider mirror/lock reproducible validation
+
+- **Owner/wave:** Module-validation/release engineer / H4.
+- **Dependencies:** M3 deployment support complete; mirror and lock input format inspected; provider artifacts and checksums available.
+- **DoD:** Validation resolves only locked provider versions from the configured mirror; checksum/signature and lock drift fail validation clearly; repeated offline runs produce identical resolution evidence; audit records retain mirror/lock identity; no disable flag for reproducibility or audit controls.
+
+### M5 — OpenTofu vs Terraform comparison reports
+
+- **Owner/wave:** Module-validation backend + dashboard engineer / H5.
+- **Dependencies:** M4 complete; pinned external OpenTofu/Terraform versions available or explicit `NOT-RUN`; comparison/portal endpoints proposed below inspected and frozen by orchestrator.
+- **DoD:** Same locked module and inputs run through both engines; normalized report shows versions, plan outcomes, diagnostics, and differences without suppressing failures; deterministic fixtures and enabled/disabled/outage flag tests pass; existing dashboard routes/components are reused for report display.
+
+### M6 — Public longitudinal conformance score portal
+
+- **Owner/wave:** Conformance backend + web/dashboard engineer / H6.
+- **Dependencies:** M5 complete; score definition, retention, anonymous-public-read policy, and proposed public endpoints inspected/frozen by orchestrator.
+- **DoD:** Public portal presents timestamped historical scores and methodology from retained conformance results, including empty/error states; private workspace data is excluded; ingestion and history tests plus enabled/disabled/outage flag tests pass; existing public/dashboard routes and components are reused where suitable.
+
+## MoSCoW
+
+- **Must:** M1–M6 in order; default-deny egress, resource ceilings, conservative isolation, reproducible mirror/lock validation, dual-engine reports, longitudinal public scores; truthful `NOT-RUN` evidence; no runtime disablement of egress/resource/isolation/audit controls.
+- **Should:** Deterministic fixtures, capability diagnostics, audit metadata, version pinning, and reusable dashboard components.
+- **Could:** Additional runtime/provider engines or richer visualizations after all six Must items pass.
+- **Won't (this scope):** Claim strong isolation without runtime evidence; invent the gVisor/Kata runtime choice; add ClickUp configuration; treat BYPASSED as market evidence.
+
+## Top risks and controls
+
+| Risk | Impact | Control / response |
+|---|---|---|
+| Preflight is `DEGRADED`: Java absent | Medium | Record upfront; use non-Java project checks where applicable and mark Java-dependent verification `NOT-RUN`; do not block unrelated implementation. |
+| Preflight is `DEGRADED`: unsupported Helm/kubectl version flags | High | Record upfront; use supported version inspection and schema/static manifest checks; mark affected live cluster probes `NOT-RUN`. |
+| Kernel privileges, cgroup delegation, RuntimeClass, or seccomp support absent | High | Capability inspection and explicit diagnostics; retain Bubblewrap; live isolation checks `NOT-RUN`; never claim strong isolation. |
+| gVisor/Kata runtime choice unresolved | High | Orchestrator/runtime owner selects only after deployment inspection; conservative Bubblewrap remains until verified. |
+| External Terraform/OpenTofu binaries, versions, or network unavailable | High | Pin versions, cache artifacts where permitted, test deterministic fixtures; record engine execution `NOT-RUN` when unavailable rather than simulating success. |
+| Egress policy breaks required provider/mirror traffic | High | Explicit minimal allow rules, denied/allowed tests, and auditable policy diagnostics; fail closed. |
+| Public portal exposes workspace-private data | High | Public-read projection containing only approved aggregate score fields; authorization and data-exposure tests. |
+| Comparison results differ because inputs drift | Medium | Reuse M4 locked inputs and pinned engine versions; report versions and lock/mirror identity. |
+
+## Sequential wave grouping
+
+| Wave | Milestone | Entry gate | Exit / handoff |
+|---|---|---|---|
+| H1 | Egress filtering | BYPASSED scope approval | Tested default-deny module networking |
+| H2 | cgroup limits | H1 DoD | Tested resource ceilings and capability reporting |
+| H3 | Runtime isolation | H2 DoD | Inspected runtime configuration, RuntimeDefault support, truthful live/`NOT-RUN` evidence |
+| H4 | Mirror/lock reproducibility | H3 DoD | Repeatable locked validation and audit evidence |
+| H5 | Dual-engine reports | H4 DoD + contract freeze | Normalized comparison report and flag-state tests |
+| H6 | Public score portal | H5 DoD + contract freeze | Longitudinal public scores and exposure/flag tests |
+
+## Flagsmith rollout registry
+
+Only M5 and M6 receive runtime flags; both default **disabled**, including Flagsmith outage with no cached value. Egress, resource limits, isolation, reproducibility, and audit controls are never flag-disableable.
+
+| Key | Owner | Safe default | Enabled | Disabled | Rollout / rollback |
+|---|---|---|---|---|---|
+| `marketplace_engine_comparison_reports` | Module-validation/dashboard owner | `false` | Comparison execution and report UI available | Existing single-engine validation remains; comparison UI/execution unavailable | Internal cohort then broader enablement; disable remotely to stop new comparison work |
+| `public_conformance_score_portal` | Conformance/web owner | `false` | Approved public longitudinal score read/UI available | Public score endpoints/UI unavailable; internal conformance collection remains | Validate public projection and empty states, then enable; disable remotely to withdraw exposure |
+
+Orchestrator must register these keys in the interface registry before implementation. Test enabled, disabled, and Flagsmith-unreachable behavior for both; use last-known-good cached values on outage after a successful evaluation, otherwise disabled.
+
+## Proposed surfaces for orchestrator contract inspection/freeze
+
+All endpoint names below are **PROPOSED, not frozen**. Reuse existing module-run, validation-history, conformance, and dashboard routes/components where they satisfy the criteria.
+
+- M1–M4: extend existing module-run configuration, capability, validation evidence, and audit responses; no new endpoint assumed.
+- M5: **PROPOSED** `POST /api/marketplace/validations/comparisons`, `GET /api/marketplace/validations/comparisons/{id}`; existing validation/dashboard detail screen for display.
+- M6: **PROPOSED** `GET /api/public/conformance/scores`, `GET /api/public/conformance/scores/history`; existing public/dashboard conformance history screen for display.
+
+## Scrum-master alignment — 2026-12-17
+
+- **Sprint goal:** Deliver all six hardening criteria sequentially with reproducible evidence and truthful runtime claims.
+- **Daily order:** Active milestone evidence, capability blockers, owner action, then contract/flag readiness; do not pull later work forward.
+- **Standup prompts:** What passed? What is `NOT-RUN`? Did preflight or runtime capabilities change?
+- **Review:** Demonstrate each DoD and its single traceability row before opening the next milestone.
+- **Retrospective:** Capture egress/resource policy friction, runtime inspection quality, engine reproducibility, and portal data-safety lessons.
+- **Escalation:** Runtime choice goes to orchestrator/runtime owner; external engine availability to validation owner; public-data concerns block M6.
+
+## 2026-12-24 — CR: independent Flagsmith for dashboard side menu
+
+### Outcome and MoSCoW scope
+
+**Must have**
+- One stable, independent, snake_case Flagsmith key per non-security side-menu destination, including destinations already gated so no destination depends on another menu flag.
+- Enabled preserves current menu, route, content, permissions, and behavior. Disabled hides only that item and disables only its route, including direct URL access.
+- Runtime evaluation supports enable/disable without rebuild or redeploy. Cached, startup-fallback, timeout, and outage defaults are `true`.
+- Per-flag isolation tests, direct-route tests, unchanged-enabled regression tests, runtime-toggle tests, and Flagsmith outage/cache tests.
+- Registry reconciliation against the actual rendered menu before implementation; every additional non-security destination receives a unique `dashboard_side_menu_<destination>` row.
+
+**Should have**
+- A shared menu/route policy that evaluates each key independently, with no grouped or parent flag overriding a child destination.
+- Operator verification evidence recording independent toggles, refresh/reconnection behavior, rollback, and outage handling.
+
+**Could have**
+- Non-sensitive diagnostics showing effective menu-flag source (remote/cache/default) to simplify support.
+
+**Won't have in this change**
+- Feature flags for authentication, authorization, users/roles, audit, sessions, tokens, or other security controls.
+- Backend authorization replacement, API shutdown, feature redesign, pricing/packaging changes, or removal of disabled destination code/data.
+
+### Mandatory Flagsmith rollout registry
+
+All defaults below are enabled (`true`) locally, remotely at initial rollout, in cache fallback, and during outages. Disabled behavior in every row is: hide only the named menu item; block only its client route/direct deep link; leave all other destinations, APIs, permissions, and security behavior unchanged. Enabled behavior is the current destination experience.
+
+| Destination | Stable independent key | Initial/offline | Rollout | Immediate rollback |
+|---|---|---:|---|---|
+| Overview / dashboard home | `dashboard_side_menu_overview` | `true` | Create enabled; verify baseline; toggle independently in test, then target as approved | Set `true`; confirm menu and direct route recover at runtime |
+| Service catalog | `dashboard_side_menu_service_catalog` | `true` | Same per-flag canary and independent verification | Set `true`; verify only catalog returns |
+| Resources | `dashboard_side_menu_resources` | `true` | Same | Set `true`; verify resources route returns |
+| Topology | `dashboard_side_menu_topology` | `true` | Same | Set `true`; verify topology route returns |
+| Drift | `dashboard_side_menu_drift` | `true` | Same | Set `true`; verify drift route returns |
+| Module validation | `dashboard_side_menu_module_validation` | `true` | Same | Set `true`; verify module-validation route returns |
+| Workspaces (navigation only) | `dashboard_side_menu_workspaces` | `true` | Same; never gate workspace authorization | Set `true`; verify navigation/route only |
+| Marketplace | `dashboard_side_menu_marketplace` | `true` | Same; retain independent control despite existing feature gating | Set `true`; verify marketplace route returns |
+| Marketplace comparison | `dashboard_side_menu_marketplace_comparison` | `true` | Same; no dependency on Marketplace key | Set `true`; verify comparison route returns |
+| Conformance portal | `dashboard_side_menu_conformance` | `true` | Same; independent of its public-report policy | Set `true`; verify conformance route returns |
+| Settings (non-security pages only) | `dashboard_side_menu_settings` | `true` | Same; security settings stay outside this mechanism | Set `true`; verify non-security settings route returns |
+
+Inventory rule: if the rendered menu contains another non-security destination, implementation is blocked from completion until its unique registry row and tests are added. Aliases/subroutes belonging exclusively to one destination follow that destination; shared routes remain available. No key may control a security control.
+
+### Wave plan and ownership
+
+1. **Wave 0 — PM contract:** register destinations, exclusions, defaults, acceptance, rollout and rollback; implementation waits for this plan.
+2. **Wave 1 — Inventory and shared evaluation:** dashboard owner reconciles actual menu/routes with the registry, centralizes independent evaluation, and establishes safe enabled defaults. No security-control changes.
+3. **Wave 2 — Per-destination wiring:** bind each menu item and direct route to its own key; preserve enabled behavior and add each missing registry entry discovered during reconciliation.
+4. **Wave 3 — Verification:** run one-flag-at-a-time matrix, all-enabled regression, mixed-state combinations, deep links, runtime toggles, cache reload, offline startup, timeout, and Flagsmith outage tests.
+5. **Wave 4 — Rollout:** configure all keys enabled, verify no user-visible delta, canary one destination at a time where targeting is desired, monitor navigation errors, and roll back only the affected key to `true`.
+
+### Risks and mitigations
+
+- **Incomplete menu inventory:** mandatory rendered-menu reconciliation and completion gate; PM inputs do not establish exact source routes.
+- **Coupled flags hide unrelated pages:** independent key ownership plus one-flag and mixed-state tests; no parent/child dependency.
+- **Menu hidden but deep link remains:** paired menu and direct-route assertions for every key.
+- **Outage causes startup regression:** enabled in-code/cache defaults, offline startup and outage tests, never default-disabled bootstrap.
+- **Stale cache delays rollback:** document normal client refresh/reconnection semantics and test runtime convergence without build/redeploy.
+- **Visibility mistaken for security:** explicitly retain backend authorization and exclude security controls.
+- **Existing Marketplace/Comparison/Conformance gates conflict:** compose product policy independently where required, while each side-menu key remains independently testable and enabled behavior unchanged.
+- **Live evidence gap:** `docs/STATUS.md` and validation docs report live Flagsmith checks NOT-RUN; release closure requires real runtime evidence, not unit tests alone.
+
+### Exit criteria
+
+All registry rows reconciled and implemented; independent disable/enable and deep-link behavior proven per destination; all-enabled behavior unchanged; runtime changes converge without rebuild/redeploy; offline/cache/outage defaults preserve access; security controls untouched; rollout and per-key rollback verified and logged.

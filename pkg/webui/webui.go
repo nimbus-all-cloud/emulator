@@ -5,8 +5,8 @@
 //   - Production builds embed apps/emulator/dashboard/dist.
 //   - GET / redirects to the dashboard by default.
 //   - GET /docs* redirects to NIMBUS_SITE_URL at runtime.
-//   - Client-side routing fallback serves index.html for /dashboard* and
-//     /login so React Router can resolve cold browser loads.
+//   - Client-side routing fallback serves index.html for /dashboard*, /login,
+//     and the standalone /conformance portal so React Router can resolve cold loads.
 //   - Source-only builds without generated assets show an actionable fallback.
 //
 // Stdlib only.
@@ -34,7 +34,7 @@ const defaultPublicDocsURL = "https://github.com/nimbus-all-cloud/site/tree/main
 
 // spaPrefixes are the client-side route roots that must fall back to
 // index.html (SPEC §9).
-var spaPrefixes = []string{"/dashboard", "/login"}
+var spaPrefixes = []string{"/dashboard", "/login", "/conformance"}
 
 // Options preserves the presentation route contract. Provider and admin
 // API behavior is intentionally outside this package and cannot be gated here.

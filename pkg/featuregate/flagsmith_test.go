@@ -200,6 +200,89 @@ func TestFlagsmithLastKnownGoodAndUnknownFlags(t *testing.T) {
 	}
 }
 
+func TestFlagsmithSideMenuFlagsIndependentRuntimeStatesAndOutage(t *testing.T) {
+	for _, definition := range dashboardSideMenuDefinitions {
+		t.Run(string(definition.key), func(t *testing.T) {
+			remote := &flagServer{status: http.StatusOK}
+			server := httptest.NewServer(remote)
+			defer server.Close()
+			gate := newTestGate(server.URL, true)
+			defer gate.Close()
+
+			remote.set(fmt.Sprintf(`[{"feature":{"name":%q},"enabled":false}]`, definition.key), http.StatusOK)
+			if err := gate.refresh(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			if gate.Enabled(definition.key) {
+				t.Fatal("remote disablement was ignored")
+			}
+			for _, other := range dashboardSideMenuDefinitions {
+				if other.key != definition.key && !gate.Enabled(other.key) {
+					t.Fatalf("unrelated key %q was disabled", other.key)
+				}
+			}
+
+			remote.set(`{`, http.StatusOK)
+			if err := gate.refresh(context.Background()); err == nil {
+				t.Fatal("outage refresh error = nil")
+			}
+			if gate.Enabled(definition.key) {
+				t.Fatal("outage replaced last-known-good disabled value")
+			}
+
+			remote.set(fmt.Sprintf(`[{"feature":{"name":%q},"enabled":true}]`, definition.key), http.StatusOK)
+			if err := gate.refresh(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			if !gate.Enabled(definition.key) {
+				t.Fatal("remote re-enablement was ignored")
+			}
+		})
+	}
+}
+
+func TestFlagsmithComparisonGateDefaultsOffAndRetainsLastKnownGood(t *testing.T) {
+	remote := &flagServer{body: `[{"feature":{"name":"marketplace_engine_comparison_reports"},"enabled":true}]`, status: http.StatusOK}
+	server := httptest.NewServer(remote)
+	defer server.Close()
+	gate := newTestGate(server.URL, false)
+	defer gate.Close()
+	if gate.Enabled(MarketplaceComparisons) {
+		t.Fatal("comparison fallback = enabled")
+	}
+	if err := gate.refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if !gate.Enabled(MarketplaceComparisons) {
+		t.Fatal("comparison remote enablement was ignored")
+	}
+	remote.set(`{`, http.StatusOK)
+	if err := gate.refresh(context.Background()); err == nil || !gate.Enabled(MarketplaceComparisons) {
+		t.Fatalf("outage did not retain comparison value: err=%v enabled=%v", err, gate.Enabled(MarketplaceComparisons))
+	}
+}
+
+func TestFlagsmithPublicPortalDefaultsOffAndRetainsLastKnownGood(t *testing.T) {
+	remote := &flagServer{body: `[{"feature":{"name":"public_conformance_score_portal"},"enabled":true}]`, status: http.StatusOK}
+	server := httptest.NewServer(remote)
+	defer server.Close()
+	gate := newTestGate(server.URL, false)
+	defer gate.Close()
+	if gate.Enabled(PublicConformancePortal) {
+		t.Fatal("public portal fallback = enabled")
+	}
+	if err := gate.refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if !gate.Enabled(PublicConformancePortal) {
+		t.Fatal("public portal remote enablement was ignored")
+	}
+	remote.set(`{`, http.StatusOK)
+	if err := gate.refresh(context.Background()); err == nil || !gate.Enabled(PublicConformancePortal) {
+		t.Fatalf("outage did not retain public portal value: err=%v enabled=%v", err, gate.Enabled(PublicConformancePortal))
+	}
+}
+
 func TestFlagsmithCloseCancelsInflightRequestAndIsIdempotent(t *testing.T) {
 	entered := make(chan struct{})
 	var once sync.Once

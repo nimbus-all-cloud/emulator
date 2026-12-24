@@ -80,6 +80,72 @@ func TestStaticOverride(t *testing.T) {
 	}
 }
 
+func TestMarketplaceComparisonsDefaultOffAndUseEnvironment(t *testing.T) {
+	if Defaults().Enabled(MarketplaceComparisons) {
+		t.Fatal("marketplace comparisons source default = enabled")
+	}
+	set, err := FromLookup(lookupFrom(map[string]string{"NIMBUS_FEATURE_MARKETPLACE_COMPARISONS": "true"}))
+	if err != nil || !set.Enabled(MarketplaceComparisons) || EnvName(MarketplaceComparisons) != "NIMBUS_FEATURE_MARKETPLACE_COMPARISONS" {
+		t.Fatalf("comparison environment gate = %v, err = %v", set.Enabled(MarketplaceComparisons), err)
+	}
+}
+
+func TestPublicConformancePortalDefaultsOffAndUsesEnvironment(t *testing.T) {
+	if Defaults().Enabled(PublicConformancePortal) {
+		t.Fatal("public conformance portal source default = enabled")
+	}
+	set, err := FromLookup(lookupFrom(map[string]string{"NIMBUS_FEATURE_PUBLIC_CONFORMANCE_PORTAL": "true"}))
+	if err != nil || !set.Enabled(PublicConformancePortal) || EnvName(PublicConformancePortal) != "NIMBUS_FEATURE_PUBLIC_CONFORMANCE_PORTAL" {
+		t.Fatalf("public portal environment gate = %v, err = %v", set.Enabled(PublicConformancePortal), err)
+	}
+}
+
+var dashboardSideMenuDefinitions = []struct {
+	key Key
+	env string
+}{
+	{DashboardSideMenuOverview, "NIMBUS_FEATURE_SIDE_MENU_OVERVIEW"},
+	{DashboardSideMenuResources, "NIMBUS_FEATURE_SIDE_MENU_RESOURCES"},
+	{DashboardSideMenuTopology, "NIMBUS_FEATURE_SIDE_MENU_TOPOLOGY"},
+	{DashboardSideMenuServices, "NIMBUS_FEATURE_SIDE_MENU_SERVICES"},
+	{DashboardSideMenuRequests, "NIMBUS_FEATURE_SIDE_MENU_REQUESTS"},
+	{DashboardSideMenuObservability, "NIMBUS_FEATURE_SIDE_MENU_OBSERVABILITY"},
+	{DashboardSideMenuGovernance, "NIMBUS_FEATURE_SIDE_MENU_GOVERNANCE"},
+	{DashboardSideMenuFidelity, "NIMBUS_FEATURE_SIDE_MENU_FIDELITY"},
+	{DashboardSideMenuSessions, "NIMBUS_FEATURE_SIDE_MENU_SESSIONS"},
+	{DashboardSideMenuCost, "NIMBUS_FEATURE_SIDE_MENU_COST"},
+	{DashboardSideMenuTerraform, "NIMBUS_FEATURE_SIDE_MENU_TERRAFORM"},
+	{DashboardSideMenuMarketplace, "NIMBUS_FEATURE_SIDE_MENU_MARKETPLACE"},
+	{DashboardSideMenuChaos, "NIMBUS_FEATURE_SIDE_MENU_CHAOS"},
+	{DashboardSideMenuWorkspaces, "NIMBUS_FEATURE_SIDE_MENU_WORKSPACES"},
+	{DashboardSideMenuSettings, "NIMBUS_FEATURE_SIDE_MENU_SETTINGS"},
+}
+
+func TestDashboardSideMenuDefinitionsAndIndependentEnvironmentOverrides(t *testing.T) {
+	for _, tt := range dashboardSideMenuDefinitions {
+		t.Run(string(tt.key), func(t *testing.T) {
+			if EnvName(tt.key) != tt.env {
+				t.Fatalf("EnvName(%q) = %q, want %q", tt.key, EnvName(tt.key), tt.env)
+			}
+			if !Defaults().Enabled(tt.key) {
+				t.Fatal("source default = disabled, want enabled")
+			}
+			set, err := FromLookup(lookupFrom(map[string]string{tt.env: "false"}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if set.Enabled(tt.key) {
+				t.Fatal("environment override = enabled, want disabled")
+			}
+			for _, other := range dashboardSideMenuDefinitions {
+				if other.key != tt.key && !set.Enabled(other.key) {
+					t.Fatalf("unrelated key %q was disabled", other.key)
+				}
+			}
+		})
+	}
+}
+
 func TestSnapshotIncludesAllDashboardFeatureKeys(t *testing.T) {
 	snap := Snapshot(Static(map[Key]bool{
 		DashboardTopology:    false,
@@ -95,6 +161,11 @@ func TestSnapshotIncludesAllDashboardFeatureKeys(t *testing.T) {
 		DashboardResourceSelection,
 		DashboardOverviewLayout,
 		DashboardMarketplace,
+		MarketplaceComparisons,
+		PublicConformancePortal,
+	}
+	for _, definition := range dashboardSideMenuDefinitions {
+		wantKeys = append(wantKeys, definition.key)
 	}
 	if len(snap) != len(wantKeys) {
 		t.Fatalf("len(Snapshot) = %d, want %d", len(snap), len(wantKeys))
@@ -104,7 +175,7 @@ func TestSnapshotIncludesAllDashboardFeatureKeys(t *testing.T) {
 		if !ok {
 			t.Fatalf("Snapshot missing key %q", key)
 		}
-		want := key != DashboardTopology && key != DashboardMarketplace
+		want := key != DashboardTopology && key != DashboardMarketplace && key != MarketplaceComparisons && key != PublicConformancePortal
 		if got != want {
 			t.Fatalf("Snapshot[%q] = %v, want %v", key, got, want)
 		}

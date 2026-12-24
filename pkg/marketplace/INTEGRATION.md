@@ -135,13 +135,16 @@ credential material, which the sandbox does not expose. The Compose deployment
 applies `seccomp/nimbus.json` (the Docker default profile plus the namespace
 syscalls) because Docker's default profile blocks namespace creation without
 `CAP_SYS_ADMIN`; Kubernetes keeps `RuntimeDefault`, where the sandbox depends
-on node policy. `NIMBUS_MARKETPLACE_SANDBOX` controls the behavior: `auto`
-(default) sandboxes when the probe succeeds and otherwise runs with the
-workspace restrictions plus a report warning, `require` fails validation
-closed, and `off` disables the sandbox. Reports record the outcome in the
-`sandbox` evidence field. The sandbox shares the container network (registry
-and proxy access are required) and has no cgroup CPU/memory limits yet;
-returned command output is size-bounded, ANSI/control characters are
+on node policy. The hardened Helm/raw profile selects operator-installed
+gVisor `runsc` with `RuntimeDefault`. `NIMBUS_MARKETPLACE_SANDBOX` controls
+the behavior: `auto` (default) retains Bubblewrap when its probe succeeds,
+otherwise verified gVisor supplies the kernel boundary and disposable
+confinement without a Bubblewrap fallback warning; unverified hosts warn.
+`require` accepts either verified path and fails closed otherwise, while
+legacy `off` disables only this sandbox selection. Mandatory default-deny
+egress and cgroup v2 CPU/memory ceilings apply in every mode. Reports record
+redacted runtime evidence in `sandbox` and logs. Returned command output is
+size-bounded, ANSI/control characters are
 removed, and recognizable submitted string literals and complete JSON
 structures are redacted. Module inputs and plan attributes are never
 persisted or included in structured server logs.

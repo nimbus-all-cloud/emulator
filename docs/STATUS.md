@@ -1,37 +1,54 @@
-# Nimbus Project Status & Execution Milestone Ledger
+# Project Status — Nimbus Dashboard Side-Menu Flagsmith
+Agent: Orunassa Agent Swarm v1.20.0
+Source of truth for work tracking. Updated every run by scripts/report.py — never edit by hand; close items with --resolve.
+Last run: 2026-12-24 15:56 UTC | Overall: DONE
 
-**Agent:** Orunassa Agent Swarm v1.20.0
-**Date:** 2026-12-17
-**Target Release:** `1.2.1`
-**Release State:** RR-1 through RR-7 PASS; beta cohort active
-**Active Gate:** Complete — enrollment open for approved design partners
+## Implemented
+- (2026-12-24) nimbus-pm-report: docs/pm/plan.md, docs/pm/traceability.md, docs/pm/WORKLOG.md, docs/ASSUMPTIONS.md
+- (2026-12-24) nimbus-runner-report: Dockerfile, pkg/marketplace egress/cgroup/process files and tests, docs/marketplace
+- (2026-12-24) nimbus-runtime-report: deploy hardened profiles, pkg/marketplace/strong_runtime.go, runtime docs/tests
+- (2026-12-24) nimbus-mirror-report: provider_mirror.go/tests, runner, Helm mirror/lock values and docs
+- (2026-12-24) nimbus-comparison-report: comparison backend/migration, feature gate, Marketplace UI and tests
+- (2026-12-24) nimbus-portal-report: pkg/conformance, public /conformance UI, feature gate and portal docs
+- (2026-12-24) nimbus-review-report: Reviewed complete diff and all six user stories; no files modified
+- (2026-12-24) nimbus-pm-report: docs/pm/plan.md, docs/pm/traceability.md, docs/pm/WORKLOG.md, docs/ASSUMPTIONS.md
+- (2026-12-24) nimbus-runner-report: Dockerfile, pkg/marketplace egress/cgroup/process files and tests, docs/marketplace
+- (2026-12-24) nimbus-runtime-report: deploy hardened profiles, pkg/marketplace/strong_runtime.go, runtime docs/tests
+- (2026-12-24) nimbus-mirror-report: provider_mirror.go/tests, runner, Helm mirror/lock values and docs
+- (2026-12-24) nimbus-comparison-report: comparison backend/migration, feature gate, Marketplace UI and tests
+- (2026-12-24) nimbus-portal-report: pkg/conformance, public /conformance UI, feature gate and portal docs
+- (2026-12-24) nimbus-review-report: Reviewed complete diff and all six user stories; no files modified
+- (2026-12-24) .side-menu-pm-report: docs/pm/plan.md, docs/pm/traceability.md, docs/pm/scrum-alignment.md, docs/pm/WORKLOG.md, docs/ASSUMPTIONS.md
+- (2026-12-24) .side-menu-implementation-report: dashboard/src/sideMenu.js, dashboard/src/features.jsx, dashboard/src/App.jsx, dashboard/src/pages/dashboard/DashboardLayout.jsx, dashboard/test/features.test.js, pkg/featuregate/featuregate.go, pkg/featuregate/featuregate_test.go, pkg/featuregate/flagsmith_test.go, docs/INTERFACES.md, docs/feature-delivery.md, docs/dashboard/WORKLOG.md
+- (2026-12-24) .side-menu-review-report: Reviewed all side-menu flag changes; no files modified.
 
-## Release-readiness ledger
+## Remaining to implement
+- [nimbus-pm-report] Live runtime checks remain NOT-RUN.
+- [nimbus-runner-report] Production-UID networking and OOM NOT-RUN.
+- [nimbus-runtime-report] Live gVisor cluster NOT-RUN.
+- [nimbus-mirror-report] Real external provider download NOT-RUN; installed staticcheck unsupported Go export version.
+- [nimbus-comparison-report] Real dual-engine and PostgreSQL runs NOT-RUN.
+- [nimbus-portal-report] PostgreSQL live integration NOT-RUN.
+- [nimbus-review-report] No open review findings; live checks remain NOT-RUN.
+- [.side-menu-pm-report] Real Flagsmith operator runtime validation NOT-RUN.
+- [.side-menu-implementation-report] Real Flagsmith environment and browser E2E toggles NOT-RUN; Vite reports the existing chunk-size warning.
+- [.side-menu-review-report] Live Flagsmith/browser session NOT-RUN.
 
-| Item | Status |
-| :--- | :--- |
-| RR-1 release truth/docs | PASS |
-| RR-2 full verification twice and CI gates | PASS |
-| RR-3 live Flagsmith off/on/off E2E | PASS — packaged smoke and SDK proxy passed in every state |
-| RR-4 pinned release artifacts | PASS — corrected executable CLI archives and signed emulator digest verified |
-| RR-5 security triage | PASS — patched source scans clean; image signed and verified; residual amd64 BusyBox High/Medium risk accepted for internal beta |
-| RR-6 distribution decisions | PASS — GHCR-only; working Homebrew tap; signed provider mirror release |
-| RR-7 beta activation | PASS — clean runtime, browser login, S3 lifecycle, and both public intake forms verified |
+## Next steps / stages
+- [.side-menu-pm-report] Configure every registered key enabled in the target Flagsmith environment.
+- [.side-menu-implementation-report] Run per-key off/on/off operator validation against a real Flagsmith environment.
+- [.side-menu-review-report] Perform operator E2E and record evidence.
 
-## Current artifacts and distribution
-
-- Emulator: `ghcr.io/nimbus-all-cloud/emulator@sha256:53cb1f974133bb6e7e7d259dc4124cd8803cce0ae7d5facd3332c554b3f7ad9a`; keyless Cosign signature verified.
-- CLI: <https://github.com/nimbus-all-cloud/cli/releases/tag/v1.2.1>. All four corrected archives contain executables and pass checksum verification.
-- Homebrew: `brew install nimbus-all-cloud/tap/nimbus`; audit, install, and test pass.
-- Provider: <https://github.com/nimbus-all-cloud/terraform-provider-nimbus/releases/tag/v0.1.1>; GPG signature verified. Registry indexing is not claimed pending interactive authorization.
-- Container policy: GHCR-only. See `docs/distribution.md`.
-
-## RR-7 evidence and activation
-
-Fresh pinned-image startup, full packaged-runtime smoke, real browser dashboard login, and AWS CLI S3 create/list/delete passed. After source publication, both Beta Feedback and Compatibility Report URLs returned HTTP 200 without authentication and their YAML forms resolved on the remote default branch. Evidence is in `docs/release/rr7-clean-machine-2026-12-17.md` and `rr7-clean-runtime-2026-12-17.log`.
-
-The documented 5–10 participant cohort is active. No external participants have been enrolled yet.
-
-## Next action
-
-Enroll approved design partners and record non-sensitive cohort details in the private release record.
+## Agent accuracy (accumulated)
+- (2026-12-24) dashboard: 1/1 = 100%
+- (2026-12-24) reviewer: 1/1 = 100%
+- (2026-12-24) runner: 1/1 = 100%
+- (2026-12-24) runtime: 1/1 = 100%
+- (2026-12-24) comparison: 1/1 = 100%
+- (2026-12-24) portal: 1/1 = 100%
+- (2026-12-24) reviewer: 1/1 = 100%
+- (2026-12-24) runner: 1/1 = 100%
+- (2026-12-24) runtime: 1/1 = 100%
+- (2026-12-24) comparison: 1/1 = 100%
+- (2026-12-24) portal: 1/1 = 100%
+- (2026-12-24) reviewer: 1/1 = 100%

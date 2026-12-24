@@ -12,6 +12,7 @@ an external PostgreSQL for horizontally scaled, stateless replicas.
 - Helm 3.10+
 - A default StorageClass when `persistence.enabled=true` (the default)
 - External PostgreSQL 14+ when `postgres.external.enabled=true`
+- Operator-installed gVisor `runsc` RuntimeClass when `marketplace.hardenedRuntime.enabled=true`
 
 ## Install
 
@@ -59,6 +60,7 @@ The PVC is retained by default; delete it manually to wipe state:
 | `logging.level` | `INFO` | Runtime verbosity |
 | `marketplace.historyRetention` | `2160h` | Marketplace validation evidence retention |
 | `marketplace.catalog.*` | empty | Optional self-contained signed catalog (private/offline) |
+| `marketplace.hardenedRuntime.enabled` | `false` | Opt in to operator-installed gVisor `runsc` plus pod `RuntimeDefault` seccomp |
 | `license.existingSecret` / `license.enforcement` | `""` / `off` | Signed tier license; `warn` then `enforce` for commercial rollouts |
 | `airgap.enabled` | `false` | Disconnected profile: forces pull-policy `Never` and license enforcement |
 | `operator.enabled` | `false` | Also install the namespace-scoped Nimbus operator (`ghcr.io/nimbus-emulator/operator`) |

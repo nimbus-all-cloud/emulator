@@ -19,11 +19,13 @@ import {
   canonicalRegistryModuleURL,
   formatDownloads,
   normalizeCatalog,
+  normalizeComparisonReport,
   normalizeEngineCatalog,
   normalizeModuleDetail,
   normalizeValidationHistory,
   statusTone,
 } from '../../marketplace.js'
+import { useFeature } from '../../features.jsx'
 import { useDashboard } from './DashboardLayout.jsx'
 
 const PROVIDER_OPTIONS = [
@@ -203,8 +205,63 @@ function ValidationResult({ report }) {
   )
 }
 
+function ComparisonResult({ report }) {
+  if (!report) return null
+  const download = () => {
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `nimbus-engine-comparison-${report.id}.json`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
+  const engines = [
+    ['opentofu', 'OpenTofu'],
+    ['terraform', 'HashiCorp Terraform'],
+  ]
+  return (
+    <section className="card space-y-5 p-6" aria-live="polite" aria-label="Engine comparison report">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="label">Dual-engine comparison</p>
+          <h2 className="text-xl font-semibold text-stone-900 dark:text-stone-100">{report.module?.address} <span className="text-stone-400">v{report.module?.version}</span></h2>
+          <p className="mt-1 font-mono text-xs text-stone-500">{report.id} · identical locked module and inputs</p>
+        </div>
+        <span className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase ${resultTone[report.status === 'matched' ? 'emerald' : report.status === 'failed' ? 'red' : 'amber']}`}>{report.status}</span>
+        <button type="button" className="btn-secondary" onClick={download}><DownloadIcon className="h-4 w-4" />Download JSON</button>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        {engines.map(([id, name]) => {
+          const result = report.results[id]
+          return (
+            <article key={id} className={`rounded-xl border p-4 ${result.status === 'failed' ? resultTone.red : 'border-stone-200 dark:border-stone-800'}`}>
+              <div className="flex items-center gap-2"><h3 className="font-semibold text-stone-900 dark:text-stone-100">{name}</h3><span className={`ml-auto rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase ${resultTone[statusTone(result.status)]}`}>{result.status || 'unknown'}</span></div>
+              <p className="mt-1 font-mono text-xs text-stone-500">Engine {result.execution_engine_version || 'version unavailable'} · {result.id}</p>
+              <p className="mt-3 text-sm text-stone-600 dark:text-stone-300">Compatibility {Number(result.compatibility?.percentage || 0).toFixed(1)}% · {result.compatibility?.supported || 0} supported · {result.compatibility?.unsupported || 0} unsupported</p>
+              {(result.stages || []).filter((stage) => stage.status === 'failed').map((stage, index) => <div key={`${stage.name}-${index}`} className="mt-3 rounded-lg bg-red-50 p-3 text-xs text-red-800 dark:bg-red-950/40 dark:text-red-300"><strong>{stage.name} failed.</strong>{stage.output && <pre className="scroll-slim mt-2 max-h-36 overflow-auto whitespace-pre-wrap font-mono">{stage.output}</pre>}</div>)}
+            </article>
+          )
+        })}
+      </div>
+      <div>
+        <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-stone-900 dark:text-stone-100">Normalized plan comparison</h3>{report.differences.plan && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">Plan differs</span>}{report.differences.status && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">Status differs</span>}{report.differences.compatibility && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">Compatibility differs</span>}</div>
+        <div className="mt-3 overflow-x-auto rounded-xl border border-stone-200 dark:border-stone-800"><table className="w-full min-w-[520px]"><thead className="border-b border-stone-200 dark:border-stone-800"><tr><th className="th">Change</th><th className="th text-right">OpenTofu</th><th className="th text-right">Terraform</th><th className="th text-right">Delta</th></tr></thead><tbody className="divide-y divide-stone-100 dark:divide-stone-800/60">{['resources', 'add', 'change', 'destroy', 'read', 'no_op'].map((field) => {
+          const left = Number(report.results.opentofu.plan?.[field]) || 0
+          const right = Number(report.results.terraform.plan?.[field]) || 0
+          return <tr key={field}><td className="td capitalize">{field.replace('_', '-')}</td><td className="td text-right tabular-nums">{left}</td><td className="td text-right tabular-nums">{right}</td><td className={`td text-right tabular-nums ${left === right ? 'text-stone-400' : 'font-semibold text-amber-700 dark:text-amber-300'}`}>{right - left > 0 ? '+' : ''}{right - left}</td></tr>
+        })}</tbody></table></div>
+      </div>
+      <p className="text-xs text-stone-500 dark:text-stone-400">Durations, logs, report IDs, and engine-specific analysis labels are excluded from normalized differences. Each engine retains its complete redacted evidence above.</p>
+    </section>
+  )
+}
+
 export default function Marketplace() {
   const { t } = useTranslation()
+  const comparisonsEnabled = useFeature('marketplace_engine_comparison_reports')
   const { provider: dashboardProvider } = useDashboard()
   const [provider, setProvider] = useState(dashboardProvider === 'all' ? 'all' : dashboardProvider)
   const [search, setSearch] = useState('')
@@ -223,6 +280,9 @@ export default function Marketplace() {
   const [validating, setValidating] = useState(false)
   const [validationError, setValidationError] = useState('')
   const [report, setReport] = useState(null)
+  const [comparison, setComparison] = useState(null)
+  const [comparing, setComparing] = useState(false)
+  const [comparisonError, setComparisonError] = useState('')
   const [untrustedAccepted, setUntrustedAccepted] = useState(false)
   const [engineCatalog, setEngineCatalog] = useState({ default: 'terraform', engines: [] })
   const [engine, setEngine] = useState('')
@@ -311,6 +371,8 @@ export default function Marketplace() {
     setDetailError('')
     setValidationError('')
     setReport(null)
+    setComparison(null)
+    setComparisonError('')
     setRequiredValues({})
     setAdditionalJSON('{}')
     setUntrustedAccepted(false)
@@ -338,6 +400,8 @@ export default function Marketplace() {
     setDetailError('')
     setValidationError('')
     setReport(null)
+    setComparison(null)
+    setComparisonError('')
     setRequiredValues({})
     setAdditionalJSON('{}')
     setUntrustedAccepted(false)
@@ -383,6 +447,8 @@ export default function Marketplace() {
 
   const validate = async () => {
     setValidationError('')
+    setComparisonError('')
+    setComparison(null)
     setReport(null)
     let variables
     try {
@@ -415,6 +481,41 @@ export default function Marketplace() {
       setValidationError(error instanceof Error ? error.message : String(error))
     } finally {
       setValidating(false)
+    }
+  }
+
+  const compare = async () => {
+    setComparisonError('')
+    setValidationError('')
+    setComparison(null)
+    setReport(null)
+    let variables
+    try {
+      variables = buildValidationVariables(detail.module.inputs, requiredValues, additionalJSON)
+    } catch (error) {
+      setComparisonError(error.message)
+      return
+    }
+    setComparing(true)
+    try {
+      const body = {
+        namespace: detail.module.namespace,
+        name: detail.module.name,
+        provider: detail.module.system,
+        version: detail.module.version,
+        variables,
+      }
+      if (selected?.custom) {
+        body.registry_url = detail.module.registry_url
+        body.acknowledge_untrusted_code = untrustedAccepted
+      }
+      const response = normalizeComparisonReport(await api('/api/v1/marketplace/validations/comparisons', { method: 'POST', body }))
+      if (!response) throw new Error('Nimbus returned an invalid comparison report.')
+      setComparison(response)
+    } catch (error) {
+      setComparisonError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setComparing(false)
     }
   }
 
@@ -552,7 +653,11 @@ export default function Marketplace() {
                   </div>
                   <div><label htmlFor="marketplace-optional-inputs" className="label">Additional optional inputs (JSON object)</label><textarea id="marketplace-optional-inputs" className="input mt-1 min-h-28 font-mono text-xs" value={additionalJSON} onChange={(event) => setAdditionalJSON(event.target.value)} spellCheck="false" /><p className="mt-1 text-xs text-stone-500">{optionalInputs.length} optional inputs are accepted. Names and JSON types are checked before execution.</p>{optionalInputs.length > 0 && <details className="mt-2 text-xs"><summary className="cursor-pointer font-medium text-stone-600 dark:text-stone-300">Show optional input names and defaults</summary><ul className="scroll-slim mt-2 max-h-44 space-y-1 overflow-auto rounded-lg bg-stone-100 p-3 font-mono dark:bg-stone-800">{optionalInputs.map((input) => <li key={input.name}><span className="text-stone-800 dark:text-stone-200">{input.name}</span><span className="text-stone-400">: {input.type || 'any'}{input.default ? ` = ${input.default}` : ''}</span></li>)}</ul></details>}</div>
                   {validationError && <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{validationError}</p>}
-                  <button type="button" className="btn-primary w-full justify-center py-3" onClick={validate} disabled={validating || !selectedEngine?.available || (selected?.custom && !detail.module.official && !untrustedAccepted)}>{validating ? <><RefreshIcon className="h-4 w-4 animate-spin" />Nimbus is validating with {selectedEngine?.name || 'the selected engine'}…</> : <><CheckIcon className="h-4 w-4" />Validate with {selectedEngine?.name || 'an available engine'}</>}</button>
+                  {comparisonError && <p role="alert" className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">Comparison failed: {comparisonError}</p>}
+                  <div className={`flex flex-col gap-2 ${comparisonsEnabled ? 'sm:flex-row' : ''}`}>
+                    <button type="button" className="btn-primary flex-1 justify-center py-3" onClick={validate} disabled={validating || comparing || !selectedEngine?.available || (selected?.custom && !detail.module.official && !untrustedAccepted)}>{validating ? <><RefreshIcon className="h-4 w-4 animate-spin" />Nimbus is validating with {selectedEngine?.name || 'the selected engine'}…</> : <><CheckIcon className="h-4 w-4" />Validate with {selectedEngine?.name || 'an available engine'}</>}</button>
+                    {comparisonsEnabled && <button type="button" className="btn-secondary flex-1 justify-center py-3" onClick={compare} disabled={validating || comparing || (selected?.custom && !detail.module.official && !untrustedAccepted)}>{comparing ? <><RefreshIcon className="h-4 w-4 animate-spin" />Comparing both engines…</> : <><BlocksIcon className="h-4 w-4" />Compare OpenTofu & Terraform</>}</button>}
+                  </div>
                 </>
               )}
             </div>
@@ -562,6 +667,7 @@ export default function Marketplace() {
 
       {detail && !report && <section className="card space-y-3 p-6"><div className="flex items-center justify-between"><h3 className="font-semibold text-stone-900 dark:text-stone-100">Catalog preflight resources</h3><span className="text-xs text-stone-400">Before input evaluation</span></div><ResourceTable compatibility={detail.compatibility} /></section>}
       <ValidationResult report={report} />
+      <ComparisonResult report={comparison} />
       <section className="card overflow-hidden">
         <div className="flex flex-wrap items-center gap-3 border-b border-stone-200 px-5 py-4 dark:border-stone-800">
           <div className="min-w-0 flex-1"><h3 className="font-semibold text-stone-900 dark:text-stone-100">Validation history</h3><p className="mt-1 text-xs text-stone-500 dark:text-stone-400">Workspace-scoped, input-free evidence retained for 90 days by default.</p></div>

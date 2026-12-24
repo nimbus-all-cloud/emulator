@@ -2,6 +2,7 @@ package marketplace
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
@@ -108,7 +109,6 @@ func TestSandboxEngineCommandArgv(t *testing.T) {
 		}
 	}
 	for _, pair := range [][2]string{
-		{"--uid", "10001"},
 		{"--bind", workdir},
 		{"--bind", cache},
 		{"--ro-bind", resolved},
@@ -242,7 +242,7 @@ func TestValidationEnvironmentHonorsConfiguredPluginCache(t *testing.T) {
 
 func sandboxTestRunner(t *testing.T, binary string, sandbox *sandboxState) *Runner {
 	t.Helper()
-	return &Runner{
+	runner := &Runner{
 		logger:        slog.New(slog.NewTextHandler(io.Discard, nil)),
 		timeout:       defaultValidationTimeout,
 		lookPath:      func(string) (string, error) { return binary, nil },
@@ -251,6 +251,8 @@ func sandboxTestRunner(t *testing.T, binary string, sandbox *sandboxState) *Runn
 		runGate:       make(chan struct{}, 1),
 		sandbox:       sandbox,
 	}
+	injectTestIsolation(runner)
+	return runner
 }
 
 func sandboxTestDetail() ModuleDetail {
@@ -303,6 +305,78 @@ func TestSandboxAutoFallsBackWithWarning(t *testing.T) {
 	}
 	if !strings.Contains(strings.Join(report.Warnings, " "), "sandbox") {
 		t.Fatalf("fallback warning missing: %+v", report.Warnings)
+	}
+}
+
+func TestStrongRuntimeProbeRequiresGVisorIdentity(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		version     string
+		status      string
+		wantGVisor  bool
+		wantSeccomp bool
+		versionErr  error
+		statusErr   error
+	}{
+		{name: "gVisor with seccomp", version: "Linux version 4.4.0 gVisor", status: "Name:\ttofu\nSeccomp:\t2\n", wantGVisor: true, wantSeccomp: true},
+		{name: "runsc identity", version: "Linux version 4.4.0 runsc", status: "Seccomp:\t2\n", wantGVisor: true, wantSeccomp: true},
+		{name: "ordinary container is insufficient", version: "Linux version 6.8.0", status: "Seccomp:\t2\n", wantSeccomp: false},
+		{name: "gVisor without filter evidence", version: "Linux gVisor", status: "Seccomp:\t0\n", wantGVisor: true},
+		{name: "identity read failure", versionErr: os.ErrPermission},
+		{name: "status read failure", version: "Linux gVisor", statusErr: os.ErrPermission, wantGVisor: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			evidence := probeStrongRuntime(func(path string) ([]byte, error) {
+				switch path {
+				case "/proc/version":
+					return []byte(tc.version), tc.versionErr
+				case "/proc/self/status":
+					return []byte(tc.status), tc.statusErr
+				default:
+					t.Fatalf("unexpected probe path %q", path)
+					return nil, nil
+				}
+			})
+			if evidence.gVisor != tc.wantGVisor || evidence.seccompFilter != tc.wantSeccomp {
+				t.Fatalf("evidence = %+v, want gVisor=%v seccomp=%v", evidence, tc.wantGVisor, tc.wantSeccomp)
+			}
+		})
+	}
+}
+
+func TestSandboxAutoUsesVerifiedGVisorWithoutBubblewrapWarning(t *testing.T) {
+	for _, mode := range []sandboxMode{sandboxAuto, sandboxRequire} {
+		t.Run(string(mode), func(t *testing.T) {
+			sandbox := &sandboxState{mode: mode, strongRuntime: func() strongRuntimeEvidence {
+				return strongRuntimeEvidence{gVisor: true, seccompFilter: true}
+			}}
+			runner := sandboxTestRunner(t, writeShellFakeEngine(t), sandbox)
+			report := runner.Validate(context.Background(), sandboxTestDetail(), map[string]any{}, EngineOpenTofu)
+			if report.Status != "passed" || report.Sandbox != "gvisor" {
+				t.Fatalf("report = %+v", report)
+			}
+			if strings.Contains(strings.Join(report.Warnings, " "), "bubblewrap filesystem sandbox is unavailable") {
+				t.Fatalf("verified gVisor emitted a Bubblewrap fallback warning: %+v", report.Warnings)
+			}
+			logs := fmt.Sprint(report.Logs)
+			for _, evidence := range []string{"gVisor kernel boundary", "disposable workspace", "filter mode 2"} {
+				if !strings.Contains(logs, evidence) {
+					t.Fatalf("validation evidence missing %q: %s", evidence, logs)
+				}
+			}
+		})
+	}
+}
+
+func TestSandboxGVisorWithoutSeccompEvidenceIsExplicit(t *testing.T) {
+	sandbox := &sandboxState{mode: sandboxAuto, strongRuntime: func() strongRuntimeEvidence {
+		return strongRuntimeEvidence{gVisor: true}
+	}}
+	runner := sandboxTestRunner(t, writeShellFakeEngine(t), sandbox)
+	report := runner.Validate(context.Background(), sandboxTestDetail(), map[string]any{}, EngineOpenTofu)
+	warnings := strings.Join(report.Warnings, " ")
+	if report.Status != "passed" || report.Sandbox != "gvisor" || !strings.Contains(warnings, "RuntimeDefault") || strings.Contains(warnings, "bubblewrap filesystem sandbox is unavailable") {
+		t.Fatalf("report = %+v", report)
 	}
 }
 
@@ -417,5 +491,23 @@ func TestSandboxIsolatesModuleCodeFromTheHostFilesystem(t *testing.T) {
 	}
 	if !strings.Contains(initOutput, "init complete") {
 		t.Fatalf("sandboxed init output = %q", initOutput)
+	}
+}
+
+func TestSandboxFilesystemProviderMirrorIsReadOnly(t *testing.T) {
+	workdir := t.TempDir()
+	mirror := t.TempDir()
+	engine := filepath.Join(t.TempDir(), "fake-engine")
+	if err := os.WriteFile(engine, []byte("fake"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	state := &sandboxState{mode: sandboxAuto, binary: "/usr/bin/bwrap"}
+	environment := []string{"NIMBUS_MARKETPLACE_PROVIDER_MIRROR=file://" + mirror}
+	_, argv, err := state.engineCommand(workdir, environment, engine, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !argvHasBindTarget(argv, mirror) || !argvHasPair(argv, "--ro-bind", mirror) {
+		t.Fatalf("filesystem mirror is not bound read-only: %v", argv)
 	}
 }
