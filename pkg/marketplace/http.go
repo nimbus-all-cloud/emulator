@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/nimbus-all-cloud/emulator/pkg/db"
+	"github.com/nimbus-all-cloud/emulator/pkg/featuregate"
 )
 
 const validationBodyMax = 512 << 10
@@ -24,6 +25,7 @@ type Service struct {
 	logger           *slog.Logger
 	store            *db.Store
 	historyRetention time.Duration
+	features         featuregate.Gate
 }
 
 func NewService(store *db.Store, logger *slog.Logger) *Service {
@@ -57,6 +59,10 @@ func NewServiceChecked(store *db.Store, logger *slog.Logger) (*Service, error) {
 		store: store, historyRetention: historyRetention}, nil
 }
 
+func (s *Service) SetFeatureGate(gate featuregate.Gate) {
+	s.features = gate
+}
+
 type failingRegistry struct{ err error }
 
 func (registry failingRegistry) List(context.Context, string, string, int, int) (CatalogResult, error) {
@@ -83,6 +89,8 @@ func RegisterRoutes(mux *http.ServeMux, service *Service) {
 	mux.HandleFunc("POST /api/v1/marketplace/custom-modules/resolve", service.resolveCustomModule)
 	mux.HandleFunc("POST /api/v1/marketplace/validations", service.validateModule)
 	mux.HandleFunc("POST /api/v1/marketplace/validations/local", service.validateLocalModule)
+	mux.HandleFunc("POST /api/v1/marketplace/validations/comparisons", service.compareModule)
+	mux.HandleFunc("GET /api/v1/marketplace/validations/comparisons/{id}", service.comparisonEvidence)
 	mux.HandleFunc("GET /api/v1/marketplace/validations", service.validationHistory)
 	mux.HandleFunc("GET /api/v1/marketplace/validations/{id}", service.validationEvidence)
 }
@@ -187,6 +195,28 @@ func (s *Service) validateModule(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("invalid validation request: %w", err))
 		return
 	}
+	detail, failure := s.resolveValidationInput(r.Context(), &input)
+	if failure != nil {
+		s.writeValidationFailure(w, "resolve validation module", failure)
+		return
+	}
+	s.logger.InfoContext(r.Context(), "marketplace module validation started", "module", detail.Address, "version", detail.Version, "engine", input.Engine, "provided_inputs", len(input.Variables))
+	report := s.validator.Validate(r.Context(), detail, input.Variables, input.Engine)
+	if err := s.saveValidation(r.Context(), report); err != nil {
+		s.logger.ErrorContext(r.Context(), "marketplace validation evidence was not persisted", "validation_id", report.ID, "err", err)
+		report.Warnings = append(report.Warnings, "Validation completed, but Nimbus could not persist its historical evidence. Download this report now.")
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"validation": report})
+}
+
+type validationFailure struct {
+	status   int
+	err      error
+	payload  map[string]any
+	registry bool
+}
+
+func (s *Service) resolveValidationInput(ctx context.Context, input *validationRequest) (ModuleDetail, *validationFailure) {
 	if input.Variables == nil {
 		input.Variables = map[string]any{}
 	}
@@ -195,18 +225,16 @@ func (s *Service) validateModule(w http.ResponseWriter, r *http.Request) {
 	input.Engine = strings.ToLower(strings.TrimSpace(input.Engine))
 	if input.Engine != "" {
 		if _, err := normalizeEngineID(input.Engine); err != nil {
-			writeError(w, http.StatusBadRequest, err)
-			return
+			return ModuleDetail{}, &validationFailure{status: http.StatusBadRequest, err: err}
 		}
 	}
 	if len(input.Variables) > 256 {
-		writeError(w, http.StatusBadRequest, errors.New("a validation may provide at most 256 module inputs"))
-		return
+		return ModuleDetail{}, &validationFailure{status: http.StatusBadRequest, err: errors.New("a validation may provide at most 256 module inputs")}
 	}
 	var detail ModuleDetail
 	var err error
 	if input.RegistryURL != "" {
-		detail, err = s.registry.ResolveURL(r.Context(), input.RegistryURL)
+		detail, err = s.registry.ResolveURL(ctx, input.RegistryURL)
 		if err == nil {
 			if input.Version != "" && input.Version != detail.Version {
 				err = fmt.Errorf("%w: requested version does not match the exact Registry URL", ErrInvalidAddress)
@@ -217,19 +245,17 @@ func (s *Service) validateModule(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	} else {
-		detail, err = s.registry.Detail(r.Context(), input.Namespace, input.Name, input.Provider, input.Version)
+		detail, err = s.registry.Detail(ctx, input.Namespace, input.Name, input.Provider, input.Version)
 	}
 	if err != nil {
-		s.writeRegistryError(w, "resolve validation module", err)
-		return
+		return ModuleDetail{}, &validationFailure{err: err, registry: true}
 	}
 	if !detail.Official && !detail.CatalogTrusted && !input.AcknowledgeUntrustedCode {
-		writeJSON(w, http.StatusBadRequest, map[string]any{
+		return ModuleDetail{}, &validationFailure{status: http.StatusBadRequest, payload: map[string]any{
 			"error":          "explicit acknowledgement is required for a module outside Nimbus's curated publisher allowlist",
 			"required_field": "acknowledge_untrusted_code",
 			"warnings":       customModuleWarnings(detail),
-		})
-		return
+		}}
 	}
 	known := make(map[string]ModuleInput, len(detail.Inputs))
 	missing := []string{}
@@ -242,29 +268,32 @@ func (s *Service) validateModule(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if len(missing) > 0 {
-		writeJSON(w, http.StatusBadRequest, map[string]any{
+		return ModuleDetail{}, &validationFailure{status: http.StatusBadRequest, payload: map[string]any{
 			"error": "required module inputs are missing", "missing_inputs": missing,
-		})
-		return
+		}}
 	}
 	for name, value := range input.Variables {
 		definition, exists := known[name]
 		if !exists {
-			writeError(w, http.StatusBadRequest, fmt.Errorf("unknown module input %q", name))
-			return
+			return ModuleDetail{}, &validationFailure{status: http.StatusBadRequest, err: fmt.Errorf("unknown module input %q", name)}
 		}
 		if err := validateInputType(definition, value); err != nil {
-			writeError(w, http.StatusBadRequest, err)
-			return
+			return ModuleDetail{}, &validationFailure{status: http.StatusBadRequest, err: err}
 		}
 	}
-	s.logger.InfoContext(r.Context(), "marketplace module validation started", "module", detail.Address, "version", detail.Version, "engine", input.Engine, "provided_inputs", len(input.Variables))
-	report := s.validator.Validate(r.Context(), detail, input.Variables, input.Engine)
-	if err := s.saveValidation(r.Context(), report); err != nil {
-		s.logger.ErrorContext(r.Context(), "marketplace validation evidence was not persisted", "validation_id", report.ID, "err", err)
-		report.Warnings = append(report.Warnings, "Validation completed, but Nimbus could not persist its historical evidence. Download this report now.")
+	return detail, nil
+}
+
+func (s *Service) writeValidationFailure(w http.ResponseWriter, operation string, failure *validationFailure) {
+	if failure.registry {
+		s.writeRegistryError(w, operation, failure.err)
+		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"validation": report})
+	if failure.payload != nil {
+		writeJSON(w, failure.status, failure.payload)
+		return
+	}
+	writeError(w, failure.status, failure.err)
 }
 
 func (s *Service) validationHistory(w http.ResponseWriter, r *http.Request) {
@@ -336,16 +365,21 @@ func validateInputType(input ModuleInput, value any) error {
 	return nil
 }
 
-func (s *Service) writeRegistryError(w http.ResponseWriter, operation string, err error) {
-	status := http.StatusBadGateway
+func registryErrorStatus(err error) int {
 	switch {
 	case errors.Is(err, ErrInvalidAddress):
-		status = http.StatusBadRequest
+		return http.StatusBadRequest
 	case errors.Is(err, ErrNotOfficial):
-		status = http.StatusForbidden
+		return http.StatusForbidden
 	case errors.Is(err, ErrModuleNotFound):
-		status = http.StatusNotFound
+		return http.StatusNotFound
+	default:
+		return http.StatusBadGateway
 	}
+}
+
+func (s *Service) writeRegistryError(w http.ResponseWriter, operation string, err error) {
+	status := registryErrorStatus(err)
 	if status >= 500 {
 		s.logger.Warn("marketplace: "+operation, "err", err)
 	}

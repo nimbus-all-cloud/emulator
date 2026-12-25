@@ -18,6 +18,7 @@ import (
 	"github.com/nimbus-all-cloud/emulator/pkg/adminapi"
 	"github.com/nimbus-all-cloud/emulator/pkg/chaos"
 	"github.com/nimbus-all-cloud/emulator/pkg/cluster"
+	"github.com/nimbus-all-cloud/emulator/pkg/conformance"
 	"github.com/nimbus-all-cloud/emulator/pkg/cost"
 	"github.com/nimbus-all-cloud/emulator/pkg/db"
 	"github.com/nimbus-all-cloud/emulator/pkg/dockerx"
@@ -93,7 +94,7 @@ func isUIPath(p string) bool {
 	if p == "/" || p == "/favicon.ico" || p == "/favicon.svg" {
 		return true
 	}
-	for _, prefix := range []string{"/dashboard", "/login", "/docs", "/assets/", "/service-icons/", "/vite.svg"} {
+	for _, prefix := range []string{"/dashboard", "/login", "/conformance", "/docs", "/assets/", "/service-icons/", "/vite.svg"} {
 		if strings.HasPrefix(p, prefix) {
 			return true
 		}
@@ -167,6 +168,7 @@ func New(opts Options) (*App, error) {
 	migrations = append(migrations, events.Migrations()...)
 	migrations = append(migrations, mockapi.Migrations()...)
 	migrations = append(migrations, adminapi.ExtraMigrations()...)
+	migrations = append(migrations, conformance.Migrations()...)
 	if err := store.ApplyMigrations(migrations); err != nil {
 		store.Close()
 		return nil, err
@@ -270,6 +272,9 @@ func New(opts Options) (*App, error) {
 		},
 	}
 	adminapi.MountAll(root, adminDeps)
+	conformanceService := conformance.NewService(store, features)
+	conformance.RegisterPublicRoutes(root, conformanceService)
+	root.Handle("/api/v1/conformance/scores", conformance.StructuredErrors(adminapi.ProtectRoot(adminDeps, http.HandlerFunc(conformanceService.Ingest))))
 	if observability.EnabledFromEnv() {
 		root.Handle("GET /metrics", metrics.Handler(store, buildversion.Current))
 	}
@@ -281,6 +286,7 @@ func New(opts Options) (*App, error) {
 		store.Close()
 		return nil, fmt.Errorf("marketplace configuration: %w", err)
 	}
+	marketplaceService.SetFeatureGate(features)
 	marketplace.RegisterRoutes(extensions, marketplaceService)
 	producttelemetry.RegisterRoutes(extensions, usageTelemetry)
 
@@ -353,6 +359,9 @@ func New(opts Options) (*App, error) {
 	// === END PHASE-2 EXTENSION POINTS ===
 
 	protectedExtensions := adminapi.ProtectRoot(adminDeps, extensions)
+	protectedMarketplace := conformance.StructuredErrors(protectedExtensions)
+	root.Handle("/api/v1/marketplace/validations/comparisons", protectedMarketplace)
+	root.Handle("/api/v1/marketplace/validations/comparisons/", protectedMarketplace)
 	for _, prefix := range []string{"/api/v1/terraform", "/api/v1/cost", "/api/v1/marketplace", "/api/v1/telemetry", "/api/v1/pods", "/api/v1/chaos", "/api/v1/sessions", "/api/v1/governance", "/api/v1/fidelity", "/api/v1/events", "/api/v1/webhooks", "/api/v1/webhook-deliveries", "/api/v1/mocks", "/api/v1/otel"} {
 		root.Handle(prefix, protectedExtensions)
 		root.Handle(prefix+"/", protectedExtensions)

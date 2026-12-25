@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api, asArray, getWorkspace, setWorkspace as persistWorkspace } from '../../api.js'
 import { useAuth } from '../../auth.jsx'
 import { useFeatures } from '../../features.jsx'
+import { visibleDestinations } from '../../sideMenu.js'
 import Dropdown from '../../components/Dropdown.jsx'
 import LanguageSwitcher from '../../components/LanguageSwitcher.jsx'
 import ThemeToggle from '../../components/ThemeToggle.jsx'
@@ -34,7 +35,7 @@ import {
 const NAV = [
   { to: 'overview', labelKey: 'nav.overview', icon: GaugeIcon },
   { to: 'resources', labelKey: 'nav.resources', icon: ListIcon },
-  { to: 'topology', labelKey: 'nav.topology', icon: TopologyIcon, feature: 'dashboard_topology' },
+  { to: 'topology', labelKey: 'nav.topology', icon: TopologyIcon },
   { to: 'services', labelKey: 'nav.services', icon: GridIcon },
   { to: 'requests', labelKey: 'nav.requests', icon: ActivityIcon },
   { to: 'observability', labelKey: 'nav.observability', icon: ActivityIcon },
@@ -42,8 +43,8 @@ const NAV = [
   { to: 'fidelity', labelKey: 'nav.fidelity', icon: CodeIcon },
   { to: 'sessions', labelKey: 'nav.sessions', icon: ActivityIcon },
   { to: 'cost', labelKey: 'nav.cost', icon: CostIcon },
-  { to: 'terraform', labelKey: 'nav.terraform', icon: CodeIcon, feature: 'dashboard_terraform_import' },
-  { to: 'marketplace', labelKey: 'nav.marketplace', icon: BlocksIcon, feature: 'dashboard_marketplace' },
+  { to: 'terraform', labelKey: 'nav.terraform', icon: CodeIcon },
+  { to: 'marketplace', labelKey: 'nav.marketplace', icon: BlocksIcon },
   { to: 'chaos', labelKey: 'nav.chaos', icon: ActivityIcon },
   { to: 'workspaces', labelKey: 'nav.workspaces', icon: BlocksIcon },
   { to: 'settings', labelKey: 'nav.settings', icon: SettingsIcon },
@@ -65,7 +66,7 @@ export default function DashboardLayout() {
   const { enabled, principal } = useAuth()
   const features = useFeatures()
   const sidebarToggleEnabled = features.dashboard_sidebar !== false
-  const visibleNav = NAV.filter((item) => !item.feature || features[item.feature] !== false)
+  const visibleNav = visibleDestinations(features).map((destination) => NAV.find((item) => item.to === destination.path))
   const [provider, setProvider] = useState('all')
   const [workspace, setWorkspace] = useState(getWorkspace)
   const [workspaces, setWorkspaces] = useState([{ name: 'default' }])

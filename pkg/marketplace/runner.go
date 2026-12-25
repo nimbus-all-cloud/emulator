@@ -54,25 +54,28 @@ type PlanSummary struct {
 }
 
 type ValidationReport struct {
-	ID                     string          `json:"id"`
-	Status                 string          `json:"status"`
-	Module                 ModuleSummary   `json:"module"`
-	ExecutionEngine        string          `json:"execution_engine"`
-	ExecutionEngineVersion string          `json:"execution_engine_version,omitempty"`
-	Terraform              string          `json:"terraform_binary,omitempty"`
-	ModuleDigest           string          `json:"module_digest,omitempty"`
-	DigestAlgorithm        string          `json:"digest_algorithm,omitempty"`
-	StartedAt              string          `json:"started_at"`
-	FinishedAt             string          `json:"finished_at"`
-	DurationMS             int64           `json:"duration_ms"`
-	ProvidedInputs         int             `json:"provided_inputs"`
-	Sandbox                string          `json:"sandbox"`
-	Stages                 []StageResult   `json:"stages"`
-	Plan                   PlanSummary     `json:"plan"`
-	Compatibility          Compatibility   `json:"compatibility"`
-	Cost                   CostPrediction  `json:"cost"`
-	Logs                   []ValidationLog `json:"logs"`
-	Warnings               []string        `json:"warnings"`
+	ID                     string                     `json:"id"`
+	Status                 string                     `json:"status"`
+	Module                 ModuleSummary              `json:"module"`
+	ExecutionEngine        string                     `json:"execution_engine"`
+	ExecutionEngineVersion string                     `json:"execution_engine_version,omitempty"`
+	Terraform              string                     `json:"terraform_binary,omitempty"`
+	ModuleDigest           string                     `json:"module_digest,omitempty"`
+	DigestAlgorithm        string                     `json:"digest_algorithm,omitempty"`
+	StartedAt              string                     `json:"started_at"`
+	FinishedAt             string                     `json:"finished_at"`
+	DurationMS             int64                      `json:"duration_ms"`
+	ProvidedInputs         int                        `json:"provided_inputs"`
+	Sandbox                string                     `json:"sandbox"`
+	Stages                 []StageResult              `json:"stages"`
+	Plan                   PlanSummary                `json:"plan"`
+	Compatibility          Compatibility              `json:"compatibility"`
+	Cost                   CostPrediction             `json:"cost"`
+	Logs                   []ValidationLog            `json:"logs"`
+	Warnings               []string                   `json:"warnings"`
+	Egress                 EgressEvidence             `json:"egress"`
+	Resources              ResourceEvidence           `json:"resources"`
+	ProviderResolution     ProviderResolutionEvidence `json:"provider_resolution"`
 }
 
 type Validator interface {
@@ -88,6 +91,8 @@ type Runner struct {
 	defaultEngine string
 	runGate       chan struct{}
 	sandbox       *sandboxState
+	newEgressRun  func(context.Context, validationEndpoints, *egressPolicy) (*egressRun, error)
+	newCgroup     func(cgroupConfig, string) (runCgroup, ResourceEvidence, error)
 }
 
 func NewRunner(logger *slog.Logger) *Runner {
@@ -117,7 +122,7 @@ func validationID() string {
 	return fmt.Sprintf("mkt_%d", time.Now().UnixNano())
 }
 
-func (r *Runner) Validate(parent context.Context, detail ModuleDetail, variables map[string]any, requestedEngine string) ValidationReport {
+func (r *Runner) Validate(parent context.Context, detail ModuleDetail, variables map[string]any, requestedEngine string) (result ValidationReport) {
 	started := time.Now().UTC()
 	compatibility, prediction := analyzeDeclared(detail.Resources)
 	engineID := strings.TrimSpace(requestedEngine)
@@ -153,6 +158,14 @@ func (r *Runner) Validate(parent context.Context, detail ModuleDetail, variables
 	report.ExecutionEngineVersion = engine.Version
 	report.Terraform = filepath.Base(engine.Binary)
 	report.addLog("info", "toolchain", fmt.Sprintf("Selected %s %s after checking the CLI's self-reported product identity.", engine.Name, engine.Version))
+	providerConfig, providerErr := configuredProviderResolution()
+	report.ProviderResolution = providerConfig.evidence
+	if providerErr != nil {
+		report.Stages = append(report.Stages, StageResult{Name: "provider reproducibility", Status: "failed", Output: providerErr.Error()})
+		report.addLog("error", "provider reproducibility", "Provider mirror/lock preflight failed closed before provider selection.")
+		report.Status = "failed"
+		return finishReport(report, started)
+	}
 	ctx, cancel := context.WithTimeout(parent, r.timeout)
 	defer cancel()
 	queuedAt := time.Now()
@@ -168,6 +181,47 @@ func (r *Runner) Validate(parent context.Context, detail ModuleDetail, variables
 		report.Status = "failed"
 		return finishReport(report, started)
 	}
+
+	resources, resourceEvidence, resourceErr := configuredRunCgroup(r, report.ID)
+	report.Resources = resourceEvidence
+	if resourceErr != nil {
+		report.Resources.Enforced = false
+		report.Resources.Capability = resourceErr.Error()
+		report.Stages = append(report.Stages, StageResult{Name: "resource isolation", Status: "failed", Output: resourceErr.Error()})
+		report.addLog("error", "resource isolation", "Validation failed closed because mandatory cgroup v2 CPU/memory limits are unavailable.")
+		report.Status = "failed"
+		return finishReport(report, started)
+	}
+	defer func() {
+		if err := resources.Close(); err != nil {
+			result.Resources.Cleanup = err.Error()
+			if result.Status != "failed" {
+				result.Status = "failed"
+				result.addLog("error", "resource isolation", "Validation result failed closed because per-run cgroup cleanup was incomplete.")
+			}
+		} else {
+			result.Resources.Cleanup = "removed"
+		}
+	}()
+
+	endpoints := validationEndpointsFromEnv()
+	egress, egressEvidence, egressErr := configuredEgressEnvironment(ctx, endpoints, r)
+	report.Egress = egressEvidence
+	if egressErr != nil {
+		report.Egress.Enforced = false
+		report.Egress.Capability = egressErr.Error()
+		report.Stages = append(report.Stages, StageResult{Name: "egress isolation", Status: "failed", Output: egressErr.Error()})
+		report.addLog("error", "egress isolation", "Validation failed closed because mandatory default-deny network isolation is unavailable.")
+		report.Status = "failed"
+		return finishReport(report, started)
+	}
+	defer func() {
+		if err := egress.close(); err != nil {
+			result.Egress.Enforced = false
+			result.Egress.Capability = "egress cleanup failed: " + err.Error()
+			result.Status = "failed"
+		}
+	}()
 
 	workdir, err := os.MkdirTemp("", "nimbus-marketplace-")
 	if err != nil {
@@ -188,14 +242,25 @@ func (r *Runner) Validate(parent context.Context, detail ModuleDetail, variables
 		report.Status = "failed"
 		return finishReport(report, started)
 	}
+	providerEnvironment, err := providerConfig.apply(workdir)
+	if err != nil {
+		report.Stages = append(report.Stages, StageResult{Name: "workspace", Status: "failed", Output: err.Error()})
+		report.addLog("error", "provider reproducibility", "Nimbus could not install the exact operator lock in the disposable workspace.")
+		report.Status = "failed"
+		return finishReport(report, started)
+	}
 	report.Stages = append(report.Stages, StageResult{Name: "workspace", Status: "passed"})
 	report.addLog("info", "workspace", "Created a disposable plan-only workspace; input values will not be persisted or logged.")
 
-	endpoints := validationEndpointsFromEnv()
 	if !endpoints.Proxy {
 		report.Warnings = append(report.Warnings, "The automatic Nimbus proxy was not advertised; provider planning uses direct gateway endpoints and may fail when provider authentication is required.")
 	}
+	if egress.endpointBase != "" {
+		endpoints.Base = egress.endpointBase
+	}
 	environment, envErr := validationEnvironment(workdir, endpoints)
+	environment = mergeEnvironment(environment, providerEnvironment)
+	environment = mergeEnvironment(environment, egress.environment)
 	if envErr != nil {
 		report.Stages = append(report.Stages, StageResult{Name: "workspace", Status: "failed", Output: envErr.Error()})
 		report.Status = "failed"
@@ -206,6 +271,7 @@ func (r *Runner) Validate(parent context.Context, detail ModuleDetail, variables
 	execBinary := engine.Binary
 	execPrefix := []string(nil)
 	if r.sandbox != nil && r.sandbox.mode != sandboxOff {
+		strongRuntime := r.sandbox.runtimeEvidence()
 		usableErr := r.sandbox.usable()
 		var prefix []string
 		var wrapErr error
@@ -216,19 +282,30 @@ func (r *Runner) Validate(parent context.Context, detail ModuleDetail, variables
 		case usableErr == nil && wrapErr == nil:
 			execPrefix = prefix
 			report.Sandbox = "bubblewrap"
-			report.addLog("info", "workspace", "Engine execution is isolated with bubblewrap user/PID/IPC/UTS/cgroup namespaces and a read-only system view.")
+			report.addLog("info", "workspace", "Engine execution uses bubblewrap user/PID/IPC/UTS/cgroup/network namespaces, a read-only system view, Slirp forwarding, and an nftables default-deny egress policy.")
+			if strongRuntime.gVisor {
+				report.addLog("info", "sandbox", "A read-only kernel identity probe verified the outer gVisor runtime boundary; Bubblewrap remains active inside it.")
+			}
+		case strongRuntime.gVisor:
+			report.Sandbox = "gvisor"
+			report.addLog("info", "sandbox", "Bubblewrap is unavailable; a read-only kernel identity probe verified gVisor, so the engine uses the gVisor kernel boundary and disposable workspace with mandatory network and cgroup isolation.")
+			if strongRuntime.seccompFilter {
+				report.addLog("info", "sandbox", "The process seccomp capability probe reports filter mode 2.")
+			} else {
+				report.Warnings = append(report.Warnings, "gVisor was identified, but seccomp filter mode 2 was not verified; check that the pod uses the RuntimeDefault seccomp profile.")
+			}
 		case r.sandbox.mode == sandboxRequire:
 			detail := usableErr
 			if detail == nil {
 				detail = wrapErr
 			}
-			report.Stages = append(report.Stages, StageResult{Name: "sandbox", Status: "failed", Output: "NIMBUS_MARKETPLACE_SANDBOX=require but the bubblewrap sandbox is unavailable: " + detail.Error()})
-			report.addLog("error", "sandbox", "Validation failed closed because the required OS-level sandbox is unavailable.")
+			report.Stages = append(report.Stages, StageResult{Name: "sandbox", Status: "failed", Output: "NIMBUS_MARKETPLACE_SANDBOX=require but neither Bubblewrap nor a verified gVisor runtime is available: " + detail.Error()})
+			report.addLog("error", "sandbox", "Validation failed closed because neither the required Bubblewrap sandbox nor a verified gVisor kernel boundary is available.")
 			report.Status = "failed"
 			return finishReport(report, started)
 		default:
-			report.Warnings = append(report.Warnings, "The bubblewrap OS-level sandbox is unavailable; module code runs with only the disposable-workspace restrictions.")
-			r.logger.WarnContext(parent, "marketplace sandbox unavailable; running without OS-level isolation", "err", usableErr, "wrap_err", wrapErr)
+			report.Warnings = append(report.Warnings, "The bubblewrap filesystem sandbox is unavailable and no gVisor kernel boundary was verified; mandatory network and cgroup isolation still apply and no strong filesystem-isolation claim is made.")
+			r.logger.WarnContext(parent, "marketplace sandbox unavailable; no verified gVisor fallback", "err", usableErr, "wrap_err", wrapErr)
 		}
 	}
 
@@ -239,18 +316,22 @@ func (r *Runner) Validate(parent context.Context, detail ModuleDetail, variables
 		return slices.Concat(execPrefix, args)
 	}
 
+	initArgs := []string{"init", "-backend=false", "-input=false", "-no-color"}
+	if providerConfig.evidence.Reproducibility == "enabled" {
+		initArgs = append(initArgs, "-lockfile=readonly")
+	}
 	commands := []struct {
 		name string
 		args []string
 	}{
-		{name: "init", args: []string{"init", "-backend=false", "-input=false", "-no-color"}},
+		{name: "init", args: initArgs},
 		{name: "validate", args: []string{"validate", "-json"}},
 		{name: "plan", args: []string{"plan", "-input=false", "-lock=false", "-refresh=false", "-no-color", "-out=module.tfplan"}},
 	}
 	for _, command := range commands {
 		stageStarted := time.Now()
-		output, truncated, commandErr := executeCommand(ctx, workdir, execBinary, sandboxArgs(command.args), environment, maxCommandOutput)
-		safeOutput := sanitizeCommandOutput(output, variables)
+		output, truncated, commandErr := executeCommand(ctx, workdir, execBinary, sandboxArgs(command.args), environment, maxCommandOutput, resources, egress)
+		safeOutput := providerConfig.redactPaths(sanitizeCommandOutput(output, variables))
 		stage := StageResult{Name: command.name, Status: "passed", DurationMS: time.Since(stageStarted).Milliseconds()}
 		if truncated {
 			safeOutput += "\n[output truncated by Nimbus]"
@@ -304,14 +385,14 @@ func (r *Runner) Validate(parent context.Context, detail ModuleDetail, variables
 	}
 
 	stageStarted := time.Now()
-	planJSON, truncated, showErr := executeCommand(ctx, workdir, execBinary, sandboxArgs([]string{"show", "-json", "module.tfplan"}), environment, maxPlanJSON)
+	planJSON, truncated, showErr := executeCommand(ctx, workdir, execBinary, sandboxArgs([]string{"show", "-json", "module.tfplan"}), environment, maxPlanJSON, resources, egress)
 	showStage := StageResult{Name: "analyze plan", Status: "passed", DurationMS: time.Since(stageStarted).Milliseconds()}
 	if showErr != nil || truncated {
 		showStage.Status = "failed"
 		if truncated {
 			showStage.Output = "Plan JSON exceeded Nimbus's 32 MiB analysis limit."
 		} else {
-			showStage.Output = sanitizeCommandOutput(planJSON, variables)
+			showStage.Output = providerConfig.redactPaths(sanitizeCommandOutput(planJSON, variables))
 		}
 		report.Stages = append(report.Stages, showStage)
 		report.addLog("error", "analyze plan", "The plan completed, but Nimbus could not safely parse its machine-readable result.")
@@ -747,7 +828,7 @@ func validationEnvironment(workdir string, endpoints validationEndpoints) ([]str
 		"GOOGLE_PUBSUB_CUSTOM_ENDPOINT": cloudBase, "GOOGLE_SQL_CUSTOM_ENDPOINT": cloudBase,
 		"GOOGLE_FIRESTORE_CUSTOM_ENDPOINT": cloudBase,
 	}
-	for _, name := range []string{"HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "SSL_CERT_FILE", "SSL_CERT_DIR"} {
+	for _, name := range []string{"SSL_CERT_FILE", "SSL_CERT_DIR"} {
 		if value := os.Getenv(name); value != "" {
 			values[name] = value
 		}
@@ -802,9 +883,19 @@ func (b *synchronizedBuffer) result() ([]byte, bool) {
 	return append([]byte(nil), b.buffer.Bytes()...), b.truncated
 }
 
-func executeCommand(ctx context.Context, dir, binary string, args, environment []string, limit int) ([]byte, bool, error) {
+func executeCommand(ctx context.Context, dir, binary string, args, environment []string, limit int, resources runCgroup, network *egressRun) ([]byte, bool, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, false, err
+	}
+	afterStart := func(int) error { return nil }
+	networkCleanup := func() error { return nil }
+	var networkInfo *os.File
+	if network != nil {
+		var err error
+		binary, args, environment, networkInfo, afterStart, networkCleanup, err = network.prepareCommand(dir, binary, args, environment)
+		if err != nil {
+			return nil, false, err
+		}
 	}
 	output := &synchronizedBuffer{limit: limit}
 	command := exec.Command(binary, args...)
@@ -812,9 +903,25 @@ func executeCommand(ctx context.Context, dir, binary string, args, environment [
 	command.Env = environment
 	command.Stdout = output
 	command.Stderr = output
-	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	if err := command.Start(); err != nil {
+	if networkInfo != nil {
+		command.ExtraFiles = []*os.File{networkInfo}
+	}
+	if err := configureCommandProcess(command, resources); err != nil {
+		_ = networkCleanup()
 		return nil, false, err
+	}
+	if err := command.Start(); err != nil {
+		_ = networkCleanup()
+		return nil, false, err
+	}
+	if err := afterStart(command.Process.Pid); err != nil {
+		_ = syscall.Kill(-command.Process.Pid, syscall.SIGKILL)
+		_ = command.Wait()
+		data, truncated := output.result()
+		if cleanupErr := networkCleanup(); cleanupErr != nil {
+			return data, truncated, errors.Join(err, cleanupErr)
+		}
+		return data, truncated, err
 	}
 	done := make(chan error, 1)
 	go func() { done <- command.Wait() }()
@@ -827,6 +934,9 @@ func executeCommand(ctx context.Context, dir, binary string, args, environment [
 		}
 		<-done
 		commandErr = ctx.Err()
+	}
+	if cleanupErr := networkCleanup(); commandErr == nil && cleanupErr != nil {
+		commandErr = cleanupErr
 	}
 	data, truncated := output.result()
 	return data, truncated, commandErr

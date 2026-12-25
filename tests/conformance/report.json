@@ -1,8 +1,8 @@
 {
   "suite": "nimbus-conformance",
   "version": "v1",
-  "generated_at": "2026-12-04T00:59:27.716909Z",
-  "docker_available": true,
+  "generated_at": "2026-12-24T02:34:08.89123Z",
+  "docker_available": false,
   "services": [
     {
       "provider": "aws",
@@ -244,7 +244,8 @@
         },
         {
           "op": "docker-backed-cluster",
-          "status": "passed"
+          "status": "skipped",
+          "reason": "requires a Docker daemon (real container path); Docker unavailable, Nimbus falls back to simulation"
         }
       ]
     },
@@ -254,19 +255,20 @@
       "ops": [
         {
           "op": "create-db-instance",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "describe-db-instances",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "delete-db-instance",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "docker-backed-instance",
-          "status": "passed"
+          "status": "skipped",
+          "reason": "requires a Docker daemon (real container path); Docker unavailable, Nimbus falls back to simulation"
         }
       ]
     },
@@ -1458,27 +1460,28 @@
       "ops": [
         {
           "op": "create",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "get",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "list",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "list-cluster-credentials",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "delete",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "docker-backed-cluster",
-          "status": "passed"
+          "status": "skipped",
+          "reason": "requires a Docker daemon (real container path); Docker unavailable, Nimbus falls back to simulation"
         },
         {
           "op": "delete-rg",
@@ -1626,7 +1629,8 @@
         },
         {
           "op": "docker-backed-instance",
-          "status": "passed"
+          "status": "skipped",
+          "reason": "requires a Docker daemon (real container path); Docker unavailable, Nimbus falls back to simulation"
         }
       ]
     },
@@ -1636,23 +1640,24 @@
       "ops": [
         {
           "op": "create-cluster",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "get-cluster",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "list-clusters",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "delete-cluster",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "op": "docker-backed-cluster",
-          "status": "failed"
+          "status": "skipped",
+          "reason": "requires a Docker daemon (real container path); Docker unavailable, Nimbus falls back to simulation"
         }
       ]
     },

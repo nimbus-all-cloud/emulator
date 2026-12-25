@@ -2490,6 +2490,66 @@ paths:
           description: "Malformed request, unsupported engine identifier, missing trust acknowledgement, or unknown, mistyped, or missing module inputs"
         "403":
           description: "Publisher is not in the official vendor allowlist"
+  /api/v1/marketplace/validations/comparisons:
+    post:
+      tags: ["Terraform Marketplace"]
+      summary: "Compare the same locked module with OpenTofu and Terraform"
+      operationId: "compareMarketplaceModule"
+      description: "Runs the identical module version, inputs, provider mirror and lock through both engines. Returns both complete redacted reports and normalized deterministic differences. Requires the marketplace_engine_comparison_reports feature."
+      parameters:
+        - "$ref": "#/components/parameters/WorkspaceHeader"
+        - "$ref": "#/components/parameters/SessionHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              anyOf:
+                - required: ["namespace", "name", "provider"]
+                - required: ["registry_url"]
+              additionalProperties: false
+              properties:
+                namespace: {type: "string"}
+                name: {type: "string"}
+                provider: {type: "string", enum: ["aws", "azurerm", "azure", "google"]}
+                version: {type: "string"}
+                registry_url: {type: "string", format: "uri"}
+                acknowledge_untrusted_code: {type: "boolean", default: false}
+                variables: {type: "object", maxProperties: 256, additionalProperties: true}
+      responses:
+        "200":
+          description: "Completed dual-engine comparison"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                required: ["comparison"]
+                properties:
+                  comparison: {"$ref": "#/components/schemas/MarketplaceComparisonReport"}
+        "400": {description: "Malformed module request or inputs"}
+        "403": {description: "Comparison feature or publisher access denied"}
+  /api/v1/marketplace/validations/comparisons/{id}:
+    get:
+      tags: ["Terraform Marketplace"]
+      summary: "Get a dual-engine comparison report"
+      operationId: "getMarketplaceComparison"
+      parameters:
+        - "$ref": "#/components/parameters/WorkspaceHeader"
+        - "$ref": "#/components/parameters/SessionHeader"
+        - {name: "id", in: "path", required: true, schema: {type: "string", pattern: "^cmp_[A-Za-z0-9_-]+$"}}
+      responses:
+        "200":
+          description: "Persisted redacted comparison"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                required: ["comparison"]
+                properties:
+                  comparison: {"$ref": "#/components/schemas/MarketplaceComparisonReport"}
+        "403": {description: "Comparison feature disabled"}
+        "404": {description: "Comparison not found in the active workspace"}
   /api/v1/marketplace/validations/local:
     post:
       tags: ["Terraform Marketplace"]
@@ -2576,6 +2636,71 @@ paths:
                   validation:
                     "$ref": "#/components/schemas/MarketplaceValidationReport"
         "404": {description: "Validation not found in the active workspace"}
+  /api/v1/conformance/scores:
+    post:
+      tags: ["Conformance"]
+      summary: "Ingest an immutable aggregate conformance score"
+      operationId: "ingestConformanceScore"
+      description: "Workspace administrator only. Accepts the existing nimbus-conformance v1 report and stores only its immutable public aggregate projection, never workspace or module data."
+      parameters:
+        - "$ref": "#/components/parameters/WorkspaceHeader"
+        - "$ref": "#/components/parameters/SessionHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {"$ref": "#/components/schemas/ConformanceScoreIngestion"}
+      responses:
+        "201":
+          description: "Stored content-addressed public score"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                required: ["score"]
+                properties:
+                  score: {"$ref": "#/components/schemas/PublicConformanceScore"}
+        "400": {description: "Malformed or inconsistent conformance report"}
+        "403": {description: "Administrator role required"}
+  /api/v1/public/conformance/scores:
+    get:
+      tags: ["Conformance"]
+      summary: "Get the latest public longitudinal conformance score"
+      operationId: "getPublicConformanceScore"
+      description: "Anonymous aggregate projection available only while public_conformance_score_portal is enabled."
+      responses:
+        "200":
+          description: "Latest score and methodology, or null score when empty"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                required: ["score", "methodology"]
+                properties:
+                  score: {anyOf: [{"$ref": "#/components/schemas/PublicConformanceScore"}, {type: "null"}]}
+                  methodology: {type: "string"}
+        "404": {description: "Public portal disabled"}
+  /api/v1/public/conformance/scores/history:
+    get:
+      tags: ["Conformance"]
+      summary: "List public longitudinal conformance scores"
+      operationId: "listPublicConformanceScores"
+      parameters:
+        - {name: "cursor", in: "query", schema: {type: "string"}}
+        - {name: "limit", in: "query", schema: {type: "integer", minimum: 1, maximum: 100, default: 25}}
+      responses:
+        "200":
+          description: "Scores sorted by descending generated_at and immutable ID"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                required: ["items", "next_cursor"]
+                properties:
+                  items: {type: "array", items: {"$ref": "#/components/schemas/PublicConformanceScore"}}
+                  next_cursor: {anyOf: [{type: "string"}, {type: "null"}]}
+        "400": {description: "Malformed cursor"}
+        "404": {description: "Public portal disabled"}
   /api/v1/terraform/validate:
     post:
       tags: ["Terraform"]
@@ -6026,9 +6151,76 @@ components:
           type: "array"
           items:
             "$ref": "#/components/schemas/MarketplaceEngineInfo"
+    ConformanceScoreIngestion:
+      type: "object"
+      required: ["suite", "version", "generated_at", "services"]
+      additionalProperties: false
+      properties:
+        suite: {type: "string", enum: ["nimbus-conformance"]}
+        version: {type: "string", enum: ["v1"]}
+        generated_at: {type: "string", format: "date-time"}
+        docker_available: {type: "boolean"}
+        services:
+          type: "array"
+          maxItems: 1000
+          items:
+            type: "object"
+            required: ["provider", "service", "ops"]
+            additionalProperties: false
+            properties:
+              provider: {type: "string", enum: ["aws", "azure", "gcp"]}
+              service: {type: "string", pattern: "^[a-z0-9-]+$"}
+              ops:
+                type: "array"
+                maxItems: 1000
+                items:
+                  type: "object"
+                  required: ["op", "status"]
+                  additionalProperties: false
+                  properties:
+                    op: {type: "string", pattern: "^[a-z0-9-]+$"}
+                    status: {type: "string", enum: ["passed", "failed", "skipped"]}
+                    reason: {type: "string", maxLength: 512}
+    PublicConformanceScore:
+      type: "object"
+      required: ["id", "suite", "version", "generated_at", "services", "operations", "passed", "failed", "skipped", "score"]
+      properties:
+        id: {type: "string", pattern: "^sha256:[0-9a-f]{64}$"}
+        suite: {type: "string", enum: ["nimbus-conformance"]}
+        version: {type: "string", enum: ["v1"]}
+        generated_at: {type: "string", format: "date-time"}
+        services: {type: "integer", minimum: 0}
+        operations: {type: "integer", minimum: 0}
+        passed: {type: "integer", minimum: 0}
+        failed: {type: "integer", minimum: 0}
+        skipped: {type: "integer", minimum: 0}
+        score: {type: "number", minimum: 0, maximum: 100, description: "passed / (passed + failed) * 100; skipped operations are excluded; zero scored operations produce 0"}
+    MarketplaceComparisonReport:
+      type: "object"
+      required: ["id", "status", "module", "started_at", "finished_at", "results", "differences"]
+      properties:
+        id: {type: "string", pattern: "^cmp_[A-Za-z0-9_-]+$"}
+        status: {type: "string", enum: ["matched", "different", "failed"]}
+        module: {"$ref": "#/components/schemas/MarketplaceModuleSummary"}
+        started_at: {type: "string", format: "date-time"}
+        finished_at: {type: "string", format: "date-time"}
+        results:
+          type: "object"
+          required: ["opentofu", "terraform"]
+          additionalProperties: false
+          properties:
+            opentofu: {"$ref": "#/components/schemas/MarketplaceValidationReport"}
+            terraform: {"$ref": "#/components/schemas/MarketplaceValidationReport"}
+        differences:
+          type: "object"
+          required: ["status", "plan", "compatibility"]
+          properties:
+            status: {type: "boolean", description: "Whether final statuses differ"}
+            plan: {type: "boolean", description: "Whether normalized plan summaries differ"}
+            compatibility: {type: "boolean", description: "Whether normalized resource support differs"}
     MarketplaceValidationReport:
       type: "object"
-      required: ["id", "status", "module", "execution_engine", "started_at", "finished_at", "duration_ms", "provided_inputs", "stages", "plan", "compatibility", "cost", "logs", "warnings"]
+      required: ["id", "status", "module", "execution_engine", "started_at", "finished_at", "duration_ms", "provided_inputs", "stages", "egress", "resources", "provider_resolution", "plan", "compatibility", "cost", "logs", "warnings"]
       properties:
         id: {type: "string", example: "mkt_0123456789abcdef"}
         status: {type: "string", enum: ["passed", "incompatible", "failed"]}
@@ -6052,6 +6244,47 @@ components:
               status: {type: "string", enum: ["passed", "failed"]}
               duration_ms: {type: "integer", format: "int64"}
               output: {type: "string", description: "Bounded, control-character-stripped, input-redacted output"}
+        sandbox: {type: "string", enum: ["", "none", "bubblewrap", "gvisor"], description: "Empty only when engine preflight fails before sandbox selection"}
+        egress:
+          type: "object"
+          required: ["mode", "enforced", "policy", "allow", "direct_egress"]
+          properties:
+            mode: {type: "string"}
+            enforced: {type: "boolean"}
+            policy: {type: "string"}
+            allow: {anyOf: [{type: "array", items: {type: "string"}}, {type: "null"}], description: "Null only before egress policy construction"}
+            direct_egress: {type: "string"}
+            capability: {type: "string"}
+        resources:
+          type: "object"
+          required: ["mode", "enforced", "cpu_limit", "memory_limit_bytes"]
+          properties:
+            mode: {type: "string", enum: ["", "cgroup-v2"], description: "Empty only before resource configuration"}
+            enforced: {type: "boolean"}
+            cpu_limit: {type: "string"}
+            memory_limit_bytes: {type: "integer", format: "int64", minimum: 0, description: "Zero only before resource configuration"}
+            cpu_max: {type: "string"}
+            memory_max: {type: "string"}
+            capability: {type: "string"}
+            cleanup: {type: "string"}
+        provider_resolution:
+          type: "object"
+          required: ["source", "reproducibility", "enforcement"]
+          properties:
+            source: {type: "string", enum: ["", "public_registry", "configured_mirror"], description: "Empty only before provider resolution"}
+            reproducibility: {type: "string", enum: ["", "enabled", "disabled"]}
+            mirror_type: {type: "string", enum: ["network", "filesystem"]}
+            lock_digest: {type: "string", pattern: "^sha256:[0-9a-f]{64}$"}
+            locked_providers:
+              type: "array"
+              items:
+                type: "object"
+                required: ["name", "version", "checksums"]
+                properties:
+                  name: {type: "string"}
+                  version: {type: "string"}
+                  checksums: {type: "array", items: {type: "string"}}
+            enforcement: {type: "string"}
         plan:
           type: "object"
           properties:

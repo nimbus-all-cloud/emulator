@@ -24,13 +24,7 @@ Contains a list of features that depends of other features so cannot be implemen
 
 * Backlog
 
-- [ ] **Marketplace runner hardening (post-release hardening).**
-  - [ ] Network-egress filtering for module runs (bubblewrap sandbox currently shares container network).
-  - [ ] cgroup CPU/memory limits for module runs.
-  - [ ] Kernel-level/Kubernetes-safe runner isolation (gVisor/Kata class) so sandbox works under `RuntimeDefault` seccomp instead of fallback warning.
-  - [ ] Provider mirror/lock automation for fully reproducible validation.
-  - [ ] Dual-engine (OpenTofu vs Terraform) comparison reports.
-  - [ ] Public longitudinal conformance score portal.
+- [x] **Marketplace runner hardening (post-release hardening).** Implementation and deterministic verification completed; live gVisor, production-UID networking, OOM, real dual-engine, and PostgreSQL checks remain explicitly NOT-RUN.
 
 - [ ] **Product backlog (existing).**
   - [ ] Implement a terraform scan report similar to checkov, tfsec, popeye, trivy.
@@ -42,6 +36,8 @@ Contains a list of features that depends of other features so cannot be implemen
 - [ ] Enroll approved design partners into the active beta cohort and record non-sensitive participant/workflow details in the private release record.
 
 * Implemented
+
+- Marketplace M1–M6: default-deny namespace egress with allowlisted CONNECT proxy; cgroup v2 CPU/memory ceilings; opt-in gVisor/RuntimeDefault deployment profiles; mirror-only read-only provider locks; feature-gated OpenTofu/Terraform comparison reports; and an anonymous aggregate longitudinal conformance portal with administrator-only ingestion. Privileged Linux egress/firewall/cgroup integration passed; unavailable live checks are listed under Blocked. (2026-12-23)
 
 - RR-7: Passed clean pinned-container runtime smoke, real browser dashboard login, SDK S3 create/list/delete, and public HTTP 200 checks for both intake forms after source publication. Activated the documented 5–10 participant cohort; no external participants enrolled yet. (2026-12-17)
 
@@ -91,5 +87,5 @@ Contains a list of features that depends of other features so cannot be implemen
 * Blocked
 
 - [ ] **Terraform Registry indexing** — provider mirror and verified GPG-signed release are ready; Registry publication requires interactive GitHub verification and must not be claimed yet.
-- [ ] **Marketplace hardening: kernel-level runner (gVisor/Kata) & strong isolation claims** — blocked by runtime/platform support decision and security design; current bubblewrap sandbox shares network and lacks cgroup limits (cannot claim untrusted-module isolation).
+- [ ] **Marketplace hardening live production verification** — gVisor/RuntimeDefault profiles, namespace egress and cgroup enforcement are implemented and statically/unit tested; live gVisor cluster, production-UID networking, OOM, real dual-engine, and PostgreSQL checks remain NOT-RUN. Do not claim live strong-isolation certification until those checks pass.
 - [ ] **MiroFish go-to-market validation gate (GO/REVISE/STOP)** — blocked by missing MiroFish credentials/runtime (`LLM_*`, `ZEP_API_KEY`) and an actual simulation run; existing `docs/validation` is evidence-only/NOT-RUN (do not cite as market proof).

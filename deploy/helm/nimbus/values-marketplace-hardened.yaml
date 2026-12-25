@@ -1,0 +1,5 @@
+# Requires a cluster operator to install and verify the gVisor runsc RuntimeClass.
+# Nimbus does not provision the runtime or any privileged installer workload.
+marketplace:
+  hardenedRuntime:
+    enabled: true

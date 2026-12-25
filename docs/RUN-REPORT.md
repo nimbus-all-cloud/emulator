@@ -1,33 +1,56 @@
-# Nimbus 1.2.1 Release-Readiness Report
+# Run Report — Nimbus Dashboard Side-Menu Flagsmith
+Run: 2026-12-24 15:56 UTC | Orchestrator skill: orunassa-agent-swarm v1.20.0 | Overall: DONE
 
-**Agent:** Orunassa Agent Swarm v1.20.0
-**Date:** 2026-12-17
-**Active Gate:** Complete — RR-1 through RR-7 PASS; beta cohort active
+## What was built
+- **.side-menu-pm-report** (executed by Project Manager Expert) — DONE: docs/pm/plan.md, docs/pm/traceability.md, docs/pm/scrum-alignment.md, docs/pm/WORKLOG.md, docs/ASSUMPTIONS.md
+- **.side-menu-implementation-report** (executed by Dashboard and feature-delivery implementer) — DONE: dashboard/src/sideMenu.js, dashboard/src/features.jsx, dashboard/src/App.jsx, dashboard/src/pages/dashboard/DashboardLayout.jsx, dashboard/test/features.test.js, pkg/featuregate/featuregate.go, pkg/featuregate/featuregate_test.go, pkg/featuregate/flagsmith_test.go, docs/INTERFACES.md, docs/feature-delivery.md, docs/dashboard/WORKLOG.md
+- **.side-menu-review-report** (executed by Read-only adversarial reviewer) — DONE: Reviewed all side-menu flag changes; no files modified.
 
-## Outcome and task ledger
-
-| Task | Executor | Result |
-| :--- | :--- | :--- |
-| RR-1 reconcile release truth/docs | Release manager | PASS — `1.2.1` sources aligned |
-| RR-2 run verification twice | QA/release engineer | PASS — two full tests and existing CI gates |
-| RR-3 live Flagsmith operator E2E | Runtime operator | PASS — off/on/off without restart |
-| RR-4 publish pinned artifacts | Release engineer | PASS — executable CLI archives/checksums and signed immutable image |
-| RR-5 security triage | Security/release engineer | PASS — source remediated, patched image signed/scanned, residual risk recorded |
-| RR-6 distribution decisions | Release/distribution maintainer | PASS — GHCR-only policy, Homebrew tap, signed provider release |
-| RR-7 activate beta cohort | Release/beta owner | PASS — runtime journey and public intake forms verified; enrollment open |
+## Task ledger (who did what)
+| Task | Executed by | Description | Duration |
+|---|---|---|---|
+| Side-menu rollout planning | Project Manager Expert | MoSCoW, risks, flag registry, acceptance and rollback plan | 11m |
+| Independent side-menu implementation | Dashboard and feature-delivery implementer | Registered and wired all 15 menu and direct-route flags with tests and operator docs | 5m |
+| Adversarial side-menu review | Read-only adversarial reviewer | Checked registry completeness, route parity, gate composition, outage behavior and security boundary | 2m |
 
 ## Verification evidence
+- [.side-menu-pm-report] PM selfcheck PASS; traceability FS-SM-01 through FS-SM-10 recorded.
+- [.side-menu-implementation-report] go test -count=1 ./pkg/featuregate PASS including per-key mocked remote disable/outage/re-enable; go test ./pkg/app ./pkg/adminapi ./pkg/webui PASS; npm --prefix dashboard test PASS 78 passed 1 skipped; npm --prefix dashboard run build PASS; selfcheck PASS; git diff --check PASS.
+- [.side-menu-review-report] node --test dashboard/test/features.test.js PASS 5/5; go test -count=1 ./pkg/featuregate ./pkg/adminapi PASS; all 15 items and aliases confirmed; no API or authorization consumption found.
 
-RR-3 full packaged smoke passed in dashboard off, on, and final off states. Direct SDK-proxy S3 returned HTTP 200 in each state. Logs: `docs/release/rr3-flagsmith-*.log`.
+## Agent accuracy (orchestrator spot-checks)
+| Agent | Claims reproduced | Accuracy |
+|---|---|---|
+| dashboard | 1/1 | 100% |
+| reviewer | 1/1 | 100% |
 
-RR-4 initially published CLI archives without executables. RR-6 install testing detected the defect; all four archives were rebuilt from commit `47dffd319ccca0e379a6907286239f63ecdaecc1`, checked for executable content, reuploaded, and checksum-verified. `make verify` passed on the CLI source.
+## Feature coverage
+- Independent Flagsmith control for all 15 dashboard side-menu destinations: implemented.
+- Direct-route and session-detail gating: implemented.
+- Safe enabled defaults and last-known-good outage behavior: implemented and tested with mocked Flagsmith responses.
+- Real Flagsmith/browser operator validation: NOT-RUN.
 
-The patched emulator image is `ghcr.io/nimbus-all-cloud/emulator@sha256:53cb1f974133bb6e7e7d259dc4124cd8803cce0ae7d5facd3332c554b3f7ad9a`. Its Cosign signature passed certificate, identity, issuer, and offline transparency-log verification. Source scans report zero findings. The amd64 image retains 3 High and 3 Medium BusyBox findings accepted for the internal beta because upstream amd64 `r34` was unavailable; arm64 `r34` is clean. Rebuild when amd64 `r34` is available. No Critical finding is accepted. See `docs/SECURITY-TRIAGE-1.2.1.md`.
+## Security & compliance
+Secrets scan: PASS — no credentials added; only environment variable and Flagsmith key names documented.
+Auth model: PASS — presentation-only route/menu gates; authentication and authorization unchanged.
+Transport security: PASS — existing Flagsmith HTTP client and TLS-compatible configuration reused.
+Dependency pinning: PASS — no dependencies added.
+Storage: N/A — no persistence changes.
+Logging PII: PASS — no logging changes or flag values containing sensitive data.
+Feature control safety: PASS — all menu keys default enabled, cached last-known-good values survive outages, and no API/security control is disableable.
 
-Homebrew formula generation was corrected for archive names, versions, checksum validation, Homebrew style, and staged executable installation. `brew audit --strict`, clean installation, and `brew test` pass. Provider `v0.1.1` workflow run 50098061635 passed and its GPG signature verifies. Registry indexing remains unclaimed pending interactive GitHub verification. Details: `docs/release/rr6-distribution-2026-12-17.md`.
+## Gaps to functional MVP
+- [.side-menu-pm-report] Real Flagsmith operator runtime validation NOT-RUN.
+- [.side-menu-implementation-report] Real Flagsmith environment and browser E2E toggles NOT-RUN; Vite reports the existing chunk-size warning.
+- [.side-menu-review-report] Live Flagsmith/browser session NOT-RUN.
 
-RR-7 pulled the pinned image into a fresh container/volume, passed full runtime smoke, real browser dashboard login, and AWS CLI S3 create/list/delete. After source publication, both public intake URLs returned HTTP 200 and both forms resolved remotely. The documented cohort is active; no external participants have been enrolled yet. Details: `docs/release/rr7-clean-machine-2026-12-17.md`.
+## Next steps (ordered)
+1. [.side-menu-pm-report] Configure every registered key enabled in the target Flagsmith environment.
+2. [.side-menu-implementation-report] Run per-key off/on/off operator validation against a real Flagsmith environment.
+3. [.side-menu-review-report] Perform operator E2E and record evidence.
 
-## Next step
+## Cloud-swap readiness
+See ARCHITECTURE.md mapping table (OSS component → provider swap seam).
 
-Enroll approved design partners and record non-sensitive cohort details in the private release record.
+## Token-efficiency notes
+Agent reports consumed: 30 lines total.

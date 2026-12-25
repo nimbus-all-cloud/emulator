@@ -325,6 +325,7 @@ fi
 	// The fake engine is a shell script, which the bubblewrap sandbox cannot
 	// run (no interpreter is bound); sandbox behavior has dedicated tests.
 	runner.sandbox = nil
+	injectTestIsolation(runner)
 	report := runner.Validate(context.Background(), detail, map[string]any{"name": "sensitive-name"}, EngineOpenTofu)
 	if report.Status != "passed" || report.Plan.Resources != 1 || report.Plan.Add != 1 {
 		t.Fatalf("report = %+v", report)
@@ -973,6 +974,7 @@ fi
 	// The fake engine is a shell script, which the bubblewrap sandbox cannot
 	// run (no interpreter is bound); sandbox behavior has dedicated tests.
 	runner.sandbox = nil
+	injectTestIsolation(runner)
 	service := &Service{registry: fakeRegistry{}, validator: runner, logger: slog.New(slog.NewTextHandler(io.Discard, nil))}
 	mux := http.NewServeMux()
 	RegisterRoutes(mux, service)
