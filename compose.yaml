@@ -148,7 +148,7 @@ services:
       - "${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock"
     restart: unless-stopped
     networks:
-      - compose2swarm
+      - swarm2swarm
 
   minio-createbuckets:
     # image: minio/mc:latest
@@ -170,7 +170,6 @@ services:
       emulator:
         condition: service_healthy
     networks:
-      - compose2swarm
       - swarm2swarm
 
   # Uncomment if you want to use this service as dedicated one.
@@ -192,11 +191,9 @@ services:
   #     start_period: 5s
   #   restart: unless-stopped
   #   networks:
-  #     - compose2swarm
+  #     - swarm2swarm
 
 networks:
-  compose2swarm:
-    external: true
   swarm2swarm:
     external: true
 

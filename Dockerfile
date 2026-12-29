@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Nimbus — all-in-one unified cloud-provider emulator.
 # The operational dashboard is tested, built, and embedded into the same
 # server binary that exposes the cloud and admin APIs.
