@@ -86,6 +86,7 @@ RUN apk add --no-cache ca-certificates wget unzip upx && \
 FROM server AS test
 COPY tests/ ./tests/
 COPY terratest/ ./terratest/
+RUN apk add --no-cache bash bubblewrap busybox ca-certificates git openssh-client slirp4netns nftables
 RUN go test ./...
 
 # ── Stage 3: emulator runtime ────────────────────────────────────────────────

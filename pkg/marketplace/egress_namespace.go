@@ -70,6 +70,9 @@ func newNetworkIsolatedEgressRun(_ context.Context, endpoints validationEndpoint
 		}
 		*target = path
 	}
+	if err := probeSandboxBinary(context.Background(), tools.bwrap); err != nil {
+		return nil, fmt.Errorf("required network isolation namespace unavailable: bwrap probe failed: %w", err)
+	}
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, fmt.Errorf("listen for run-scoped egress proxy: %w", err)
