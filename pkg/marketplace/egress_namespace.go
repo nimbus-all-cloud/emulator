@@ -58,7 +58,7 @@ type egressRun struct {
 	passthrough  bool
 }
 
-func newNetworkIsolatedEgressRun(_ context.Context, endpoints validationEndpoints, policy *egressPolicy) (*egressRun, error) {
+func newNetworkIsolatedEgressRun(ctx context.Context, endpoints validationEndpoints, policy *egressPolicy) (*egressRun, error) {
 	if runtime.GOOS != "linux" {
 		return nil, errors.New("default-deny network namespaces require Linux")
 	}
@@ -70,8 +70,11 @@ func newNetworkIsolatedEgressRun(_ context.Context, endpoints validationEndpoint
 		}
 		*target = path
 	}
-	if err := probeSandboxBinary(context.Background(), tools.bwrap); err != nil {
+	if err := probeSandboxBinary(ctx, tools.bwrap); err != nil {
 		return nil, fmt.Errorf("required network isolation namespace unavailable: bwrap probe failed: %w", err)
+	}
+	if err := probeEgressNamespace(ctx, tools); err != nil {
+		return nil, fmt.Errorf("required network isolation unavailable: network namespace probe failed: %w", err)
 	}
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -98,6 +101,22 @@ func newNetworkIsolatedEgressRun(_ context.Context, endpoints validationEndpoint
 	}
 	run.endpointBase = proxiedNimbusEndpoint(endpoints.Base)
 	return run, nil
+}
+
+func probeEgressNamespace(ctx context.Context, tools namespaceTools) error {
+	ctx, cancel := context.WithTimeout(ctx, sandboxProbeTimeout)
+	defer cancel()
+	command := exec.CommandContext(ctx, tools.bwrap,
+		"--unshare-user", "--unshare-net", "--dev-bind", "/", "/", "--",
+		tools.shell, "-c",
+		`set -eu; "$1" ip link set lo up; "$2" add table inet nimbus_egress_probe`,
+		"nimbus-egress-probe", tools.busybox, tools.nft,
+	)
+	output, err := command.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%w: %s", err, strings.TrimSpace(string(output)))
+	}
+	return nil
 }
 
 func proxiedNimbusEndpoint(raw string) string {

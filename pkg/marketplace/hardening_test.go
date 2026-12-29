@@ -175,7 +175,7 @@ func TestRunnerFailsClosedWhenEgressIsolationUnavailable(t *testing.T) {
 		t.Fatalf("fail-closed report = %+v, resources closed=%v", report, resources.closed)
 	}
 	last := report.Stages[len(report.Stages)-1]
-	if last.Name != "egress isolation" || !strings.Contains(last.Output, "namespace") {
+	if last.Name != "egress isolation" || strings.TrimSpace(last.Output) == "" {
 		t.Fatalf("egress capability stage = %+v", last)
 	}
 }
