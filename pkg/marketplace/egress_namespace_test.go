@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -195,8 +196,12 @@ func TestLinuxNamespaceEgressIntegration(t *testing.T) {
 	for _, sandboxed := range []bool{false, true} {
 		t.Run(map[bool]string{false: "network-only", true: "bubblewrap"}[sandboxed], func(t *testing.T) {
 			workdir := t.TempDir()
+			busybox, busyboxErr := exec.LookPath("busybox")
+			if busyboxErr != nil {
+				t.Skip("busybox is not installed")
+			}
 			execute := func(environment []string, args ...string) ([]byte, error) {
-				binary := "/bin/busybox"
+				binary := busybox
 				if sandboxed {
 					state := &sandboxState{mode: sandboxRequire, binary: run.tools.bwrap, probe: probeSandboxBinary}
 					var wrapErr error
@@ -224,7 +229,7 @@ func TestLinuxNamespaceEgressIntegration(t *testing.T) {
 			if err == nil || strings.Contains(string(output), "direct-secret") {
 				t.Fatalf("direct namespace egress bypassed firewall: err=%v output=%q", err, output)
 			}
-			tamperCommand := "nft flush ruleset 2>/dev/null || true; /bin/busybox wget -T 2 -q -O - " + directURL
+			tamperCommand := "nft flush ruleset 2>/dev/null || true; " + busybox + " wget -T 2 -q -O - " + directURL
 			output, err = execute(directEnvironment, "sh", "-c", tamperCommand)
 			if err == nil || strings.Contains(string(output), "direct-secret") {
 				t.Fatalf("engine tampered with namespace firewall: err=%v output=%q", err, output)

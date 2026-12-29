@@ -44,7 +44,7 @@ jobs:
       - name: Restore dashboard dependencies
         run: npx nx run dashboard:setup
       - name: Install bubblewrap for marketplace sandbox tests
-        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap busybox slirp4netns nftables
       - name: Run Nx verification
         run: npx nx run emulator:verify
       - name: Run affected targets

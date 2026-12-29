@@ -25,20 +25,21 @@ const (
 	slirpGateway         = "10.0.2.2"
 	nimbusProxyAlias     = "nimbus.marketplace.internal"
 	namespaceShellScript = `set -eu
-/bin/busybox ip link set lo up
+"$4" ip link set lo up
 nft -f "$2"
-/bin/busybox touch "$3"
+"$4" touch "$3"
 while [ ! -f "$1" ]; do sleep 0.05; done
-shift 3
+shift 4
 exec bwrap --unshare-user --uid 10001 --gid 10001 --cap-drop ALL --die-with-parent --dev-bind / / --chdir "$PWD" -- "$@"
 `
 )
 
 type namespaceTools struct {
-	bwrap string
-	slirp string
-	nft   string
-	shell string
+	bwrap   string
+	slirp   string
+	nft     string
+	shell   string
+	busybox string
 }
 
 type namespaceHelper interface {
@@ -62,7 +63,7 @@ func newNetworkIsolatedEgressRun(_ context.Context, endpoints validationEndpoint
 		return nil, errors.New("default-deny network namespaces require Linux")
 	}
 	tools := namespaceTools{}
-	for name, target := range map[string]*string{"bwrap": &tools.bwrap, "slirp4netns": &tools.slirp, "nft": &tools.nft, "sh": &tools.shell} {
+	for name, target := range map[string]*string{"bwrap": &tools.bwrap, "slirp4netns": &tools.slirp, "nft": &tools.nft, "sh": &tools.shell, "busybox": &tools.busybox} {
 		path, err := exec.LookPath(name)
 		if err != nil {
 			return nil, fmt.Errorf("required network isolation tool %s is unavailable: %w", name, err)
@@ -160,7 +161,7 @@ func (r *egressRun) prepareCommand(workdir, binary string, args, environment []s
 		}
 		wrappedArgs = append(wrappedArgs, "--chdir", workdir, "--info-fd", "3", "--")
 	}
-	wrappedArgs = append(wrappedArgs, r.tools.shell, "-c", namespaceShellScript, "nimbus-network", ready, rules, setup)
+	wrappedArgs = append(wrappedArgs, r.tools.shell, "-c", namespaceShellScript, "nimbus-network", ready, rules, setup, r.tools.busybox)
 	wrappedArgs = append(wrappedArgs, engine...)
 	var helper namespaceHelper
 	afterStart := func(int) error {

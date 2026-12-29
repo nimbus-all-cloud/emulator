@@ -24,7 +24,7 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: go.sum
       - name: Install bubblewrap for marketplace sandbox tests
-        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap busybox slirp4netns nftables
       - name: Verify formatting, vet, build, test, and race checks
         run: make fmt-check vet build test test-race
 
