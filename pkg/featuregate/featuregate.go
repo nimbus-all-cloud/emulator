@@ -19,14 +19,31 @@ const (
 	// the all-in-one distribution and remains reversible for recovery/testing.
 	Dashboard Key = "dashboard"
 	// Dashboard module presentation gates (default on, Flagsmith-backed).
-	DashboardTopology          Key = "dashboard_topology"
-	DashboardTerraformImport   Key = "dashboard_terraform_import"
-	DashboardSidebar           Key = "dashboard_sidebar"
-	DashboardServiceIcons      Key = "dashboard_service_icons"
-	DashboardServiceCatalog    Key = "dashboard_service_catalog"
-	DashboardResourceSelection Key = "dashboard_resource_selection"
-	DashboardOverviewLayout    Key = "dashboard_overview_layout"
-	DashboardMarketplace       Key = "dashboard_marketplace"
+	DashboardTopology              Key = "dashboard_topology"
+	DashboardTerraformImport       Key = "dashboard_terraform_import"
+	DashboardSidebar               Key = "dashboard_sidebar"
+	DashboardServiceIcons          Key = "dashboard_service_icons"
+	DashboardServiceCatalog        Key = "dashboard_service_catalog"
+	DashboardResourceSelection     Key = "dashboard_resource_selection"
+	DashboardOverviewLayout        Key = "dashboard_overview_layout"
+	DashboardMarketplace           Key = "dashboard_marketplace"
+	DashboardSideMenuOverview      Key = "dashboard_side_menu_overview"
+	DashboardSideMenuResources     Key = "dashboard_side_menu_resources"
+	DashboardSideMenuTopology      Key = "dashboard_side_menu_topology"
+	DashboardSideMenuServices      Key = "dashboard_side_menu_services"
+	DashboardSideMenuRequests      Key = "dashboard_side_menu_requests"
+	DashboardSideMenuObservability Key = "dashboard_side_menu_observability"
+	DashboardSideMenuGovernance    Key = "dashboard_side_menu_governance"
+	DashboardSideMenuFidelity      Key = "dashboard_side_menu_fidelity"
+	DashboardSideMenuSessions      Key = "dashboard_side_menu_sessions"
+	DashboardSideMenuCost          Key = "dashboard_side_menu_cost"
+	DashboardSideMenuTerraform     Key = "dashboard_side_menu_terraform"
+	DashboardSideMenuMarketplace   Key = "dashboard_side_menu_marketplace"
+	DashboardSideMenuChaos         Key = "dashboard_side_menu_chaos"
+	DashboardSideMenuWorkspaces    Key = "dashboard_side_menu_workspaces"
+	DashboardSideMenuSettings      Key = "dashboard_side_menu_settings"
+	MarketplaceComparisons         Key = "marketplace_engine_comparison_reports"
+	PublicConformancePortal        Key = "public_conformance_score_portal"
 )
 
 // Gate answers whether a feature is currently available for this process.
@@ -40,15 +57,32 @@ type definition struct {
 }
 
 var definitions = map[Key]definition{
-	Dashboard:                  {env: "NIMBUS_DASHBOARD_ENABLED", defaultOn: true},
-	DashboardTopology:          {env: "NIMBUS_FEATURE_TOPOLOGY", defaultOn: true},
-	DashboardTerraformImport:   {env: "NIMBUS_FEATURE_TERRAFORM_IMPORT", defaultOn: true},
-	DashboardSidebar:           {env: "NIMBUS_FEATURE_SIDEBAR", defaultOn: true},
-	DashboardServiceIcons:      {env: "NIMBUS_FEATURE_SERVICE_ICONS", defaultOn: true},
-	DashboardServiceCatalog:    {env: "NIMBUS_FEATURE_SERVICE_CATALOG", defaultOn: true},
-	DashboardResourceSelection: {env: "NIMBUS_FEATURE_RESOURCE_SELECTION", defaultOn: true},
-	DashboardOverviewLayout:    {env: "NIMBUS_FEATURE_OVERVIEW_LAYOUT", defaultOn: true},
-	DashboardMarketplace:       {env: "NIMBUS_FEATURE_MARKETPLACE", defaultOn: true},
+	Dashboard:                      {env: "NIMBUS_DASHBOARD_ENABLED", defaultOn: true},
+	DashboardTopology:              {env: "NIMBUS_FEATURE_TOPOLOGY", defaultOn: true},
+	DashboardTerraformImport:       {env: "NIMBUS_FEATURE_TERRAFORM_IMPORT", defaultOn: true},
+	DashboardSidebar:               {env: "NIMBUS_FEATURE_SIDEBAR", defaultOn: true},
+	DashboardServiceIcons:          {env: "NIMBUS_FEATURE_SERVICE_ICONS", defaultOn: true},
+	DashboardServiceCatalog:        {env: "NIMBUS_FEATURE_SERVICE_CATALOG", defaultOn: true},
+	DashboardResourceSelection:     {env: "NIMBUS_FEATURE_RESOURCE_SELECTION", defaultOn: true},
+	DashboardOverviewLayout:        {env: "NIMBUS_FEATURE_OVERVIEW_LAYOUT", defaultOn: true},
+	DashboardMarketplace:           {env: "NIMBUS_FEATURE_MARKETPLACE", defaultOn: true},
+	DashboardSideMenuOverview:      {env: "NIMBUS_FEATURE_SIDE_MENU_OVERVIEW", defaultOn: true},
+	DashboardSideMenuResources:     {env: "NIMBUS_FEATURE_SIDE_MENU_RESOURCES", defaultOn: true},
+	DashboardSideMenuTopology:      {env: "NIMBUS_FEATURE_SIDE_MENU_TOPOLOGY", defaultOn: true},
+	DashboardSideMenuServices:      {env: "NIMBUS_FEATURE_SIDE_MENU_SERVICES", defaultOn: true},
+	DashboardSideMenuRequests:      {env: "NIMBUS_FEATURE_SIDE_MENU_REQUESTS", defaultOn: true},
+	DashboardSideMenuObservability: {env: "NIMBUS_FEATURE_SIDE_MENU_OBSERVABILITY", defaultOn: true},
+	DashboardSideMenuGovernance:    {env: "NIMBUS_FEATURE_SIDE_MENU_GOVERNANCE", defaultOn: true},
+	DashboardSideMenuFidelity:      {env: "NIMBUS_FEATURE_SIDE_MENU_FIDELITY", defaultOn: true},
+	DashboardSideMenuSessions:      {env: "NIMBUS_FEATURE_SIDE_MENU_SESSIONS", defaultOn: true},
+	DashboardSideMenuCost:          {env: "NIMBUS_FEATURE_SIDE_MENU_COST", defaultOn: true},
+	DashboardSideMenuTerraform:     {env: "NIMBUS_FEATURE_SIDE_MENU_TERRAFORM", defaultOn: true},
+	DashboardSideMenuMarketplace:   {env: "NIMBUS_FEATURE_SIDE_MENU_MARKETPLACE", defaultOn: true},
+	DashboardSideMenuChaos:         {env: "NIMBUS_FEATURE_SIDE_MENU_CHAOS", defaultOn: true},
+	DashboardSideMenuWorkspaces:    {env: "NIMBUS_FEATURE_SIDE_MENU_WORKSPACES", defaultOn: true},
+	DashboardSideMenuSettings:      {env: "NIMBUS_FEATURE_SIDE_MENU_SETTINGS", defaultOn: true},
+	MarketplaceComparisons:         {env: "NIMBUS_FEATURE_MARKETPLACE_COMPARISONS"},
+	PublicConformancePortal:        {env: "NIMBUS_FEATURE_PUBLIC_CONFORMANCE_PORTAL"},
 }
 
 // Snapshot returns the current boolean value of every registered feature key.

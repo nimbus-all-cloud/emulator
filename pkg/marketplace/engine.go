@@ -191,7 +191,7 @@ func probeEngineBinary(parent context.Context, binary string) (string, string, e
 		"CHECKPOINT_DISABLE=1",
 		"TF_IN_AUTOMATION=1",
 	}
-	output, truncated, err := executeCommand(ctx, os.TempDir(), binary, []string{"version"}, environment, 32<<10)
+	output, truncated, err := executeCommand(ctx, os.TempDir(), binary, []string{"version"}, environment, 32<<10, nil, nil)
 	if err != nil {
 		return "", "", err
 	}

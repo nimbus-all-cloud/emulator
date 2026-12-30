@@ -29,6 +29,17 @@
 {{- if and (eq .Values.marketplace.catalog.mode "offline") (not $catalogFile) }}
 {{- fail "marketplace.catalog.mode=offline requires marketplace.catalog.file and a public key" }}
 {{- end }}
+{{- if and .Values.marketplace.providerMirror (not .Values.marketplace.providerLockFile) }}
+{{- fail "marketplace.providerMirror requires marketplace.providerLockFile" }}
+{{- end }}
+{{- if .Values.marketplace.hardenedRuntime.enabled }}
+{{- if and .Values.podSecurityContext.seccompProfile (ne .Values.podSecurityContext.seccompProfile.type "RuntimeDefault") }}
+{{- fail "marketplace.hardenedRuntime.enabled requires podSecurityContext.seccompProfile.type=RuntimeDefault" }}
+{{- end }}
+{{- if and .Values.securityContext.seccompProfile (ne .Values.securityContext.seccompProfile.type "RuntimeDefault") }}
+{{- fail "marketplace.hardenedRuntime.enabled requires securityContext.seccompProfile.type=RuntimeDefault" }}
+{{- end }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -64,8 +75,15 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "nimbus.serviceAccountName" . }}
+      {{- if .Values.marketplace.hardenedRuntime.enabled }}
+      runtimeClassName: runsc
+      {{- end }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+        {{- if and .Values.marketplace.hardenedRuntime.enabled (not .Values.podSecurityContext.seccompProfile) }}
+        seccompProfile:
+          type: RuntimeDefault
+        {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           securityContext:
@@ -100,6 +118,12 @@ spec:
             {{- end }}
             - name: NIMBUS_MARKETPLACE_HISTORY_RETENTION
               value: {{ .Values.marketplace.historyRetention | quote }}
+            {{- if .Values.marketplace.providerMirror }}
+            - name: NIMBUS_MARKETPLACE_PROVIDER_MIRROR
+              value: {{ .Values.marketplace.providerMirror | quote }}
+            - name: NIMBUS_MARKETPLACE_PROVIDER_LOCK
+              value: {{ .Values.marketplace.providerLockFile | quote }}
+            {{- end }}
             {{- if .Values.marketplace.catalog.file }}
             - name: NIMBUS_MARKETPLACE_CATALOG_FILE
               value: {{ .Values.marketplace.catalog.file | quote }}

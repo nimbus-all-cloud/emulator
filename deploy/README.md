@@ -93,6 +93,27 @@ symlink policy, and every source-tree digest before readiness. Provider plugin
 mirrors and dependency locks remain separate requirements for disconnected
 plans; see the [Marketplace guide](https://github.com/nimbus-all-cloud/site/blob/main/docs/module-marketplace.md).
 
+### Hardened Marketplace runtime (gVisor)
+
+After a cluster operator installs and verifies the gVisor `runsc` RuntimeClass,
+opt in with:
+
+```bash
+helm upgrade --install nimbus deploy/helm/nimbus \
+  --values deploy/helm/nimbus/values-marketplace-hardened.yaml
+```
+
+This sets `marketplace.hardenedRuntime.enabled=true`, selects
+`runtimeClassName: runsc`, and applies pod-level `RuntimeDefault` seccomp while
+retaining non-root execution, no privilege escalation, and all capabilities
+dropped. Nimbus does not install a RuntimeClass or runtime provisioning
+workload. Inconsistent custom seccomp settings are rejected. Marketplace
+validation additionally requires delegated cgroup v2 CPU/memory controllers,
+accessible `/dev/net/tun`, and compatible namespace node policy. See
+[`docs/marketplace/runner-hardening.md`](../docs/marketplace/runner-hardening.md)
+for prerequisites and verification. Static/template checks are automated;
+live gVisor validation requires a prepared cluster.
+
 ### Public documentation link
 
 The image contains the gated operational dashboard, while the landing/docs
@@ -163,12 +184,15 @@ internal PostgreSQL/IdP/SIEM/OTLP dependencies you allow. See
 ## Raw manifests (no Helm)
 
 ```bash
-kubectl apply -f deploy/k8s/
+kubectl apply -f deploy/k8s/pvc.yaml -f deploy/k8s/service.yaml \
+  -f deploy/k8s/deployment.yaml
 ```
 
 Ships `Deployment` + `Service` + `PersistentVolumeClaim` (single replica,
-SQLite) with the dashboard enabled. Change `NIMBUS_DASHBOARD_ENABLED` to `0`
-only for an emergency recovery/headless run.
+SQLite) with the dashboard enabled. For operator-installed gVisor, replace the
+last argument with `deploy/k8s/deployment-marketplace-hardened.yaml`; it selects
+`runsc` and `RuntimeDefault` without adding runtime provisioning.
+Change `NIMBUS_DASHBOARD_ENABLED` to `0` only for an emergency recovery/headless run.
 Set `NIMBUS_LOG_LEVEL` in `k8s/deployment.yaml` to change verbosity, and edit
 the same manifest to uncomment the `DATABASE_URL` /
 `NIMBUS_LICENSE_FILE` env blocks for Postgres or licensing.

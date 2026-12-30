@@ -32,7 +32,9 @@ async function responseErrorMessage(res) {
   try {
     const data = JSON.parse(text)
     if (data && typeof data === 'object') {
-      const message = typeof data.error === 'string' ? data.error : data.message
+      const message = typeof data.error === 'string'
+        ? data.error
+        : typeof data.error?.message === 'string' ? data.error.message : data.message
       if (typeof message === 'string' && message.trim()) {
         const hint = typeof data.hint === 'string' && data.hint.trim() ? ` — ${data.hint.trim()}` : ''
         return message.trim() + hint

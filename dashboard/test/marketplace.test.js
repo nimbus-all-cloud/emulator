@@ -8,6 +8,7 @@ import {
   canonicalRegistryModuleURL,
   formatDownloads,
   normalizeCatalog,
+  normalizeComparisonReport,
   normalizeEngineCatalog,
   normalizeValidationHistory,
   normalizeModuleDetail,
@@ -81,6 +82,21 @@ test('execution engine catalog keeps only supported engine identities and availa
   assert.equal(catalog.engines[1].available, false)
 })
 
+test('comparison responses normalize both engines and deterministic differences', () => {
+  const report = normalizeComparisonReport({ comparison: {
+    id: 'cmp_one', status: 'different', results: {
+      opentofu: { id: 'mkt_tofu', status: 'passed', plan: { add: 1 } },
+      terraform: { id: 'mkt_tf', status: 'failed', stages: [{ name: 'plan', status: 'failed', output: 'safe output' }] },
+    }, differences: { status: true, plan: true, compatibility: false },
+  } })
+  assert.equal(report.results.opentofu.execution_engine, 'opentofu')
+  assert.deepEqual(report.results.opentofu.stages, [])
+  assert.equal(report.results.terraform.stages[0].status, 'failed')
+  assert.equal(report.differences.plan, true)
+  assert.equal(normalizeComparisonReport({ comparison: { id: 'mkt_wrong', status: 'matched' } }), null)
+  assert.equal(normalizeComparisonReport({ comparison: { id: 'cmp_missing', status: 'matched', results: {} } }), null)
+})
+
 test('module input conversion preserves Terraform primitive and complex types', () => {
   assert.equal(parseModuleInput({ name: 'name', type: 'string' }, 'demo'), 'demo')
   assert.equal(parseModuleInput({ name: 'count', type: 'number' }, '3'), 3)
@@ -132,5 +148,15 @@ test('dashboard wires the marketplace route and automatic workflow', async () =>
   assert.match(page, /Validation history/)
   assert.match(page, /Plan-only safety/)
   assert.match(page, /Load more/)
+  assert.match(page, /useFeature\('marketplace_engine_comparison_reports'\)/)
+  assert.match(page, /comparisonsEnabled && <button/)
+  assert.match(page, /\/api\/v1\/marketplace\/validations\/comparisons/)
+  assert.match(page, /Compare OpenTofu & Terraform/)
+  assert.match(page, /ComparisonResult report=\{comparison\}/)
+  assert.match(page, /Normalized plan comparison/)
+  assert.match(page, /Compatibility differs/)
+  assert.match(page, /stage\.name\} failed/)
+  assert.match(page, /Comparison failed:/)
+  assert.match(page, /nimbus-engine-comparison-/)
   assert.doesNotMatch(page, /terraform apply/)
 })

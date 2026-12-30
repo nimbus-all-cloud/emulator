@@ -61,6 +61,14 @@ usageTelemetry:
 # extraVolumes/extraVolumeMounts and set file/publicKeyFile to paths inside it.
 marketplace:
   historyRetention: 2160h
+  # Opt-in production profile for an operator-installed gVisor RuntimeClass.
+  # Nimbus does not create or install RuntimeClass resources.
+  hardenedRuntime:
+    enabled: false
+  # Optional provider mirror. providerLockFile is required when non-empty.
+  # Mount filesystem mirrors and lock files with extraVolumes/extraVolumeMounts.
+  providerMirror: ""
+  providerLockFile: ""
   catalog:
     file: ""
     publicKey: ""

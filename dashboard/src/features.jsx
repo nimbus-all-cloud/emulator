@@ -12,6 +12,23 @@ export const DEFAULT_FEATURES = Object.freeze({
   dashboard_resource_selection: true,
   dashboard_overview_layout: true,
   dashboard_marketplace: true,
+  dashboard_side_menu_overview: true,
+  dashboard_side_menu_resources: true,
+  dashboard_side_menu_topology: true,
+  dashboard_side_menu_services: true,
+  dashboard_side_menu_requests: true,
+  dashboard_side_menu_observability: true,
+  dashboard_side_menu_governance: true,
+  dashboard_side_menu_fidelity: true,
+  dashboard_side_menu_sessions: true,
+  dashboard_side_menu_cost: true,
+  dashboard_side_menu_terraform: true,
+  dashboard_side_menu_marketplace: true,
+  dashboard_side_menu_chaos: true,
+  dashboard_side_menu_workspaces: true,
+  dashboard_side_menu_settings: true,
+  marketplace_engine_comparison_reports: false,
+  public_conformance_score_portal: false,
 })
 
 const FeaturesContext = createContext(DEFAULT_FEATURES)

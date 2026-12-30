@@ -59,6 +59,37 @@ export function normalizeValidationHistory(data) {
     }))
 }
 
+export function normalizeComparisonReport(data) {
+  const report = data?.comparison
+  if (!report || typeof report.id !== 'string' || !report.id.startsWith('cmp_')) return null
+  if (!['matched', 'different', 'failed'].includes(report.status)) return null
+  const result = (engine) => {
+    const value = report.results?.[engine]
+    if (!value || typeof value !== 'object') return null
+    return {
+      ...value,
+      execution_engine: engine,
+      stages: Array.isArray(value.stages) ? value.stages : [],
+      logs: Array.isArray(value.logs) ? value.logs : [],
+      warnings: Array.isArray(value.warnings) ? value.warnings : [],
+      plan: value.plan && typeof value.plan === 'object' ? value.plan : {},
+      compatibility: value.compatibility && typeof value.compatibility === 'object' ? value.compatibility : {},
+    }
+  }
+  const opentofu = result('opentofu')
+  const terraform = result('terraform')
+  if (!opentofu || !terraform) return null
+  return {
+    ...report,
+    results: { opentofu, terraform },
+    differences: {
+      status: report.differences?.status === true,
+      plan: report.differences?.plan === true,
+      compatibility: report.differences?.compatibility === true,
+    },
+  }
+}
+
 export function canonicalRegistryModuleURL(module, version = module?.version) {
   const namespace = String(module?.namespace || '')
   const name = String(module?.name || '')

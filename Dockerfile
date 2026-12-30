@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Nimbus — all-in-one unified cloud-provider emulator.
 # The operational dashboard is tested, built, and embedded into the same
 # server binary that exposes the cloud and admin APIs.
@@ -87,6 +86,7 @@ RUN apk add --no-cache ca-certificates wget unzip upx && \
 FROM server AS test
 COPY tests/ ./tests/
 COPY terratest/ ./terratest/
+RUN apk add --no-cache bash bubblewrap busybox ca-certificates git openssh-client slirp4netns nftables
 RUN go test ./...
 
 # ── Stage 3: emulator runtime ────────────────────────────────────────────────
@@ -95,7 +95,8 @@ FROM alpine:3.24 AS runtime
 # Git and the OpenSSH client are required by Terraform Registry modules used
 # during Marketplace validation. The sandbox binds this toolchain read-only.
 RUN apk upgrade --no-cache && \
-    apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata && \
+    apk add --no-cache bash bubblewrap ca-certificates git openssh-client tzdata \
+        slirp4netns=1.3.3-r0 nftables=1.1.6-r1 && \
     git --version && \
     adduser -D -u 10001 nimbus
 COPY --from=server /out/nimbus-server /app/nimbus-server
@@ -112,7 +113,7 @@ RUN chmod 0755 /app/docker-entrypoint.sh && \
     chown -R nimbus:nimbus /app/data /workspace
 # The emulator serves the dashboard by default. The feature switch remains
 # available for recovery runs without changing provider/admin APIs.
-ENV PATH=/usr/local/bin:/usr/bin:/bin \
+ENV PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin \
     PORT=1704 \
     SQLITE_PATH=/app/data/nimbus.db \
     PERSIST_STATE=1 \

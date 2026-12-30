@@ -1,0 +1,14 @@
+# Public conformance score portal worklog
+
+## M6 — 2026-12-23
+
+- Scope: M6 only. Inspected the frozen OpenAPI routes and schemas, interface registry, conformance v1 report, shared auth/workspace guard, feature delivery, application routing, and dashboard conventions.
+- Contract: ingestion remains authenticated and workspace-administrator authorized independently of the public flag. Anonymous access is limited to the two public read routes while `public_conformance_score_portal` is enabled; otherwise they return 404.
+- Persistence decision: an additive global content-addressed table stores only the frozen aggregate projection. Canonical JSON supplies the SHA-256 ID; raw reports and private report fields are discarded after aggregate calculation. Records have no workspace key or marketplace retention hook.
+- Pagination decision: opaque URL-safe cursors encode the last canonical `generated_at` and immutable ID; results descend by both fields with a default limit of 25 and maximum of 100.
+- Frontend decision: standalone `/conformance` uses direct anonymous fetches, a latest-score hero, SVG trend, accessible history table, methodology, and explicit loading/empty/error/disabled states. No landing navigation exists in this dashboard, so no public nav link is added.
+- Added strict report decoding, fixed-width canonical UTC timestamps, exact unrounded score math, SHA-256 content identity, immutable global SQLite/PostgreSQL-compatible persistence, and descending keyset cursors. Public reads bypass only the admin auth guard; ingestion uses that guard plus resolved-role administrator authorization and structured errors.
+- Test correction: explicit `limit=0` initially followed the omitted-limit default. Corrected the store/handler boundary and added coverage; subsequent focused suites passed. No error was retried unchanged more than three times.
+- Added app-level proof of anonymous enabled/disabled reads, public cold routing, ingestion with the public flag off, anonymous structured denial, and real authenticated administrator ingestion. SQLite tests cover strict fields/body size, score math, idempotence despite changed private report details, stable timestamp/ID ties, malformed cursors and limits, cross-tenant identity, and persistence/response privacy.
+- Verification PASS: repeated fresh `go test -count=1 ./pkg/conformance ./pkg/featuregate ./pkg/app`; `go test -count=1 ./pkg/webui`; dashboard `npm test` twice (75 passed, 1 skipped, 0 failed each) and `npm run build` twice. Build retains the existing chunk-size warning. OpenAPI was unchanged and therefore not revalidated. PostgreSQL integration is NOT-RUN because no test instance was available.
+- Required selfcheck PASS with required `pkg/conformance/http.go`, `docs/conformance/public-score-portal.md`, and `dashboard/src/pages/Conformance.jsx`. No commits.

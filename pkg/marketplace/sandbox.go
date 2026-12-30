@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -13,10 +14,11 @@ import (
 )
 
 // sandboxMode controls whether module-driven engine commands (init, validate,
-// plan, show) run inside a bubblewrap namespace sandbox.
-// NIMBUS_MARKETPLACE_SANDBOX selects the mode: "auto" (default) sandboxes
-// when bubblewrap and unprivileged user namespaces are usable, "require"
-// fails validation closed otherwise, and "off" disables the sandbox.
+// plan, show) run inside a bubblewrap namespace sandbox or, when Bubblewrap is
+// unavailable, rely on a verified gVisor kernel boundary and disposable
+// workspace. NIMBUS_MARKETPLACE_SANDBOX selects "auto" (default), "require"
+// to require either supported isolation path, or legacy "off". Mandatory
+// egress and cgroup controls are independent of this setting.
 type sandboxMode string
 
 const (
@@ -33,13 +35,14 @@ const sandboxProbeTimeout = 3 * time.Second
 // git sources, TLS/DNS system files, the disposable workspace, and the plugin
 // cache — notably not /app, any data volume, or the Docker socket.
 type sandboxState struct {
-	mode     sandboxMode
-	binary   string
-	probe    func(ctx context.Context, binary string) error
-	lookPath func(string) (string, error)
-	stat     func(string) (os.FileInfo, error)
-	once     sync.Once
-	probeErr error
+	mode          sandboxMode
+	binary        string
+	probe         func(ctx context.Context, binary string) error
+	strongRuntime func() strongRuntimeEvidence
+	lookPath      func(string) (string, error)
+	stat          func(string) (os.FileInfo, error)
+	once          sync.Once
+	probeErr      error
 }
 
 func newSandboxState(warn func(string, ...any), lookPath func(string) (string, error)) *sandboxState {
@@ -53,7 +56,7 @@ func newSandboxState(warn func(string, ...any), lookPath func(string) (string, e
 	default:
 		warn("unrecognized NIMBUS_MARKETPLACE_SANDBOX; falling back to auto", "value", raw)
 	}
-	state := &sandboxState{mode: mode, probe: probeSandboxBinary, lookPath: lookPath, stat: os.Stat}
+	state := &sandboxState{mode: mode, probe: probeSandboxBinary, strongRuntime: currentStrongRuntime, lookPath: lookPath, stat: os.Stat}
 	if mode != sandboxOff {
 		if path, err := lookPath("bwrap"); err == nil {
 			state.binary = path
@@ -81,6 +84,13 @@ func (s *sandboxState) usable() error {
 		s.probeErr = s.probe(context.Background(), s.binary)
 	})
 	return s.probeErr
+}
+
+func (s *sandboxState) runtimeEvidence() strongRuntimeEvidence {
+	if s.strongRuntime == nil {
+		return strongRuntimeEvidence{}
+	}
+	return s.strongRuntime()
 }
 
 func (s *sandboxState) lookup(name string) (string, error) {
@@ -149,7 +159,7 @@ func (s *sandboxState) toolBinds() []sandboxBind {
 	add("/etc/group", false)
 	// git-submodule runs as a shell script and invokes basename/sed/uname while
 	// setting up; bind only the resolved executables rather than all of /bin.
-	for _, name := range []string{"git", "ssh", "ssh-keygen", "sh", "basename", "sed", "uname"} {
+	for _, name := range []string{"git", "ssh", "ssh-keygen", "sh", "basename", "sed", "uname", "nft", "sleep", "busybox", "bwrap"} {
 		path, err := s.lookup(name)
 		if err != nil {
 			continue
@@ -172,9 +182,8 @@ func (s *sandboxState) engineCommand(workdir string, environment []string, binar
 		return "", nil, fmt.Errorf("resolve engine binary: %w", err)
 	}
 	argv := []string{
-		"--unshare-user", "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup",
+		"--unshare-user", "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup", "--unshare-net",
 		"--die-with-parent", "--new-session",
-		"--uid", "10001", "--gid", "10001",
 	}
 	for _, path := range []string{"/etc/ssl", "/etc/ca-certificates", "/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf"} {
 		if _, err := os.Stat(path); err == nil {
@@ -185,6 +194,7 @@ func (s *sandboxState) engineCommand(workdir string, environment []string, binar
 		argv = append(argv, "--ro-bind", bind.source, bind.target)
 	}
 	argv = append(argv,
+		"--proc", "/proc",
 		"--tmpfs", "/tmp",
 		"--dev", "/dev",
 		"--ro-bind", resolved, resolved,
@@ -192,6 +202,11 @@ func (s *sandboxState) engineCommand(workdir string, environment []string, binar
 	)
 	if cache := environmentValue(environment, "TF_PLUGIN_CACHE_DIR"); cache != "" && !withinPath(workdir, cache) {
 		argv = append(argv, "--bind", cache, cache)
+	}
+	if mirror := environmentValue(environment, "NIMBUS_MARKETPLACE_PROVIDER_MIRROR"); strings.HasPrefix(mirror, "file://") {
+		if parsed, err := url.Parse(mirror); err == nil && parsed.Scheme == "file" && filepath.IsAbs(parsed.Path) && !withinPath(workdir, parsed.Path) {
+			argv = append(argv, "--ro-bind", parsed.Path, parsed.Path)
+		}
 	}
 	argv = append(argv, "--clearenv")
 	for _, entry := range environment {

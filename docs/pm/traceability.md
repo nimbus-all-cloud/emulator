@@ -1,28 +1,31 @@
-# Release-readiness traceability
+# Marketplace runner hardening traceability
 
-**Date:** 2026-12-17
-**Source:** `features.md` Backlog release-readiness items 1→7
-**Status:** RR-1 through RR-7 PASS; beta cohort active.
+**Date:** 2026-12-17; verified 2026-12-23
+**Source:** `FEATURES.md` Backlog, six marketplace runner hardening acceptance criteria.
+**Contract state:** Frozen in `docs/INTERFACES.md` and `api/openapi.yaml`; validator OK.
 
-| ID | Criterion | Surface | Evidence | Status |
+| Criterion | Endpoints | Screens | Test | Status |
 |---|---|---|---|---|
-| RR-1 | Reconcile release truth/docs | Six named release documents | Dated cross-document review and checks | PASS |
-| RR-2 | Full verification twice and CI gates | Go/dashboard/build/release surfaces | Two full tests and existing gates; dated logs | PASS |
-| RR-3 | Live Flagsmith off/on/off | Development `dashboard`, runtime and SDK proxy | Full smoke in all states without restart | PASS |
-| RR-4 | Pinned artifacts | CLI release and signed GHCR digest | Corrected executable archives/checksums; immutable digest | PASS |
-| RR-5 | Security triage | Go/npm/image scans and release signature | Clean patched source scans; verified Cosign signature; explicit residual-risk record | PASS |
-| RR-6 | Distribution decisions | Homebrew, provider mirror/GPG, container registry | Homebrew audit/install/test PASS; provider run 50098061635 and GPG verify PASS; GHCR-only docs | PASS |
-| RR-7 | Clean beta journey and activation | Pinned container, dashboard, SDK proxy, issue forms | Runtime smoke PASS; browser login PASS; S3 lifecycle PASS; both intake URLs HTTP 200 | PASS |
+| Network-egress filtering for module runs | Existing POST validation/local and comparison routes | Existing validation report | `go test -count=1 ./pkg/marketplace`; privileged Linux allowed-proxy/denied-direct/firewall-tamper integration | PASS — production-UID live run NOT-RUN |
+| cgroup CPU/memory limits for module runs | Existing validation evidence | Existing validation report | cgroup config/failure/cleanup units; privileged Linux membership/cpu.max/memory.max/cleanup integration | PASS — OOM NOT-RUN |
+| Kubernetes-safe gVisor/Kata-class isolation supporting RuntimeDefault seccomp without fallback warnings | Existing sandbox evidence | Existing validation report | Helm lint/template and `ruby deploy/verify-marketplace-hardening.rb`; runtime probe units | PASS implementation — live gVisor NOT-RUN |
+| Provider mirror/lock reproducible validation | Existing validation/comparison evidence | Existing validation/comparison reports | Mirror config, lock drift/checksum, deterministic repeated fake-engine runs, Helm mirror rendering | PASS — real provider download NOT-RUN |
+| OpenTofu vs Terraform comparison reports | POST/GET `/api/v1/marketplace/validations/comparisons...` | Marketplace comparison result | Backend enabled/disabled/outage, same-input, persistence/isolation; dashboard tests | PASS — real external engines NOT-RUN |
+| Public longitudinal conformance score portal | POST `/api/v1/conformance/scores`; GET `/api/v1/public/conformance/scores[/history]` | Public `/conformance` | Score/idempotence/cursor/RBAC/private-field/flag tests; dashboard empty/error/history tests | PASS — PostgreSQL live NOT-RUN |
 
-## RR-6 closure boundary
+## 2026-12-24 — CR: independent dashboard side-menu Flagsmith
 
-The required decisions and repositories/workflows are delivered. Terraform
-Registry indexing is a separate external publication state and is not claimed:
-interactive GitHub verification remains. The canonical source address is
-`nimbus-all-cloud/nimbus`.
+| Requirement | Scope / acceptance criterion | Verification evidence | Status |
+|---|---|---|---|
+| FS-SM-01 Independent keys | Every rendered non-security side-menu item maps one-to-one to its own stable snake_case registry key; no shared key, alias, or parent dependency. | 15-key registry reconciliation; Go and JavaScript uniqueness/completeness tests | PASS |
+| FS-SM-02 Isolated disable | For each key independently, disabling it hides only its item and disables only its route/direct deep link; every other menu item and route remains available. | Parameterized frontend visibility tests and per-key backend remote-state tests | PASS |
+| FS-SM-03 Enabled compatibility | With each flag enabled and with all flags enabled, current labels, ordering, destination content, permissions, APIs, and behavior remain unchanged. | Dashboard suite: 78 passed, 1 skipped; backend feature/app/admin/web tests | PASS |
+| FS-SM-04 Runtime operation | Remote enable/disable changes take effect through normal client refresh/reconnection without application rebuild or redeploy. | Mocked Flagsmith off/on refresh tests per key; real Flagsmith operator E2E | PASS automated / live NOT-RUN |
+| FS-SM-05 Safe unavailable service | Cache miss, expired/unavailable remote state, offline startup, timeout, and Flagsmith outage use `true`, preserving current enabled access without failing closed. | Enabled defaults plus per-key malformed-response last-known-good tests | PASS |
+| FS-SM-06 Route parity | Every registry destination has both menu-visibility and direct-route coverage in disabled and re-enabled states. | Shared route policy plus direct-route/alias wiring tests | PASS automated / browser NOT-RUN |
+| FS-SM-07 Rollback | Returning only the affected key to `true` restores only its item/route at runtime; other effective flag states remain intact. | Per-key mocked remote re-enable tests | PASS automated / live NOT-RUN |
+| FS-SM-08 Security boundary | No authentication, authorization, users/roles, audit, session, token, or other security control is governed by these flags; backend authorization is unchanged. | Read-only adversarial review; feature/app/admin/web regression tests | PASS |
+| FS-SM-09 Existing gated destinations | Marketplace, Marketplace Comparison, and Conformance each retain an independent menu key and safe enabled menu default; unrelated product/publication policy remains intact. | Existing rendered destinations reconciled; Topology/Terraform/Marketplace AND-composition tests; comparison/conformance remain separate non-menu surfaces | PASS |
+| FS-SM-10 Registry completeness | Any additional non-security destination found during implementation is registered with a unique `dashboard_side_menu_<destination>` key and FS-SM-01–09 coverage before completion. | Exact 15-item `SIDE_MENU_DESTINATIONS` checklist mapped to Go/JavaScript/interface registries | PASS |
 
-## RR-7 closure boundary
-
-Fresh evidence covers pinned startup, full packaged smoke, real browser login,
-S3 create/list/delete, and HTTP 200 responses for both public intake forms.
-The cohort is active; no external participants have been enrolled yet.
+Release gate: FS-SM-01 through FS-SM-10 must pass; live NOT-RUN evidence cannot be reported as verified.

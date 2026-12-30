@@ -330,6 +330,12 @@ replica. A durable `cluster_events` bus invalidates chaos/clock evaluators;
 EventBridge uses a database claim for single-fire scheduling. Prometheus
 metrics remain per process except the database-derived resource gauges.
 
+## Marketplace hardening pins
+
+Module validation uses default-deny egress through an allowlisting proxy and per-run cgroup v2 CPU/memory ceilings. Unsupported resource isolation fails closed; no feature flag can disable egress, resource, reproducibility, tenant-isolation, or audit controls. Kubernetes production hardening selects an operator-installed gVisor `runsc` RuntimeClass with `RuntimeDefault` seccomp. Bubblewrap remains the development fallback only where supported, with explicit capability evidence rather than a strong-isolation claim.
+
+Provider validation may be pinned to an HTTPS mirror and operator lock file. Dual-engine reports reuse the exact locked module and inputs for OpenTofu and Terraform. Public conformance history is a separate aggregate projection, never a publication of workspace-scoped validation reports. Runtime-controllable surfaces use the registered `marketplace_engine_comparison_reports` and `public_conformance_score_portal` flags, initially disabled with safe offline defaults. See `docs/INTERFACES.md`.
+
 ## Configuration
 
 Everything is environment-driven (`gateway.ConfigFromEnv` / `db.ConfigFromEnv`):

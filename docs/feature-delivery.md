@@ -69,10 +69,13 @@ docker compose -f compose.yaml -f compose.flagsmith.yaml up -d
 
 Open the Flagsmith administration UI at `http://127.0.0.1:8000` (or the
 configured `FLAGSMITH_PORT`) and create the initial administrator, a project,
-and an environment. Create a boolean feature named exactly `dashboard`, then
-copy that environment's **Server-side Environment Key** into
+and an environment. Create the boolean feature `dashboard` and each
+`dashboard_side_menu_*` key registered in `docs/INTERFACES.md`, initially
+enabled, then copy that environment's **Server-side Environment Key** into
 `NIMBUS_FLAGSMITH_SERVER_KEY` in `.env`. This is an SDK environment key, not an
-admin API token.
+admin API token. Each side-menu key independently controls its own menu item
+and direct dashboard route; existing Topology, Terraform, and Marketplace
+module flags remain separate.
 
 Recreate Nimbus after changing its environment:
 
@@ -80,7 +83,9 @@ Recreate Nimbus after changing its environment:
 docker compose -f compose.yaml -f compose.flagsmith.yaml up -d --force-recreate --no-deps emulator
 ```
 
-Toggle `dashboard` in Flagsmith and wait for the next poll. The base
+Toggle `dashboard` or any individual `dashboard_side_menu_*` key in Flagsmith
+and wait for the next poll. Side-menu changes appear in the dashboard after its
+next feature refresh or browser focus without recreating Nimbus. The base
 `compose.yaml` does not start or require Flagsmith; omit the overlay for an
 environment-only installation.
 
